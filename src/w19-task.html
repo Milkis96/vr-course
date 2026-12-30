@@ -1,0 +1,120 @@
+<!--title:19주차 과제 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M7 시나리오 기획 + VR UX · 19주차 · 과제</div>
+  <h1>19주차 과제<span class="sub">개인 시나리오 기획서 1개</span></h1>
+  <p class="lead">이번 주에 배운 것을 한 문서로 모아요. 이 기획서는 <b>25주차 팀 작업의 후보</b>가 되고, <b>27~29주차 개인 작업의 설계도</b>가 되고, 면접에서 "왜 이렇게 만들었나요?"에 대한 답이 돼요. 아래 양식을 채우면 마크다운 파일로 받을 수 있어요. 저장소의 <code class="i">docs/scenario.md</code>로 넣으세요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>기획서 구성</a><a href="#s3"><b>3</b>양식 채우기</a><a href="#s4"><b>4</b>파일 만들기</a><a href="#s5"><b>5</b>발표</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>docs/scenario.md</td><td>아래 12개 항목 (GitHub에서 표·흐름도가 그림으로 보이게)</td></tr>
+      <tr><td>흐름도</td><td>Mermaid 글 또는 손그림 사진 (docs/flow.png)</td></tr>
+      <tr><td>3분 발표</td><td>금요일, 다른 사람 기획서에 질문 1개씩</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>기획서 구성</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>항목</th><th>참고</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>제목·분야·한 줄 요약</td><td>"누가, 어디서, 무엇을 연습한다"</td></tr>
+      <tr><td>2</td><td>대상 사용자</td><td>신입/재교육/학생, VR 경험</td></tr>
+      <tr><td>3</td><td>왜 VR인가</td><td><a href="w19-field.html#s5">1일차 점수표</a></td></tr>
+      <tr><td>4</td><td>학습 목표 1~3개</td><td>행동 + 조건 + 기준</td></tr>
+      <tr><td>5</td><td>절차표</td><td><a href="w19-design.html#s5">2일차 절차표</a>를 불러올 수 있어요</td></tr>
+      <tr><td>6</td><td>흐름도</td><td>갈림길, 실패 후 다시</td></tr>
+      <tr><td>7</td><td>피드백·모드</td><td>연습 모드 / 평가 모드 차이</td></tr>
+      <tr><td>8</td><td>편안함 설계</td><td><a href="w19-comfort.html#s7">3일차 점검표</a></td></tr>
+      <tr><td>9</td><td>필요한 기능·에셋</td><td>15~18주차 기능과 연결 (소켓, 레버, 키패드…)</td></tr>
+      <tr><td>10</td><td>범위</td><td>핵심 구간 5~10분, 만들지 않을 것</td></tr>
+      <tr><td>11</td><td>사용성 테스트 계획</td><td><a href="w19-usability.html">4일차</a> 과제 카드, 측정 항목</td></tr>
+      <tr><td>12</td><td>출처·확인 필요한 점</td><td>절차 자료 주소, 전문가 확인이 필요한 부분</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>양식 채우기</h2>
+  <p>이 브라우저에 자동 저장돼요. 다른 PC에서 이어 하려면 4번에서 파일로 받아 두세요.</p>
+  <div class="lab" id="pf"></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>파일 만들기</h2>
+  <div class="lab">
+    <div class="lab-row"><button type="button" id="pf-import">2일차 절차표 불러오기</button><button type="button" id="pf-md">마크다운 미리 보기</button><button type="button" id="pf-dl">scenario.md 받기</button></div>
+    <div class="verdict" id="pf-chk" aria-live="polite"></div>
+    <pre class="code" id="pf-out"></pre>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>발표 (3분)</h2>
+  <ol class="do">
+    <li>한 줄 요약과 왜 VR인가 (30초)</li>
+    <li>학습 목표와 핵심 절차 3개 (1분)</li>
+    <li>가장 어려운 기능 하나와 만드는 방법 (1분)</li>
+    <li>만들지 않을 것 (30초)</li>
+  </ol>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 모든 학습 목표를 코드로 판정할 수 있어요</label></li>
+    <li><label><input type="checkbox"> 판단이 필요한 순간이 3개 이상 있어요</label></li>
+    <li><label><input type="checkbox"> 실패 중 "멈춤"과 "기록"을 구분했어요</label></li>
+    <li><label><input type="checkbox"> 혼자 3주 동안 만들 수 있는 범위예요 (만들지 않을 것을 적었어요)</label></li>
+    <li><label><input type="checkbox"> 편안함 점검표 8개를 모두 생각해 봤어요</label></li>
+    <li><label><input type="checkbox"> 절차 출처가 있어요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>주제 선정</td><td class="m">15</td><td>VR이어야 하는 이유가 분명함</td></tr>
+      <tr><td>학습 목표</td><td class="m">15</td><td>행동·조건·기준, 판정 가능</td></tr>
+      <tr><td>절차·판정·피드백</td><td class="m">25</td><td>성공·실패 조건이 구체적, 멈춤/기록 구분, 모드</td></tr>
+      <tr><td>편안함·사용성</td><td class="m">20</td><td>선택지와 기본값, 테스트 계획</td></tr>
+      <tr><td>범위·실현 가능성</td><td class="m">15</td><td>기능 목록이 배운 기술과 연결, 범위가 현실적</td></tr>
+      <tr><td>발표</td><td class="m">10</td><td>3분 안, 질문 답변</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>현장 종사자(가족, 지인)에게 절차를 확인받고 기획서에 반영</li>
+    <li>종이 프로토타입: 친구에게 절차표 카드만 보고 말로 진행시켜 보기 (만들기 전 사용성 테스트)</li>
+    <li>평가 모드의 점수 계산식 (단계별 가중치)</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w19-usability.html">← 이전: 사용성 테스트 설계</a><a href="w20-budget.html">다음: 20주차 성능 목표와 예산 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M7 시나리오 기획 19주차 · 과제</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),K='vr-course-w19-plan';
+  const F=[['title','1. 제목·분야·한 줄 요약','예: 냉각수 펌프 이상 경보 대응 · 설비 정비·조작 · 신입 운전원이 경보 원인을 찾아 안전하게 정지시키는 절차를 연습한다'],
+   ['user','2. 대상 사용자','누가, VR 경험, 사용 장소(교육장/현장)'],['why','3. 왜 VR인가','위험·비용·드묾·공간 동작 중 해당하는 것과 점수'],
+   ['goal','4. 학습 목표 (1~3개)','행동 + 조건 + 기준'],['steps','5. 절차표','2일차 절차표 불러오기 또는 직접 마크다운 표로'],
+   ['flow','6. 흐름도','Mermaid 글 또는 "docs/flow.png 참고"'],['fb','7. 피드백·모드','즉시 피드백, 힌트 규칙, 연습/평가 모드 차이'],
+   ['comfort','8. 편안함 설계','이동 기본값·선택지, 앉아서 가능, 글자, 시야 밖 알림'],['feat','9. 필요한 기능·에셋','예: 소켓 3개(17주차), 레버(17주차), 키패드(18주차), 3D 경보음(18주차), 결과 저장(21주차)'],
+   ['scope','10. 범위','핵심 구간 5~10분 · 만들지 않을 것'],['test','11. 사용성 테스트 계획','과제 카드, 측정 항목(완료, 시간, SUS, 불편감), 대상 5명'],
+   ['src','12. 출처·확인 필요한 점','자료 주소, 전문가 확인이 필요한 부분']];
+  let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+  F.forEach(([k,l,ph])=>{const lb=document.createElement('label');lb.textContent=l;lb.setAttribute('for','pf-'+k);lb.style.display='block';lb.style.fontWeight='700';lb.style.marginTop='10px';
+    const ta=document.createElement('textarea');ta.id='pf-'+k;ta.rows=k==='steps'||k==='flow'?6:2;ta.style.width='100%';ta.placeholder=ph;ta.value=st[k]||'';ta.addEventListener('input',()=>{st[k]=ta.value;save();});$('pf').append(lb,ta);});
+  function md(){let t='# '+((st.title||'시나리오 기획서').split('·')[0].trim())+'\n\n';F.forEach(([k,l])=>{t+='## '+l+'\n\n'+(st[k]||'(작성 필요)')+'\n\n';});return t;}
+  function check(){const empty=F.filter(([k])=>!(st[k]||'').trim()).map(f=>f[1].split('.')[0]);const o=$('pf-chk');o.className='verdict '+(empty.length?'no':'ok');o.textContent=empty.length?'비어 있는 항목: '+empty.join(', ')+'번':'12개 항목 모두 작성 ✔';}
+  $('pf-md').addEventListener('click',()=>{$('pf-out').textContent=md();check();});
+  $('pf-dl').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([md()],{type:'text/markdown'})),a=document.createElement('a');a.href=u;a.download='scenario.md';document.body.appendChild(a);a.click();a.remove();check();setTimeout(()=>URL.revokeObjectURL(u),5000);});
+  $('pf-import').addEventListener('click',()=>{let d=null;try{d=JSON.parse(localStorage.getItem('vr-course-w19-design')||'null');}catch(e){}
+    if(!d||!d.rows||!d.rows.length){$('pf-chk').className='verdict no';$('pf-chk').textContent='2일차 절차표가 이 브라우저에 없어요';return;}
+    const c=v=>(v||'').replace(/\|/g,'/');let t='| # | 단계 | 성공 조건 | 실수·실패 조건 | 피드백 | 멈춤 |\n|---|---|---|---|---|---|\n';d.rows.forEach((r,i)=>{t+='| '+(i+1)+' | '+c(r.step)+' | '+c(r.ok)+' | '+c(r.ng)+' | '+c(r.fb)+' | '+(r.stop?'멈춤':'기록')+' |\n';});
+    st.steps=t;if(d.goal&&!st.goal)st.goal=d.goal;save();$('pf-steps').value=st.steps;$('pf-goal').value=st.goal||'';$('pf-chk').className='verdict ok';$('pf-chk').textContent='절차표 '+d.rows.length+'단계를 불러왔어요';});
+  const boxes=[...document.querySelectorAll('#chk input')],K2='vr-course-w19-check';let s2=[];try{s2=JSON.parse(localStorage.getItem(K2)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!s2[i];b.addEventListener('change',()=>{try{localStorage.setItem(K2,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script><!--/post-->

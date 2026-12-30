@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사용성 테스트 설계 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M7 시나리오 기획 + VR UX · 19주차 · 4일차</div>
+  <h1>사용성 테스트 설계<span class="sub">과제 관찰, 기록 양식, SUS 점수, 불편감 체크</span></h1>
+  <p class="lead">만든 사람은 자기 앱이 쉬워 보여요. 그래서 <b>처음 보는 사람에게 설명 없이 시켜 보고</b>, 어디서 막히는지 보는 것이 가장 빠른 개선 방법이에요. 오늘은 테스트를 "느낌"이 아니라 <b>같은 질문, 같은 기록, 숫자</b>로 하는 방법을 정해서 기획서에 넣어요. 17주차 테스트 기록의 업그레이드 버전이에요.</p>
+</header>
+<div class="hero" aria-label="테스트에서 얻는 것">
+  <div class="vs">
+    <div><b>관찰</b><span class="m">완료했나 · 몇 초 · 어디서 멈췄나 · 도움을 몇 번 요청했나</span></div>
+    <div><b>설문</b><span class="m">SUS 점수 (0~100) · 불편감 0~3</span><div class="ucon"><div>ⓘ 5명만 해도 큰 문제는 대부분 보여요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>사용성 테스트란?</a><a href="#s2"><b>2</b>진행 순서</a><a href="#s3"><b>3</b>관찰 기록</a><a href="#s4"><b>4</b>진행자 말투</a><a href="#s5"><b>5</b>SUS 계산</a><a href="#s6"><b>6</b>불편감 체크</a><a href="#s7"><b>7</b>결과 정리</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>사용성 테스트란?</h2>
+  <div class="key">실제 사용자와 비슷한 사람에게 정해진 과제를 시키고, 진행자는 돕지 않고 관찰·기록하는 것이에요.<small>"마음에 들어요?"를 묻는 게 아니라 "할 수 있나?"를 보는 거예요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>진행 순서 (한 사람 15~20분)</h2>
+  <ol class="do">
+    <li><b>사전 확인 (2분)</b>: VR 경험 여부, 안경, 멀미 경험, 주 사용 손. 언제든 멈춰도 된다고 안내</li>
+    <li><b>착용·안전 (2분)</b>: 가디언 확인, 높이 보정 (15주차 안전 수칙)</li>
+    <li><b>과제 (5~10분)</b>: 과제 카드를 읽어 주고 시작. 진행자는 관찰·기록만</li>
+    <li><b>말하면서 하기</b>: "생각나는 것을 소리 내어 말해 주세요" (막히는 이유가 들려요)</li>
+    <li><b>설문 (3분)</b>: 헤드셋 벗고 SUS + 불편감 체크</li>
+    <li><b>짧은 인터뷰 (3분)</b>: "가장 헷갈렸던 순간은?", "실제 작업에 도움이 될 것 같은 부분은?"</li>
+  </ol>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>관찰 기록 양식</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>과제</th><th>완료</th><th>시간</th><th>막힌 곳 (무엇을 했나)</th><th>도움 요청</th><th>심각도</th></tr></thead>
+    <tbody>
+      <tr><td>1. 공구 상자 열기</td><td>○</td><td>12초</td><td>뚜껑을 트리거로 누름 → 안 열림 → 그립 발견</td><td>0</td><td>보통</td></tr>
+      <tr><td>2. 필터 교체</td><td>○</td><td>95초</td><td>규격 다른 필터를 먼저 끼움 (의도한 실수)</td><td>0</td><td>—</td></tr>
+      <tr><td>3. 작업 허가 번호</td><td>✕</td><td>—</td><td>작업지시서를 못 찾음</td><td>1</td><td>심각</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">심각도: <b>심각</b> = 진행 불가 · <b>보통</b> = 시간이 오래 걸림 · <b>사소</b> = 불평만. 심각부터 고쳐요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>진행자 말투</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>하지 말 것</th><th>대신</th></tr></thead>
+    <tbody>
+      <tr><td>"그립 버튼 누르시면 돼요"</td><td>"지금 무엇을 하려고 하세요?"</td></tr>
+      <tr><td>"이거 쉽죠?"</td><td>"이 단계는 어땠어요?"</td></tr>
+      <tr><td>막히자마자 도와주기</td><td>1분 기다리고, 그래도 안 되면 힌트 1개 → "도움 요청 1회"로 기록</td></tr>
+      <tr><td>"사실 이건 이런 의도였어요" (변명)</td><td>메모만 하고 끝나고 고치기</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>SUS 계산 (System Usability Scale)</h2>
+  <p>10문항, 1(전혀 아니다)~5(매우 그렇다). 홀수 문항은 긍정, 짝수 문항은 부정 문장이에요. 점수 = (홀수: 답−1, 짝수: 5−답)의 합 × 2.5. 보통 <b>68점 근처가 평균</b>으로 알려져 있어요.</p>
+  <div class="lab">
+    <div id="sus-q"></div>
+    <div class="verdict" id="sus-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>불편감 체크 (수업용 간이판)</h2>
+  <p>정식 멀미 설문(SSQ, 16문항) 대신 수업에서는 4문항을 시작 전·후에 물어봐요. 0 없음 · 1 약간 · 2 보통 · 3 심함. <b>후 − 전</b>이 2 이상인 항목이 있으면 편안함 설정을 다시 봐요.</p>
+  <div class="lab">
+    <div class="tablewrap"><table>
+      <thead><tr><th>항목</th><th>시작 전</th><th>끝난 후</th></tr></thead>
+      <tbody id="ssq-body"></tbody></table></div>
+    <div class="verdict" id="ssq-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>결과 정리</h2>
+  <ol class="do">
+    <li>5명의 관찰 기록에서 같은 곳에서 막힌 사람 수를 세요 (2명 이상이면 고칠 대상)</li>
+    <li>문제마다: 무엇이 → 왜(추정) → 어떻게 고칠지 → 심각도</li>
+    <li>SUS 평균, 불편감 변화, 과제 완료율, 평균 시간을 표 하나로</li>
+    <li>고친 뒤 다시 테스트해서 숫자가 좋아졌는지 확인 (포트폴리오에 "전후"로 넣기 좋아요)</li>
+  </ol>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w19-task.html"><span class="when">19주차 과제</span><span class="what">개인 시나리오 기획서</span><span class="why">오늘까지 만든 것을 한 문서로</span></a></div>
+</section>
+<div class="nextprev"><a href="w19-comfort.html">← 이전: VR 편안함 원칙</a><a href="w19-task.html">다음: 19주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M7 시나리오 기획 19주차 · 사용성 테스트 설계</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const Q=['이 훈련 프로그램을 자주 사용하고 싶다','불필요하게 복잡하다','사용하기 쉬웠다','혼자 쓰려면 다른 사람의 도움이 필요할 것 같다','여러 기능이 자연스럽게 잘 이어져 있다','앞뒤가 맞지 않는(일관성 없는) 부분이 많다','대부분의 사람이 금방 익힐 것 같다','사용하기 매우 번거롭다','사용하면서 자신감이 있었다','사용하기 전에 배워야 할 것이 많았다'];
+  const ans=Array(10).fill(3);
+  Q.forEach((q,i)=>{const row=document.createElement('div');row.className='lab-row';const l=document.createElement('span');l.style.flex='1';l.style.minWidth='220px';l.textContent=(i+1)+'. '+q;row.appendChild(l);
+    for(let v=1;v<=5;v++){const lb=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='sus'+i;r.value=v;if(v===3)r.checked=true;r.addEventListener('change',()=>{ans[i]=v;calc();});lb.appendChild(r);lb.appendChild(document.createTextNode(' '+v));row.appendChild(lb);}
+    $('sus-q').appendChild(row);});
+  function calc(){let s=0;ans.forEach((a,i)=>{s+=i%2===0?a-1:5-a;});const sc=s*2.5,o=$('sus-out');
+    const g=sc>=80?'우수':sc>=68?'평균 이상':sc>=51?'개선 필요':'심각한 사용성 문제';o.className='verdict '+(sc>=68?'ok':'no');o.textContent='SUS '+sc.toFixed(1)+'점 · '+g+' (68점 근처가 평균)';}
+  calc();
+  const S=['메스꺼움','어지러움','눈 피로','두통'],pre=[0,0,0,0],post=[0,0,0,0];
+  S.forEach((s,i)=>{const tr=document.createElement('tr'),a=document.createElement('td');a.textContent=s;tr.appendChild(a);[pre,post].forEach((arr,j)=>{const td=document.createElement('td'),sel=document.createElement('select');sel.setAttribute('aria-label',s+(j?' 끝난 후':' 시작 전'));
+    [0,1,2,3].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o);});sel.addEventListener('change',()=>{arr[i]=+sel.value;ss();});td.appendChild(sel);tr.appendChild(td);});$('ssq-body').appendChild(tr);});
+  function ss(){const bad=S.filter((s,i)=>post[i]-pre[i]>=2),o=$('ssq-out');o.className='verdict '+(bad.length?'no':'ok');
+    o.textContent=bad.length?'⚠ '+bad.join(', ')+' 증가 2 이상: 이동 방식·비네트·프레임률을 다시 확인하세요':'큰 변화 없음 · 합계 변화 '+(post.reduce((a,b)=>a+b)-pre.reduce((a,b)=>a+b));}
+  ss();
+});
+</script></body>
+</html>

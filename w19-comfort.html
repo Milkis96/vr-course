@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR 편안함 원칙 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M7 시나리오 기획 + VR UX · 19주차 · 3일차</div>
+  <h1>VR 편안함 원칙<span class="sub">멀미, 글자, 이동 선택지, 시야 밖 알림, 몸의 피로</span></h1>
+  <p class="lead">아무리 좋은 훈련도 5분 만에 어지러우면 끝이에요. 편안함은 다 만들고 나서 고치는 게 아니라 <b>기획서에 미리 적어 두는 것</b>이에요. 16주차(이동·비네트)와 18주차(글자 크기)에서 배운 것을 "원칙"으로 정리하고, 내 시나리오에 적용해요.</p>
+</header>
+<div class="hero" aria-label="편안함의 세 가지 축">
+  <div class="vs">
+    <div><b>눈과 귀</b><span class="m">흔들리지 않는 화면 · 읽히는 글자 · 시야 밖 알림</span></div>
+    <div><b>몸</b><span class="m">팔 높이 · 고개 각도 · 서 있는 시간 · 앉아서도 가능</span><div class="ucon"><div>ⓘ 사용자가 고를 수 있게 하는 것이 최고의 대응</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>멀미는 왜?</a><a href="#s2"><b>2</b>화면 원칙</a><a href="#s3"><b>3</b>글자와 UI</a><a href="#s4"><b>4</b>이동 선택지</a><a href="#s5"><b>5</b>시야 밖 알림</a><a href="#s6"><b>6</b>몸의 피로</a><a href="#s7"><b>7</b>점검표</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>멀미는 왜 생겨요?</h2>
+  <div class="key">눈은 "움직인다"고 하는데 몸(귀 안쪽 평형 기관)은 "가만히 있다"고 할 때 생겨요. 그래서 <b>사용자가 원하지 않은 카메라 움직임</b>이 가장 나빠요.<small>프레임이 떨어지거나 끊기는 것도 같은 효과 → 20주차 최적화가 편안함 문제인 이유</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>화면 원칙</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>하지 말 것</th><th>대신</th></tr></thead>
+    <tbody>
+      <tr><td>카메라를 코드로 흔들기 (폭발 진동)</td><td>컨트롤러 진동 + 소리 + 주변 물체 흔들기</td></tr>
+      <tr><td>사용자 머리 회전을 강제로 돌리기</td><td>시야 밖 알림으로 고개를 돌리게 유도</td></tr>
+      <tr><td>천천히 가속·감속하는 이동, 엘리베이터 컷신</td><td>즉시 속도 / 페이드 후 이동</td></tr>
+      <tr><td>시야 전체가 움직이는 배경 (흐르는 물, 회전하는 방)</td><td>고정된 바닥·지평선을 보이게</td></tr>
+      <tr><td>프레임 드랍, 로딩 중 멈춘 화면</td><td>72fps 유지, 페이드 + 비동기 로드 (18주차)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>글자와 UI</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>원칙</th></tr></thead>
+    <tbody>
+      <tr><td>거리</td><td>읽는 UI 1~3 m, 손으로 누르는 UI 0.4~0.7 m, 0.5 m보다 가까운 글자는 피하기</td></tr>
+      <tr><td>크기</td><td>본문 1.3° 이상, 제목 2° 이상 (<a href="w18-world-ui.html#s5">18주차 계산기</a>)</td></tr>
+      <tr><td>위치</td><td>눈높이보다 조금 아래(10~20°), 시야 가운데 60° 안</td></tr>
+      <tr><td>머리 고정 UI</td><td>쓰지 않기. 꼭 필요하면 천천히 따라오는 패널(Lazy Follow)</td></tr>
+      <tr><td>색</td><td>흰 배경 큰 패널은 눈부심 → 어두운 배경 + 밝은 글자. 빨강/초록만으로 구분 금지</td></tr>
+      <tr><td>글 양</td><td>한 번에 2~3줄. 길면 음성 안내로</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>이동 선택지</h2>
+  <p>16주차 비교 결과처럼 사람마다 편한 방식이 달라요. 기획서에 <b>기본값과 선택지</b>를 적어요.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>설정</th><th>기본값 (처음 쓰는 사람 기준)</th><th>선택지</th></tr></thead>
+    <tbody>
+      <tr><td>이동</td><td>텔레포트</td><td>연속 이동 (속도 조절)</td></tr>
+      <tr><td>회전</td><td>스냅 45°</td><td>스냅 30/90°, 연속 회전</td></tr>
+      <tr><td>비네트</td><td>연속 이동 시 켜기</td><td>강도 조절, 끄기</td></tr>
+      <tr><td>자세</td><td>서서</td><td>앉아서 (높이 보정 버튼)</td></tr>
+      <tr><td>주 사용 손</td><td>오른손</td><td>왼손 (주 조작 바꾸기)</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">작업 구역이 좁은 훈련(제어반 앞, 작업대 앞)은 이동 자체를 줄이세요. 작업 위치 텔레포트 앵커 몇 개면 충분한 경우가 많아요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>시야 밖 알림</h2>
+  <p>Quest 3의 가로 시야는 대략 110°예요. 그보다 바깥(옆, 뒤)에서 일어난 일은 사용자가 못 봐요. 사건이 일어난 방향을 바꿔 보며 어떤 알림이 맞는지 확인하세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="fv-a">사건 방향 (정면 0°)</label><input id="fv-a" type="range" min="-180" max="180" value="120"><span class="val" id="fv-av"></span><label><input type="checkbox" id="fv-crit"> 긴급 (안전 관련)</label></div>
+    <canvas id="fv-cv" width="320" height="320" style="width:100%;max-width:320px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="위에서 본 시야와 사건 위치"></canvas>
+    <div class="verdict ok" id="fv-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>몸의 피로</h2>
+  <div class="cards">
+    <div class="card"><span class="w">팔 높이</span><span class="e">어깨 위로 팔을 계속 드는 조작은 1~2분이면 지쳐요. 제어판은 가슴~허리 높이.</span></div>
+    <div class="card"><span class="w">바닥 물건</span><span class="e">바닥에서 자주 줍게 하지 말기. 떨어진 물건은 원위치(17주차) 또는 멀리 잡기.</span></div>
+    <div class="card"><span class="w">시간</span><span class="e">한 번에 10~15분 안에 끝나는 구간. 길면 중간 저장·휴식 지점.</span></div>
+    <div class="card"><span class="w">키 차이</span><span class="e">키 150 cm와 190 cm 모두 손이 닿아야 해요. 높이 보정 또는 조절되는 작업대.</span></div>
+  </div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>내 시나리오 편안함 점검표</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 사용자가 원하지 않는 카메라 움직임이 없어요</label></li>
+    <li><label><input type="checkbox"> 이동·회전·비네트 선택지와 기본값을 정했어요</label></li>
+    <li><label><input type="checkbox"> 앉아서도 끝까지 할 수 있어요</label></li>
+    <li><label><input type="checkbox"> 모든 글자가 1.3° 이상, 머리 고정 UI 없음</label></li>
+    <li><label><input type="checkbox"> 시야 밖 사건에는 소리 + 방향 표시가 있어요</label></li>
+    <li><label><input type="checkbox"> 어깨 위 조작, 바닥 줍기가 반복되지 않아요</label></li>
+    <li><label><input type="checkbox"> 한 구간이 15분 안에 끝나요</label></li>
+    <li><label><input type="checkbox"> 색만으로 구분하는 정보가 없어요</label></li>
+  </ul>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w19-usability.html"><span class="when">19주차 4일차</span><span class="what">사용성 테스트 설계</span><span class="why">남에게 시켜 보고 숫자로 확인하기</span></a></div>
+</section>
+<div class="nextprev"><a href="w19-design.html">← 이전: 시나리오 설계</a><a href="w19-usability.html">다음: 사용성 테스트 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M7 시나리오 기획 19주차 · VR 편안함 원칙</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),cv=$('fv-cv'),g=cv.getContext('2d');
+  function run(){const a=+$('fv-a').value,c=$('fv-crit').checked,ab=Math.abs(a);$('fv-av').textContent=a+'°';
+    g.clearRect(0,0,320,320);const cx=160,cy=170,R=130,rad=d=>(d-90)*Math.PI/180;
+    g.fillStyle='rgba(45,99,166,.12)';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,rad(-55),rad(55));g.closePath();g.fill();
+    g.fillStyle='rgba(45,99,166,.25)';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,rad(-30),rad(30));g.closePath();g.fill();
+    g.fillStyle='#2d63a6';g.beginPath();g.arc(cx,cy,9,0,7);g.fill();g.fillStyle='#2d63a6';g.beginPath();g.moveTo(cx-5,cy-8);g.lineTo(cx,cy-18);g.lineTo(cx+5,cy-8);g.fill();
+    const ex=cx+Math.cos(rad(a))*R*0.85,ey=cy+Math.sin(rad(a))*R*0.85;g.fillStyle='#d64545';g.beginPath();g.arc(ex,ey,8,0,7);g.fill();
+    g.fillStyle='#888';g.font='11px sans-serif';g.fillText('잘 보임 ±30°',cx-32,cy-R+30);g.fillText('시야 끝 ±55°',cx+60,cy-80);
+    let t,k;if(ab<=30){t='시야 가운데: 사건 자체(불, 연기, 깜빡임)만으로 충분';k='ok';}
+    else if(ab<=55){t='시야 가장자리: 움직임·밝기 변화로 눈길 끌기 + 3D 소리';k='ok';}
+    else if(ab<=120){t='시야 밖(옆): 3D 소리 + 시야 가장자리에 방향 화살표';k='no';}
+    else{t='뒤쪽: 3D 소리 + 방향 화살표 + 짧은 진동. 고개를 돌릴 때까지 화살표 유지';k='no';}
+    if(c)t+=' · 긴급: 양손 진동 + 음성 안내("왼쪽 뒤 배관에서 누출")를 추가, 사건을 일정 시간 멈춰 두기도 고려';
+    const o=$('fv-out');o.className='verdict '+k;o.textContent=t;}
+  $('fv-a').addEventListener('input',run);$('fv-crit').addEventListener('change',run);run();
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w19-comfort';let s2=[];try{s2=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!s2[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

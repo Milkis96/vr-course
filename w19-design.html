@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시나리오 설계 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M7 시나리오 기획 + VR UX · 19주차 · 2일차</div>
+  <h1>시나리오 설계<span class="sub">학습 목표 → 절차 → 성공·실패 조건 → 피드백, 그리고 흐름도</span></h1>
+  <p class="lead">기획서에서 가장 중요한 건 "무엇을 보여 줄까"가 아니라 <b>"다 하고 나면 사용자가 무엇을 할 수 있게 되나"</b>예요. 목표를 먼저 쓰고, 그 목표를 확인하는 절차와 판정 조건을 정하면, 만들 기능 목록이 저절로 나와요. 오늘 예제는 누구나 아는 <b>소화기로 초기 화재 끄기</b>예요.</p>
+</header>
+<div class="hero" aria-label="설계 순서">
+  <div class="vs">
+    <div><b>목표</b><span class="m">"소화기를 30초 안에 올바른 순서로 사용해 초기 화재를 끈다"</span></div>
+    <div><b>절차·판정·피드백</b><span class="m">단계마다 성공 조건 · 실패 조건 · 그때 줄 피드백</span><div class="ucon"><div>ⓘ 판정할 수 없는 목표는 목표가 아니에요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>설계 순서</a><a href="#s2"><b>2</b>학습 목표 쓰기</a><a href="#s3"><b>3</b>절차와 판정</a><a href="#s4"><b>4</b>피드백 설계</a><a href="#s5"><b>5</b>절차표 만들기</a><a href="#s6"><b>6</b>흐름도</a><a href="#s7"><b>7</b>자주 하는 실수</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>설계 순서</h2>
+  <div class="key">목표 → 절차 → 성공·실패 조건 → 피드백 → 흐름도 → 기능 목록. 거꾸로(기능부터) 하면 멋있지만 평가할 수 없는 앱이 나와요.</div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>학습 목표 쓰기</h2>
+  <p>좋은 목표에는 <b>행동(동사) + 조건 + 기준</b>이 있어요.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>나쁜 목표</th><th>왜?</th><th>좋은 목표</th></tr></thead>
+    <tbody>
+      <tr><td>화재 안전을 이해한다</td><td>"이해"는 판정할 수 없어요</td><td>화재를 발견하면 <b>30초 안에</b> 비상벨을 누르고 소화기를 <b>올바른 순서로</b> 사용한다</td></tr>
+      <tr><td>펌프 구조를 안다</td><td>VR에서 확인할 방법이 없음</td><td>필터 교체 절차를 <b>오조립 없이</b> 완료한다</td></tr>
+      <tr><td>보호구를 착용한다</td><td>기준이 없음</td><td>보호구 4종을 <b>정해진 순서로</b> 착용하고, 빠진 것이 없을 때만 작업 구역에 들어간다</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>절차와 판정</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>단계</th><th>성공 조건 (코드로 판정)</th><th>실패·실수 조건</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>화재 알리기</td><td>비상벨 버튼 Select (화재 발견 후 10초 안)</td><td>10초 지남 → 기록 / 비상벨 없이 진행</td></tr>
+      <tr><td>2</td><td>소화기 들기</td><td>소화기 Grab</td><td>—</td></tr>
+      <tr><td>3</td><td>안전핀 뽑기</td><td>핀이 소화기 소켓에서 빠짐 (Select Exit)</td><td>핀을 안 뽑고 손잡이 누름</td></tr>
+      <tr><td>4</td><td>거리 잡기</td><td>불과의 거리 2~4 m (Vector3.Distance)</td><td>1 m 안으로 접근 → "너무 가까움"</td></tr>
+      <tr><td>5</td><td>불 아래쪽 조준·분사</td><td>노즐 Raycast가 불의 아래쪽 Collider에 맞고 트리거 Activate</td><td>불꽃 위쪽만 조준 → 불 크기 줄지 않음</td></tr>
+      <tr><td>6</td><td>쓸듯이 뿌리기</td><td>불 크기 0 (누적 분사량 ≥ 기준)</td><td>약제 소진 → 실패</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>실패는 "게임 오버"가 아니에요</h3>
+    <p>훈련에서 실수는 배울 기회예요. 대부분은 기록만 하고 계속 진행하게 하고, 정말 위험한 실수(불이 번지는 것)만 시나리오를 멈춰요. 무엇이 "멈춤"이고 무엇이 "기록"인지 기획서에 구분해 적어요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>피드백 설계</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>언제</th><th>방식</th><th>예</th></tr></thead>
+    <tbody>
+      <tr><td>하는 중 (즉시)</td><td>소리, 진동, 물체 변화</td><td>핀 빠지는 소리, 분사 진동, 불이 작아짐</td></tr>
+      <tr><td>막혔을 때 (힌트)</td><td>15초 이상 진행 없으면 단계 안내, 하이라이트</td><td>안전핀이 깜빡임 + "안전핀을 먼저 뽑으세요"</td></tr>
+      <tr><td>위험한 실수</td><td>멈춤 + 이유 설명 + 다시 하기</td><td>불이 번짐 → "초기 진화 시간을 넘겼어요. 대피 판단도 중요해요"</td></tr>
+      <tr><td>끝나고 (결과)</td><td>단계별 성공·실수, 시간, 다음에 고칠 점</td><td>결과 화면 + 21주차 JSON 저장</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">"평가 모드"에서는 힌트를 끄고, "연습 모드"에서는 켜요. 같은 시나리오로 두 모드를 만들면 포트폴리오에서 설계 능력이 보여요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>절차표 만들기</h2>
+  <p>내 시나리오의 절차표를 직접 채워 보세요. 아래 단추로 기획서에 붙일 마크다운 표와 흐름도 글을 만들어요. 이 브라우저에 저장돼요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="ds-goal">학습 목표</label><input id="ds-goal" style="flex:1;min-width:240px" placeholder="행동 + 조건 + 기준"></div>
+    <div class="verdict" id="ds-goalchk" aria-live="polite"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>단계</th><th>성공 조건</th><th>실수·실패 조건</th><th>피드백</th><th>멈춤?</th><th></th></tr></thead>
+      <tbody id="ds-body"></tbody></table></div>
+    <div class="lab-row"><button type="button" id="ds-add">단계 추가</button><button type="button" id="ds-md">마크다운 만들기</button><button type="button" id="ds-copy">복사</button></div>
+    <pre class="code" id="ds-out" aria-live="polite"></pre>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>흐름도</h2>
+  <p>절차가 한 줄로만 흐르지 않을 때(갈림길, 반복, 실패 후 다시) 흐름도로 그려요. 손으로 그려도 되고, 아래처럼 글로 써서 Mermaid(GitHub README에서 그림으로 보임)로 만들어도 돼요.</p>
+<pre class="code">flowchart TD
+  A[화재 발견] --&gt; B{10초 안에 비상벨?}
+  B -- 예 --&gt; C[소화기 들기]
+  B -- 아니오 --&gt; B2[기록: 알림 늦음] --&gt; C
+  C --&gt; D{안전핀 뽑았나?}
+  D -- 아니오 --&gt; D2[힌트: 안전핀] --&gt; D
+  D -- 예 --&gt; E[거리 2~4 m에서 불 아래 조준]
+  E --&gt; F{불 꺼짐?}
+  F -- 예 --&gt; G[결과 화면]
+  F -- 약제 소진 / 60초 지남 --&gt; H[멈춤: 대피 안내] --&gt; G</pre>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>자주 하는 실수</h2>
+  <div class="err"><div class="err-sym"><span class="s1">성공 조건이 "잘하면"처럼 애매해요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>코드 한 줄로 쓸 수 있어야 해요. 거리, 각도, 시간, 순서, Select 여부 같은 숫자·이벤트로.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">단계가 20개가 넘어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>5~10분 분량이면 핵심 단계 6~10개가 적당해요. 나머지는 "이미 되어 있음"으로 시작해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w19-comfort.html"><span class="when">19주차 3일차</span><span class="what">VR 편안함 원칙</span><span class="why">기획 단계에서 멀미와 피로를 막기</span></a></div>
+</section>
+<div class="nextprev"><a href="w19-field.html">← 이전: 분야와 고르는 법</a><a href="w19-comfort.html">다음: VR 편안함 원칙 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M7 시나리오 기획 19주차 · 시나리오 설계</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),K='vr-course-w19-design',F=['step','ok','ng','fb'];let st={goal:'',rows:[]};try{st=JSON.parse(localStorage.getItem(K)||'null')||st;}catch(e){}
+  if(!st.rows.length)st.rows=[{step:'',ok:'',ng:'',fb:'',stop:false}];
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+  function chk(){const g=st.goal,o=$('ds-goalchk'),miss=[];if(!g){o.className='verdict';o.textContent='목표를 쓰면 검사해 줘요';return;}
+    if(/이해|안다|알게|익힌다|느낀다/.test(g))miss.push('판정 못 하는 동사(이해·안다)');if(!/\d|순서|없이|모두|안에/.test(g))miss.push('기준(시간·순서·횟수)');
+    o.className='verdict '+(miss.length?'no':'ok');o.textContent=miss.length?'보완: '+miss.join(', '):'행동과 기준이 있어요 ✔';}
+  function draw(){const tb=$('ds-body');tb.innerHTML='';st.rows.forEach((r,i)=>{const tr=document.createElement('tr'),n=document.createElement('td');n.textContent=i+1;tr.appendChild(n);
+    F.forEach(f=>{const td=document.createElement('td'),inp=document.createElement('input');inp.value=r[f];inp.style.width='100%';inp.setAttribute('aria-label',(i+1)+'단계 '+f);inp.addEventListener('input',()=>{r[f]=inp.value;save();});td.appendChild(inp);tr.appendChild(td);});
+    const s=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=r.stop;cb.setAttribute('aria-label',(i+1)+'단계 멈춤');cb.addEventListener('change',()=>{r.stop=cb.checked;save();});s.appendChild(cb);tr.appendChild(s);
+    const d=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='삭제';b.addEventListener('click',()=>{st.rows.splice(i,1);save();draw();});d.appendChild(b);tr.appendChild(d);tb.appendChild(tr);});}
+  const cell=v=>(v||'').replace(/\|/g,'/');
+  function md(){let t='**학습 목표**: '+(st.goal||'(작성)')+'\n\n| # | 단계 | 성공 조건 | 실수·실패 조건 | 피드백 | 멈춤 |\n|---|---|---|---|---|---|\n';
+    st.rows.forEach((r,i)=>{t+='| '+(i+1)+' | '+cell(r.step)+' | '+cell(r.ok)+' | '+cell(r.ng)+' | '+cell(r.fb)+' | '+(r.stop?'멈춤':'기록')+' |\n';});
+    t+='\n```mermaid\nflowchart TD\n  S0[시작]';st.rows.forEach((r,i)=>{const id='S'+(i+1);t+=' --> '+id+'{"'+(r.step||('단계 '+(i+1))).replace(/"/g,"'")+'"}\n  '+id+' -- 실수 --> '+id+'F["'+(r.fb||'피드백').replace(/"/g,"'")+'"]'+(r.stop?' --> END':' --> '+id)+'\n  '+id+' -- 성공';});
+    t+=' --> END[결과 화면]\n```\n';$('ds-out').textContent=t;}
+  $('ds-goal').value=st.goal;$('ds-goal').addEventListener('input',()=>{st.goal=$('ds-goal').value;save();chk();});
+  $('ds-add').addEventListener('click',()=>{st.rows.push({step:'',ok:'',ng:'',fb:'',stop:false});save();draw();});
+  $('ds-md').addEventListener('click',md);$('ds-copy').addEventListener('click',()=>{if(!$('ds-out').textContent)md();navigator.clipboard&&navigator.clipboard.writeText($('ds-out').textContent);});
+  draw();chk();
+});
+</script></body>
+</html>

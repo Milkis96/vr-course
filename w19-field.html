@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR 활용 분야와 고르는 법 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M7 시나리오 기획 + VR UX · 19주차 · 1일차</div>
+  <h1>VR 활용 분야와 고르는 법<span class="sub">분야 조사, "VR로 만들 가치가 있나?" 판단 기준</span></h1>
+  <p class="lead">여러분이 어느 회사, 어느 분야로 갈지는 아직 몰라요. 그래서 오늘은 정답 분야를 외우는 게 아니라 <b>"이 일을 VR로 훈련시킬 가치가 있는가"를 판단하는 방법</b>을 배워요. 이번 주 끝에 각자 시나리오 기획서 1개를 쓰고, 25주차 팀 작업과 27~29주차 개인 작업이 그 기획서에서 출발해요.</p>
+</header>
+<div class="hero" aria-label="좋은 VR 훈련 주제의 조건">
+  <div class="vs">
+    <div><b>VR이 잘 맞음</b><span class="m">실제로 하면 위험하다 · 비싸다 · 자주 해 볼 수 없다 · 공간·몸 동작이 중요하다</span></div>
+    <div><b>VR이 안 맞음</b><span class="m">글로 외우면 되는 지식 · 힘·촉감이 핵심 · 1시간 넘게 써야 함</span><div class="ucon"><div>ⓘ "영상으로도 되나?"를 먼저 물어보세요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>훈련 시뮬레이터란?</a><a href="#s2"><b>2</b>분야 둘러보기</a><a href="#s3"><b>3</b>선별 기준</a><a href="#s4"><b>4</b>조사하는 법</a><a href="#s5"><b>5</b>후보 점수 매기기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>자주 하는 실수</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>훈련 시뮬레이터란?</h2>
+  <div class="key">사용자가 실제 일의 <b>절차와 판단</b>을 안전하게 반복해 보고, 결과를 기록으로 받는 프로그램이에요.<small>재미보다 "다 하고 나면 실제로 더 잘하게 되는가"가 기준이에요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>분야 둘러보기</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>분야</th><th>흔한 훈련 주제 예</th><th>VR이 주는 것</th><th>만들 때 어려운 점</th></tr></thead>
+    <tbody>
+      <tr><td>산업 안전</td><td>화재 초기 대응(소화기), 밀폐 공간 진입 전 점검, 추락 위험 작업, 지게차 주변 보행</td><td>위험 상황을 다치지 않고 경험</td><td>무섭게만 만들면 멀미·거부감</td></tr>
+      <tr><td>설비 정비·조작</td><td>펌프·밸브 점검, 차단기 잠금(LOTO) 절차, 부품 교체 순서</td><td>설비를 멈추지 않고 반복 연습</td><td>현장 설비 자료(도면·절차서) 확보</td></tr>
+      <tr><td>의료·간호</td><td>손 위생, 수액 준비 순서, 응급 처치 절차, 감염 보호구 착탈</td><td>실수해도 환자가 없음, 순서 평가</td><td>정확한 절차 감수(전문가 필요)</td></tr>
+      <tr><td>교육 체험</td><td>과학 실험실 안전, 지진 대피, 우주·인체 탐험</td><td>교실에서 못 하는 체험</td><td>평가보다 흥미 위주가 되기 쉬움</td></tr>
+      <tr><td>관광·문화재</td><td>사라진 건축물 복원 관람, 유물 구조 살펴보기</td><td>갈 수 없는 장소·시대</td><td>"훈련"보다 "체험" · 고증 자료</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">15~18주차의 펌프 필터 교체 실습실은 "설비 정비·조작" 분야의 작은 예예요. 여러분 기획은 같은 분야여도 되고 달라도 돼요.</p>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>선별 기준</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>질문</th><th>예면</th></tr></thead>
+    <tbody>
+      <tr><td>실제로 하면 <b>위험</b>한가?</td><td>강력한 이유 (화재, 고압, 감전, 추락)</td></tr>
+      <tr><td>실제로 하면 <b>비싼</b>가?</td><td>설비 정지, 소모품, 장소 대여, 강사 인건비</td></tr>
+      <tr><td><b>자주</b> 해 볼 수 없나? (드문 사고, 연 1회 점검)</td><td>반복 연습의 가치가 큼</td></tr>
+      <tr><td><b>순서·판단</b>이 핵심인가?</td><td>VR에서 기록·평가하기 좋음</td></tr>
+      <tr><td><b>공간·몸 동작</b>이 중요한가? (어디로 가서 무엇을 보고 집나)</td><td>영상·PC로는 안 되는 부분</td></tr>
+      <tr><td>힘·촉감·미세한 손기술이 핵심인가?</td><td>⚠ VR로 재현이 어려워요 (주사 바늘 감각, 용접 손떨림)</td></tr>
+      <tr><td>혼자 3~4개월에 핵심 구간 5~10분을 만들 수 있나?</td><td>포트폴리오 기준. 크면 한 장면만 잘라요</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>조사하는 법</h2>
+  <ol class="do">
+    <li><b>실제 절차 찾기</b>: 공개된 안전 수칙, 장비 설명서, 교육 영상, 기관의 표준 절차 문서. 출처 주소를 기획서에 적어요</li>
+    <li><b>흔한 실수 찾기</b>: 사고 사례, "주의" 문구. 실수가 곧 실패 조건이 돼요</li>
+    <li><b>지금 어떻게 가르치나</b>: 영상? 실습? 강의? VR이 그보다 나은 점 한 문장</li>
+    <li><b>누가 쓰나</b>: 신입? 숙련자 재교육? 학생? 사용자에 따라 안내 양이 달라요</li>
+    <li><b>도입 사례</b>: 같은 주제의 VR 훈련이 이미 있나 검색해 보고, 있으면 차별점을, 없으면 이유를 생각해요</li>
+  </ol>
+  <div class="secret">
+    <h3>전문 지식이 없을 때</h3>
+    <p>개발자가 의사나 정비사일 필요는 없어요. 실제 회사에서도 "내용 전문가(SME)"가 절차를 주고 개발자가 구현해요. 기획서에 "확인이 필요한 부분"을 따로 적어 두면 면접에서 오히려 좋은 인상을 줘요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>후보 점수 매기기</h2>
+  <p>후보 주제를 적고 기준마다 0~2점을 줘 보세요. 여러 후보를 넣어 비교할 수 있고, 이 브라우저에 저장돼요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="sc-name">후보 주제</label><input id="sc-name" style="flex:1;min-width:200px" placeholder="예: 소화기로 초기 화재 끄기"><button type="button" id="sc-add">점수표에 추가</button></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>후보</th><th>위험</th><th>비쌈</th><th>드묾</th><th>순서</th><th>공간</th><th>제작</th><th>촉감(감점)</th><th>합계</th><th></th></tr></thead>
+      <tbody id="sc-body"></tbody></table></div>
+    <div class="verdict ok" id="sc-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">판단</span></div><p>"회사 보안 규정 10개 외우기"를 VR로 만들자는 의견. 어떻게 답할까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>위험·비용·공간 동작이 없어요. 퀴즈 앱이나 영상이 더 싸고 좋아요. VR로 한다면 "보안 구역 출입 시 실수 찾기"처럼 공간 속 행동으로 바꿔야 의미가 있어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">판단</span></div><p>"정맥 주사 놓기"를 VR로 만들 때 가장 큰 위험은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>바늘이 들어가는 감각(촉감)이 핵심인데 VR로 재현이 안 돼요. 대신 "준비물 확인 → 손 위생 → 환자 확인 → 부위 선택" 같은 앞뒤 절차를 훈련 범위로 잡으면 좋아요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>자주 하는 실수</h2>
+  <div class="err"><div class="err-sym"><span class="s1">주제가 너무 커요 ("발전소 운영 전체")</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>한 사람이 10분 안에 끝내는 한 작업으로 자르세요. "냉각수 펌프 이상 경보 대응" 정도.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">보기 멋진 장면만 있고 할 일이 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>사용자가 고르거나 조작해야 하는 순간(판단)이 최소 3개는 있어야 훈련이에요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w19-design.html"><span class="when">19주차 2일차</span><span class="what">시나리오 설계</span><span class="why">학습 목표 → 절차 → 성공·실패 → 피드백</span></a></div>
+</section>
+<div class="nextprev"><a href="w18-task.html">← 이전: 18주차 과제</a><a href="w19-design.html">다음: 시나리오 설계 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M7 시나리오 기획 19주차 · 분야와 고르는 법</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),K='vr-course-w19-score',C=['위험','비쌈','드묾','순서','공간','제작','촉감'];let rows=[];try{rows=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  if(!rows.length)rows=[{n:'펌프 필터 교체 (실습실 예)',v:[1,1,1,2,2,2,0]}];
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(rows));}catch(e){}};
+  const total=r=>r.v.slice(0,6).reduce((a,b)=>a+b,0)-r.v[6]*2;
+  function draw(){const tb=$('sc-body');tb.innerHTML='';rows.forEach((r,ri)=>{const tr=document.createElement('tr'),td=document.createElement('td');td.textContent=r.n;tr.appendChild(td);
+    r.v.forEach((x,i)=>{const c=document.createElement('td'),s=document.createElement('select');s.setAttribute('aria-label',r.n+' '+C[i]);[0,1,2].forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;if(k===x)o.selected=true;s.appendChild(o);});
+      s.addEventListener('change',()=>{r.v[i]=+s.value;save();draw();});c.appendChild(s);tr.appendChild(c);});
+    const t=document.createElement('td');t.className='m';t.textContent=total(r);tr.appendChild(t);const d=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='삭제';b.addEventListener('click',()=>{rows.splice(ri,1);save();draw();});d.appendChild(b);tr.appendChild(d);tb.appendChild(tr);});
+    const o=$('sc-out');if(!rows.length){o.textContent='후보를 추가하세요';return;}const best=rows.reduce((a,b)=>total(b)>total(a)?b:a);
+    o.className='verdict '+(total(best)>=7?'ok':'no');o.textContent='가장 높은 후보: '+best.n+' ('+total(best)+'점 / 12) · '+(total(best)>=7?'VR로 만들 이유가 충분해요':'VR로 만들 이유가 약해요. 범위나 주제를 다시 생각해 봐요')+' · 촉감 의존은 점수×2 감점';}
+  $('sc-add').addEventListener('click',()=>{const n=$('sc-name').value.trim();if(!n)return;rows.push({n:n,v:[1,1,1,1,1,1,0]});$('sc-name').value='';save();draw();});draw();
+});
+</script></body>
+</html>
