@@ -1,0 +1,130 @@
+<!--title:생명주기 함수 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M2 Unity 기초 · 06주차 · 2일차</div>
+  <h1>생명주기 함수<span class="sub">Unity가 알아서 불러 주는 메서드들</span></h1>
+  <p class="lead">Start는 우리가 부른 적이 없는데 실행됐어요. Unity가 정해진 <b>때</b>에 정해진 <b>이름</b>의 메서드를 불러 주기 때문이에요. 언제 무엇이 불리는지 알아야 "왜 아직 null이지?" 같은 문제를 피할 수 있어요.</p>
+</header>
+<div class="hero" aria-label="Awake, OnEnable, Start 다음에 매 프레임 Update가 반복돼요">
+  <div class="vs">
+    <div><b>처음 한 번</b><span class="m">Awake → OnEnable → Start</span></div>
+    <div><b>매 프레임</b><span class="m">FixedUpdate(물리) → Update → LateUpdate</span></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>생명주기란?</a><a href="#s2"><b>2</b>왜 알아야 해?</a><a href="#s3"><b>3</b>함수별 역할</a><a href="#s4"><b>4</b>무엇을 어디에</a><a href="#s5"><b>5</b>순서 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>생명주기란?</h2>
+  <div class="key">오브젝트가 생기고, 매 프레임 돌고, 사라질 때까지 Unity가 부르는 메서드 순서예요.<small>이름만 정확히 쓰면 돼요. 대소문자가 하나라도 틀리면 그냥 내 메서드가 되고 불리지 않아요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 알아야 해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">준비 순서</span><span class="e">내 값 준비는 Awake, 다른 오브젝트와 연결은 Start. 순서를 지키면 null 에러가 줄어요.</span></div>
+    <div class="card"><span class="w">프레임 감각</span><span class="e">Quest는 1초에 72번(이상) 화면을 그려요. Update는 그때마다 불려요. 무거운 코드는 여기 넣으면 안 돼요.</span></div>
+    <div class="card"><span class="w">이벤트 구독 짝</span><span class="e">OnEnable에서 +=, OnDisable에서 -=. 4주차 이벤트를 Unity에서 안전하게 쓰는 방법이에요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>함수별 역할</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>함수</th><th>언제</th><th>넣는 것</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Awake()</td><td>오브젝트가 로드될 때 한 번 (꺼져 있는 컴포넌트여도)</td><td>내 필드 초기화, 내 컴포넌트 GetComponent</td></tr>
+      <tr><td class="m">OnEnable()</td><td>켜질 때마다 (SetActive(true))</td><td>이벤트 구독 +=</td></tr>
+      <tr><td class="m">Start()</td><td>첫 Update 직전 한 번 (켜져 있을 때)</td><td>다른 오브젝트의 값 읽기·연결</td></tr>
+      <tr><td class="m">FixedUpdate()</td><td>고정 간격(기본 0.02초)마다</td><td>Rigidbody에 힘 주기 (7주차)</td></tr>
+      <tr><td class="m">Update()</td><td>매 프레임</td><td>입력 읽기, 이동, 타이머</td></tr>
+      <tr><td class="m">LateUpdate()</td><td>모든 Update가 끝난 뒤 매 프레임</td><td>카메라 따라가기</td></tr>
+      <tr><td class="m">OnDisable()</td><td>꺼질 때마다</td><td>이벤트 구독 해제 -=</td></tr>
+      <tr><td class="m">OnDestroy()</td><td>삭제될 때 한 번</td><td>마지막 정리</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>무엇을 어디에</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>경고등: 경보를 들으면 깜빡이기</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class WarningLamp : MonoBehaviour
+{
+    public AlarmSystem alarm;          // Inspector로 연결 (MonoBehaviour로 만든 경보기)
+    Renderer lamp;
+    bool blinking;
+    float timer;
+
+    void Awake()     { lamp = GetComponent&lt;Renderer&gt;(); }          // 내 것 준비
+    void OnEnable()  { alarm.OnAlarm += StartBlink; }                // 구독
+    void OnDisable() { alarm.OnAlarm -= StartBlink; }                // 해제 (꼭 짝으로!)
+
+    void StartBlink(string reason) { blinking = true; }
+
+    void Update()
+    {
+        if (!blinking) return;
+        timer += Time.deltaTime;                                     // 프레임마다 지난 시간 더하기
+        bool on = (int)(timer * 2) % 2 == 0;                         // 0.5초마다 켜짐/꺼짐
+        lamp.material.color = on ? Color.red : Color.gray;
+    }
+}</pre>
+  </div>
+  <div class="secret">
+    <h3>Update에 넣지 말아야 할 것</h3>
+    <p><code class="i">GameObject.Find</code>, <code class="i">GetComponent</code>를 매 프레임 부르면 느려요. Awake/Start에서 한 번 찾아 필드에 넣어 두고 Update에서는 그 필드를 써요. 문자열 만들기, <code class="i">new</code>도 마찬가지예요 (2주차 GC).</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>순서 보기</h2>
+  <p>버튼을 눌러 오브젝트에 무슨 일이 생길 때 어떤 함수가 불리는지 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" data-lc="play">▶ Play</button><button type="button" data-lc="frame">프레임 3개 진행</button><button type="button" data-lc="off">SetActive(false)</button><button type="button" data-lc="on">SetActive(true)</button><button type="button" data-lc="destroy">Destroy</button><button type="button" data-lc="clear">Clear</button></div>
+    <div class="ucon" id="lc-con" role="log" aria-label="Console 창" style="max-height:240px;overflow:auto"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">고르기</span></div><p>패널을 껐다 켤 때마다 "패널 열림"을 찍고 싶어요. 어느 함수?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>OnEnable</b>. Start는 처음 한 번뿐이에요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>A의 Start에서 B의 값을 읽는데, B는 그 값을 Start에서 정해요. 가끔 0이 읽혀요. 왜? 어떻게?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>여러 오브젝트의 Start 순서는 정해져 있지 않아요. B가 <b>자기 값은 Awake</b>에서 정하면, 모든 Awake가 모든 Start보다 먼저라서 A의 Start에서 안전하게 읽혀요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>훈련 제한 시간 60초를 Update에서 줄이고, 0이 되면 "시간 초과"를 한 번만 찍으세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">float remain = 60f;
+bool ended;
+void Update()
+{
+    if (ended) return;
+    remain -= Time.deltaTime;
+    if (remain &lt;= 0f) { ended = true; Debug.Log("시간 초과"); }
+}</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Update가 안 불려요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>① 이름 오타(<code class="i">update</code>, <code class="i">UpDate</code>) ② 컴포넌트 체크 박스가 꺼짐 ③ 오브젝트가 꺼짐</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">오브젝트를 끈 뒤 경보에서 에러</span><span class="msg">MissingReferenceException: The object of type 'WarningLamp' has been destroyed but you are still trying to access it.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>삭제된 오브젝트가 이벤트 구독을 안 풀었어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>OnDisable에서 <code class="i">-=</code>로 꼭 해제해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">PC에서는 괜찮은데 다른 PC에선 빠르거나 느려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Update의 이동·타이머에 <code class="i">Time.deltaTime</code>을 곱했는지 확인해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w06-prefab.html"><span class="when">06주차 3일차</span><span class="what">Prefab</span><span class="why">설비 하나를 틀로 만들어 여러 개 찍기</span></a></div>
+</section>
+<div class="nextprev"><a href="w06-gameobject.html">← 이전: GameObject와 Transform</a><a href="w06-prefab.html">다음: Prefab →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 06주차 · 생명주기 함수</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let st='none',started=false,frame=0;
+  function L(t,k){const c=$('lc-con');const d=document.createElement('div');if(k)d.className=k;d.textContent=t;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+  document.querySelectorAll('[data-lc]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.lc;
+    if(a==='clear'){$('lc-con').innerHTML='';return;}
+    if(a==='play'){if(st!=='none'){L('(이미 실행 중이에요)');return;}st='on';started=false;frame=0;L('ⓘ Awake');L('ⓘ OnEnable');return;}
+    if(st==='none'){L('(먼저 Play)');return;}if(st==='dead'){L('(삭제된 오브젝트라 아무것도 불리지 않아요)');return;}
+    if(a==='frame'){if(st==='off'){L('(꺼져 있어서 Update가 불리지 않아요)');return;}for(let i=0;i<3;i++){if(!started){L('ⓘ Start  ← 첫 Update 직전 한 번');started=true;}frame++;L('ⓘ FixedUpdate (물리 간격에 따라 0~여러 번)');L('ⓘ Update  frame '+frame);L('ⓘ LateUpdate');}return;}
+    if(a==='off'){if(st==='off'){L('(이미 꺼져 있어요)');return;}st='off';L('ⓘ OnDisable');return;}
+    if(a==='on'){if(st==='on'){L('(이미 켜져 있어요)');return;}st='on';L('ⓘ OnEnable  ← Start는 다시 안 불려요');return;}
+    if(a==='destroy'){if(st==='on')L('ⓘ OnDisable');L('ⓘ OnDestroy');st='dead';}
+  }));
+});
+</script><!--/post-->

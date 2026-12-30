@@ -1,0 +1,144 @@
+<!--title:물리와 충돌 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M2 Unity 기초 · 07주차 · 1일차</div>
+  <h1>물리와 충돌<span class="sub">Rigidbody, Collider, 충돌과 트리거</span></h1>
+  <p class="lead">떨어뜨린 공구가 바닥에 부딪혀 멈추고, 컨베이어 위 부품이 분류기 영역을 지나가면 감지돼야 해요. Unity의 물리 엔진이 이걸 계산해요. <b>Collider</b>는 모양, <b>Rigidbody</b>는 무게와 중력이에요.</p>
+</header>
+<div class="hero" aria-label="충돌은 부딪혀 튕기고, 트리거는 통과하면서 알려 줘요">
+  <div class="vs">
+    <div><b>충돌 (Collision)</b><span class="m">OnCollisionEnter</span><div class="ucon"><div>ⓘ 공구가 바닥에 부딪힘</div></div></div>
+    <div><b>트리거 (Trigger)</b><span class="m">OnTriggerEnter</span><div class="ucon"><div>ⓘ 부품이 분류 영역에 들어옴</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>물리 엔진이란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>충돌·트리거 조건</a><a href="#s4"><b>4</b>코드로 반응하기</a><a href="#s5"><b>5</b>조건 맞히기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>물리 엔진이란?</h2>
+  <div class="key">중력, 힘, 부딪힘을 대신 계산해 주는 Unity의 기능이에요.<small>Collider = 부딪히는 모양 (Box, Sphere, Capsule, Mesh) · Rigidbody = 질량·중력·속도를 가진 물체</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Rigidbody 설정</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>Mass</td><td>질량 (kg). 무거울수록 밀기 어려워요</td></tr>
+      <tr><td>Use Gravity</td><td>중력 받기</td></tr>
+      <tr><td>Is Kinematic</td><td>물리 힘은 안 받고 코드·애니메이션으로만 움직임 (컨베이어 벨트, 문)</td></tr>
+      <tr><td>Linear Damping / Angular Damping</td><td>공기 저항처럼 서서히 멈추게</td></tr>
+      <tr><td>Collision Detection: Continuous</td><td>빠른 물체가 얇은 벽을 뚫지 않게 (던지기, 17주차)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">실제처럼</span><span class="e">VR에서 잡았다 놓은 공구가 그 자리에 떠 있으면 바로 어색해요. 중력과 충돌이 현실감을 만들어요.</span></div>
+    <div class="card"><span class="w">감지 영역</span><span class="e">"작업자가 위험 구역에 들어갔다", "부품이 분류기를 지났다"를 트리거로 감지해요.</span></div>
+    <div class="card"><span class="w">VR 잡기의 바탕</span><span class="e">XRI로 잡을 수 있는 물체는 Rigidbody와 Collider가 꼭 있어야 해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>충돌·트리거가 일어나는 조건</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>충돌 (OnCollision…)</th><th>트리거 (OnTrigger…)</th></tr></thead>
+    <tbody>
+      <tr><td>Collider</td><td>둘 다 있어야 해요</td><td>둘 다 있고, 하나 이상 <b>Is Trigger</b> 체크</td></tr>
+      <tr><td>Rigidbody</td><td>둘 중 <b>하나 이상</b></td><td>둘 중 <b>하나 이상</b></td></tr>
+      <tr><td>결과</td><td>튕기고 막혀요</td><td>통과하면서 알림만</td></tr>
+      <tr><td>예</td><td>공구와 바닥, 부품과 벽</td><td>분류 영역, 위험 구역, 체크포인트</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>함수</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td class="m">OnCollisionEnter(Collision c)</td><td>부딪힌 순간</td></tr>
+      <tr><td class="m">OnCollisionStay / Exit</td><td>닿아 있는 동안 / 떨어질 때</td></tr>
+      <tr><td class="m">OnTriggerEnter(Collider other)</td><td>트리거 영역에 들어온 순간</td></tr>
+      <tr><td class="m">OnTriggerStay / Exit</td><td>안에 있는 동안 / 나갈 때</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>코드로 반응하기</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>분류 영역: 태그로 부품 종류 구분</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class SortZone : MonoBehaviour           // Box Collider (Is Trigger 체크)가 붙은 영역
+{
+    public string acceptTag = "PartA";           // 이 영역이 받을 부품 태그
+    public int correct, wrong;
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag(acceptTag))
+        {
+            correct++;
+            Debug.Log($"{name}: 정확 {correct}");
+        }
+        else
+        {
+            wrong++;
+            Debug.LogWarning($"{name}: 잘못 들어온 부품 {other.name}");
+        }
+        Destroy(other.gameObject, 0.5f);          // 0.5초 뒤 부품 삭제
+    }
+}</pre>
+  </div>
+<pre class="code cs">// 공구가 세게 부딪히면 소리
+void OnCollisionEnter(Collision c)
+{
+    if (c.relativeVelocity.magnitude &gt; 2f)        // 부딪힌 속도 (m/s)
+        Debug.Log($"쿵! {c.gameObject.name}에 부딪힘");
+}
+
+// 위로 힘 주기 (물리는 FixedUpdate에서)
+Rigidbody rb;
+void Awake() { rb = GetComponent&lt;Rigidbody&gt;(); }
+void FixedUpdate() { rb.AddForce(Vector3.up * 5f); }</pre>
+  <p class="lab-note">태그는 Inspector 맨 위 Tag ▾ → Add Tag에서 만들어요. 비교는 <code class="i">other.tag == "PartA"</code>보다 <code class="i">CompareTag</code>가 빨라요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>조건 맞히기</h2>
+  <p>두 물체의 설정을 고르면 무슨 일이 일어날지 알려 줘요.</p>
+  <div class="lab">
+    <div class="two">
+      <div><h4>물체 A (떨어지는 부품)</h4><label><input type="checkbox" id="pa-c" checked> Collider</label><br><label><input type="checkbox" id="pa-r" checked> Rigidbody</label><br><label><input type="checkbox" id="pa-t"> Is Trigger</label></div>
+      <div><h4>물체 B (바닥 / 영역)</h4><label><input type="checkbox" id="pb-c" checked> Collider</label><br><label><input type="checkbox" id="pb-r"> Rigidbody</label><br><label><input type="checkbox" id="pb-t"> Is Trigger</label></div>
+    </div>
+    <div class="verdict ok" id="ph-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>트리거 영역을 만들었는데 부품이 지나가도 OnTriggerEnter가 안 불려요. 부품에는 Box Collider만 있어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>둘 다 Rigidbody가 없어요. 부품에 Rigidbody를 붙여요(움직이는 쪽에 붙이는 게 원칙).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>컨베이어 벨트처럼 코드로만 움직이면서 부품을 밀어야 하는 물체의 Rigidbody 설정은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>Is Kinematic</b> 체크. 힘에 밀리지 않고 코드대로 움직이면서 다른 물체와 충돌은 해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">개념</span></div><p>Rigidbody에 힘을 주는 코드는 Update와 FixedUpdate 중 어디에?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>FixedUpdate</b>. 물리는 고정 간격으로 계산돼서 거기에 맞춰야 일정해요. 단, 한 번 "툭" 미는 입력(점프 키)은 Update에서 읽고 FixedUpdate에서 적용해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">물체가 바닥을 뚫고 떨어져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>바닥에 Collider가 있는지, 빠른 물체면 Collision Detection을 Continuous로.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">태그를 비교하다 에러</span><span class="msg">Tag: PartA is not defined.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Tags and Layers에서 그 태그를 먼저 만들어요. 철자·대소문자도 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Mesh Collider끼리 충돌이 안 돼요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>Rigidbody가 붙은 Mesh Collider는 <b>Convex</b>를 켜야 해요. 복잡한 모양은 Box·Capsule 여러 개로 대신하는 게 빠르고 안정적이에요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">물체가 덜덜 떨거나 튀어 올라요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Collider끼리 처음부터 겹쳐 있지 않게 배치해요. Transform을 코드로 직접 옮기지 말고 <code class="i">rb.MovePosition</code>을 써요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w07-spawn.html"><span class="when">07주차 2일차</span><span class="what">Instantiate와 Destroy</span><span class="why">부품을 계속 만들고 지우기</span></a></div>
+</section>
+<div class="nextprev"><a href="w06-task.html">← 이전: 6주차 과제</a><a href="w07-spawn.html">다음: Instantiate와 Destroy →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 07주차 · 물리와 충돌</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const ac=$('pa-c').checked,ar=$('pa-r').checked,at=$('pa-t').checked,bc=$('pb-c').checked,br=$('pb-r').checked,bt=$('pb-t').checked;let t,ok=true;
+    if(!ac||!bc){t='Collider가 없는 쪽이 있어서 아무 일도 안 일어나요. '+(ar&&!ac?'A는 중력으로 계속 떨어져요.':'');ok=false;}
+    else if(!ar&&!br){t='둘 다 Rigidbody가 없어서 물리 계산을 안 해요. A가 움직이지도 않고 이벤트도 없어요.';ok=false;}
+    else if(at||bt){t='트리거: A가 B를 통과하면서 OnTriggerEnter가 불려요. '+(ar&&!br&&bt?'(분류 영역의 정석 설정)':'');}
+    else{t='충돌: A가 B에 부딪혀 멈추고 OnCollisionEnter가 불려요. '+(ar&&!br?'(떨어지는 물체와 바닥의 정석 설정)':'');}
+    const o=$('ph-out');o.textContent=t;o.className='verdict '+(ok?'ok':'no');}
+  ['pa-c','pa-r','pa-t','pb-c','pb-r','pb-t'].forEach(i=>$(i).addEventListener('change',run));run();
+});
+</script><!--/post-->

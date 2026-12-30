@@ -1,0 +1,140 @@
+<!--title:7주차 과제 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M2 Unity 기초 · 07주차 · 과제</div>
+  <h1>7주차 과제<span class="sub">컨베이어 부품 분류 시뮬레이션</span></h1>
+  <p class="lead">컨베이어 위로 부품 두 종류가 일정 간격으로 나와요. 훈련생은 키보드로 분류기 게이트를 바꿔 부품을 맞는 통으로 보내요. 1분이 끝나면 결과 씬에서 <b>정확도</b>를 보여 줘요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>씬 구성</a><a href="#s3"><b>3</b>스크립트</a><a href="#s4"><b>4</b>시작 코드</a><a href="#s5"><b>5</b>결과 확인기</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>Week07 프로젝트 (GitHub)</td><td>Title, Training, Result 씬과 스크립트, Prefab</td></tr>
+      <tr><td>1분 플레이 녹화</td><td>시작 → 분류 → 결과까지 한 번</td></tr>
+      <tr><td>결과 스크린샷</td><td>정확도가 보이는 결과 화면</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>씬 구성</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>씬</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>Title</td><td>과제 이름, "시작" 안내 (Space 키 → Training)</td></tr>
+      <tr><td>Training</td><td>컨베이어(Kinematic), 생성기, 게이트(좌/우 회전), 통 A·B(트리거), 잘못 떨어짐 영역(트리거), 60초 타이머</td></tr>
+      <tr><td>Result</td><td>정확 / 오분류 / 놓침 / 정확도(%) Console 또는 Canvas Text, R 키로 다시 시작</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">컨베이어로 부품 옮기기: 벨트 위 부품의 Rigidbody 속도를 바꾸거나, 벨트를 비스듬히 기울여 미끄러지게 하는 쉬운 방법도 괜찮아요.</p>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>스크립트</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>스크립트</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td class="m">PartSpawner</td><td>Prefab 배열에서 무작위, 일정 간격 Instantiate, 60초 동안만</td></tr>
+      <tr><td class="m">ConveyorBelt</td><td>OnCollisionStay에서 위 물체를 벨트 방향으로 이동 (속도 Inspector)</td></tr>
+      <tr><td class="m">SorterGate</td><td>Interact(E) 또는 A/D로 게이트 방향 전환, 회전은 코루틴으로 0.2초 동안 부드럽게</td></tr>
+      <tr><td class="m">SortBin</td><td>OnTriggerEnter + CompareTag로 정확/오분류 집계, 효과음 PlayOneShot</td></tr>
+      <tr><td class="m">TrainingTimer</td><td>코루틴 60초 → TrainingResult(static)에 저장 → Result 씬</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>시작 코드</h2>
+<pre class="code cs">using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public static class TrainingResult
+{
+    public static int correct, wrong, missed;
+    public static float Accuracy =&gt; (correct + wrong + missed) == 0 ? 0f
+        : (float)correct / (correct + wrong + missed) * 100f;
+    public static void Clear() { correct = wrong = missed = 0; }
+}
+
+public class TrainingTimer : MonoBehaviour
+{
+    public float duration = 60f;
+
+    void Start()
+    {
+        TrainingResult.Clear();
+        StartCoroutine(Run());
+    }
+
+    IEnumerator Run()
+    {
+        // TODO 1: 10초마다 남은 시간을 Debug.Log로 알려 주기
+        yield return new WaitForSeconds(duration);
+        // TODO 2: 남은 부품이 다 떨어질 때까지 2초 더 기다리기
+        SceneManager.LoadScene("Result");
+    }
+}
+
+public class SortBin : MonoBehaviour
+{
+    public string acceptTag = "PartA";
+    public bool isMissZone;         // 바닥에 떨어진 부품을 받는 영역이면 체크
+
+    void OnTriggerEnter(Collider other)
+    {
+        // TODO 3: isMissZone이면 missed++, 아니면 태그로 correct/wrong
+        Destroy(other.gameObject, 0.3f);
+    }
+}</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>결과 확인기</h2>
+  <p>내 결과 숫자를 넣으면 정확도와 통과 여부를 계산해요. 결과 화면 숫자와 같은지 확인하세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="r-c">정확</label><input id="r-c" type="number" min="0" value="24"><label for="r-w">오분류</label><input id="r-w" type="number" min="0" value="4"><label for="r-m">놓침</label><input id="r-m" type="number" min="0" value="2"></div>
+    <div class="verdict" id="r-out" aria-live="polite"></div>
+  </div>
+  <p class="lab-note">합격선: 정확도 80% 이상, 그리고 생성 개수 = 정확 + 오분류 + 놓침 (빠진 부품이 없어야 집계가 맞아요).</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 부품이 벨트에서 덜덜 떨거나 튀지 않아요</label></li>
+    <li><label><input type="checkbox"> 생성한 개수와 집계 합계가 같아요 (Console에 생성 개수 찍기)</label></li>
+    <li><label><input type="checkbox"> 다시 시작(R)하면 숫자가 0부터 시작해요 (Clear)</label></li>
+    <li><label><input type="checkbox"> 효과음이 겹쳐도 끊기지 않아요 (PlayOneShot)</label></li>
+    <li><label><input type="checkbox"> AudioListener 경고가 없어요</label></li>
+    <li><label><input type="checkbox"> 세 씬이 Build Profiles의 Scene List에 순서대로 있어요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>물리·트리거</td><td class="m">25</td><td>벨트 이동, 통 감지, 놓침 감지가 정확</td></tr>
+      <tr><td>생성·삭제</td><td class="m">15</td><td>일정 간격 생성, 다 쓴 부품 삭제, Hierarchy 정리</td></tr>
+      <tr><td>코루틴</td><td class="m">20</td><td>타이머, 게이트 부드러운 회전, 중복 실행 없음</td></tr>
+      <tr><td>씬 흐름</td><td class="m">20</td><td>Title → Training → Result → 다시 시작, 값 전달</td></tr>
+      <tr><td>소리·제출</td><td class="m">20</td><td>효과음, 경보(10초 남음 등), 녹화, 커밋</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>30초가 지나면 생성 간격이 점점 짧아지게 (난이도 상승)</li>
+    <li>불량 부품(PartX)이 가끔 나오고, 따로 버려야 정확</li>
+    <li>결과를 PlayerPrefs에 저장해 "최고 정확도" 표시</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w07-scene-audio.html">← 이전: 씬 전환과 오디오</a><a href="w08-asset.html">다음: 8주차 UI 에셋 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 07주차 · 과제</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const c=Math.max(0,+$('r-c').value||0),w=Math.max(0,+$('r-w').value||0),m=Math.max(0,+$('r-m').value||0),t=c+w+m;const o=$('r-out');
+    if(!t){o.textContent='숫자를 넣어 주세요';o.className='verdict no';return;}const acc=c/t*100;
+    o.textContent='생성 '+t+'개 기준 정확도 '+acc.toFixed(1)+'% → '+(acc>=80?'합격':'80% 미만, 게이트 반응 속도나 생성 간격을 점검해요');o.className='verdict '+(acc>=80?'ok':'no');}
+  ['r-c','r-w','r-m'].forEach(i=>$(i).addEventListener('input',run));run();
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w07-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script><!--/post-->

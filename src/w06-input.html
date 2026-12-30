@@ -1,0 +1,155 @@
+<!--title:Input System과 1인칭 이동 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M2 Unity 기초 · 06주차 · 4일차</div>
+  <h1>Input System과 1인칭 이동<span class="sub">WASD로 걷고 마우스로 둘러보기</span></h1>
+  <p class="lead">Unity 6.3 새 프로젝트는 <b>Input System</b>이 기본이에요. 키 이름을 코드에 직접 쓰는 대신 "<b>Move</b>", "<b>Look</b>" 같은 <b>액션</b>을 읽어요. 같은 Move 액션에 키보드 WASD, 게임패드 스틱, 나중엔 VR 컨트롤러 스틱까지 연결할 수 있어서, 코드는 그대로 두고 기기만 바꿀 수 있어요.</p>
+</header>
+<div class="hero" aria-label="Move 액션에 WASD와 스틱이 연결되고, 코드는 Move만 읽어요">
+  <div class="vs">
+    <div><b>장치</b><span class="m">W A S D · 게임패드 왼쪽 스틱 · (16주차) Quest 스틱</span></div>
+    <div><b>코드는 액션만</b><span class="m">move.ReadValue&lt;Vector2&gt;()</span><div class="ucon"><div>ⓘ (0.0, 1.0)  ← W 누름</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>액션이란?</a><a href="#s2"><b>2</b>왜 액션?</a><a href="#s3"><b>3</b>기본 액션 읽기</a><a href="#s4"><b>4</b>1인칭 컨트롤러</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>액션이란?</h2>
+  <div class="key">"이동", "보기", "상호작용"처럼 <b>하려는 일</b>에 이름을 붙이고, 어떤 키·버튼이 그 일을 하는지 연결(Binding)해 둔 거예요.<small>Assets의 InputSystem_Actions 파일을 두 번 누르면 액션 편집 창이 열려요. Player 맵에 Move, Look, Attack, Interact, Jump 등이 미리 있어요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 키 대신 액션?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">기기가 바뀌어도</span><span class="e">PC 키보드로 만든 이동 코드를 16주차 VR 스틱 이동으로 바꿀 때 연결만 바꿔요.</span></div>
+    <div class="card"><span class="w">키 바꾸기 쉬움</span><span class="e">"상호작용을 E에서 F로" 같은 변경을 코드 없이 액션 창에서 해요.</span></div>
+    <div class="card"><span class="w">XRI도 액션</span><span class="e">XR Interaction Toolkit의 잡기·텔레포트도 전부 Input System 액션으로 돌아가요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>기본 액션 읽기</h2>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class InputTest : MonoBehaviour
+{
+    InputAction move, interact;
+
+    void Awake()
+    {
+        move = InputSystem.actions.FindAction("Move");          // 프로젝트 기본 액션에서 찾기
+        interact = InputSystem.actions.FindAction("Interact");
+    }
+
+    void Update()
+    {
+        Vector2 m = move.ReadValue&lt;Vector2&gt;();                 // W=(0,1), D=(1,0), 대각선=(0.71,0.71)
+        if (m != Vector2.zero) Debug.Log(m);
+        if (interact.WasPressedThisFrame()) Debug.Log("상호작용 키 눌림");   // 기본 E 키
+    }
+}</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>읽는 법</th><th>언제 참/값</th></tr></thead>
+    <tbody>
+      <tr><td class="m">ReadValue&lt;Vector2&gt;()</td><td>이동·보기처럼 방향 값</td></tr>
+      <tr><td class="m">WasPressedThisFrame()</td><td>누른 그 프레임 한 번</td></tr>
+      <tr><td class="m">IsPressed()</td><td>누르고 있는 동안 계속</td></tr>
+      <tr><td class="m">WasReleasedThisFrame()</td><td>뗀 그 프레임 한 번</td></tr>
+      <tr><td class="m">Keyboard.current.fKey.wasPressedThisFrame</td><td>액션 없이 키 직접 (테스트용으로만)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>1인칭 컨트롤러</h2>
+  <ol class="do">
+    <li>빈 오브젝트 <code class="i">Player</code> (Position y = 0) → Add Component → <b>Character Controller</b> (Height 1.8, Center y 0.9)</li>
+    <li>Main Camera를 Player의 <b>자식</b>으로, 위치 (0, 1.6, 0) = 눈높이 1.6m</li>
+    <li>아래 스크립트를 Player에 붙이고 Camera Pivot 칸에 Main Camera를 연결</li>
+  </ol>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(CharacterController))]
+public class FirstPersonObserver : MonoBehaviour
+{
+    public Transform cameraPivot;
+    public float moveSpeed = 2f;          // 초당 2m (걷는 속도)
+    public float lookSpeed = 0.1f;        // 마우스 감도
+
+    CharacterController cc;
+    InputAction move, look;
+    float pitch;                          // 위아래 각도
+
+    void Awake()
+    {
+        cc = GetComponent&lt;CharacterController&gt;();
+        move = InputSystem.actions.FindAction("Move");
+        look = InputSystem.actions.FindAction("Look");
+    }
+
+    void Start() { Cursor.lockState = CursorLockMode.Locked; }   // 마우스 커서 숨기고 가두기 (Esc로 풀림)
+
+    void Update()
+    {
+        Vector2 m = move.ReadValue&lt;Vector2&gt;();
+        Vector3 dir = transform.right * m.x + transform.forward * m.y;   // 내가 보는 방향 기준
+        cc.SimpleMove(dir * moveSpeed);                                // 중력 포함, 초당 속도
+
+        Vector2 l = look.ReadValue&lt;Vector2&gt;();                        // 마우스 이동량 (deltaTime 곱하지 않음)
+        transform.Rotate(0f, l.x * lookSpeed, 0f);                     // 몸 전체 좌우
+        pitch = Mathf.Clamp(pitch - l.y * lookSpeed, -80f, 80f);       // 고개 위아래 제한
+        cameraPivot.localEulerAngles = new Vector3(pitch, 0f, 0f);
+    }
+}</pre>
+  <p class="lab-note">좌우는 몸(Player)을, 위아래는 카메라만 돌려요. 몸까지 위아래로 돌리면 앞으로 걸을 때 땅으로 파고들어요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>아래 상자를 클릭한 뒤 <b>W A S D</b>로 움직이고 <b>Q / E</b>로 몸을 돌려 보세요(마우스 좌우 대신). 위에서 본 모습이에요. 돌아간 뒤 W를 누르면 <b>보는 방향</b>으로 가요.</p>
+  <div class="lab">
+    <svg id="fp-svg" tabindex="0" viewBox="-5 -5 10 10" style="width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:12px;outline-offset:3px" role="application" aria-label="1인칭 이동 미리보기. 클릭 후 WASD와 QE"></svg>
+    <div class="ucon" id="fp-con" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>몸을 90도 돌렸는데 W를 누르면 여전히 처음 방향(+z)으로 가요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>방향을 <code class="i">Vector3.forward</code>(세계 기준)로 썼어요. <code class="i">transform.forward</code>(내 기준 앞)로 바꿔요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">개념</span></div><p>마우스 Look 값에는 Time.deltaTime을 곱하지 않는 이유는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>마우스 값은 이미 "이번 프레임에 움직인 양"이에요. 곱하면 프레임이 높을수록 감도가 낮아지는 이상한 결과가 돼요. 스틱처럼 "누르고 있는 정도"는 곱해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>Sprint 액션(기본 Shift)을 누르고 있으면 속도를 두 배로.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">InputAction sprint;   // Awake에서 FindAction("Sprint")
+...
+float speed = sprint.IsPressed() ? moveSpeed * 2f : moveSpeed;
+cc.SimpleMove(dir * speed);</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">예전 Input 코드를 썼어요</span><span class="msg">InvalidOperationException: You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package in Player Settings.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>인터넷 예제의 <code class="i">Input.GetKey</code>, <code class="i">Input.GetAxis</code>는 예전 방식이에요.</span></div>
+      <div class="row"><b>어떻게?</b><span>이 페이지의 액션 방식으로 바꿔요. 설정을 예전 방식으로 되돌리지 마세요 (VR 패키지가 Input System을 써요).</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">FindAction이 null</span><span class="msg">NullReferenceException</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>액션 이름 철자 확인. Edit → Project Settings → Input System Package에 프로젝트 기본 액션(InputSystem_Actions)이 지정돼 있는지 확인해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">바닥을 뚫고 떨어져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>바닥에 Collider가 있는지(Plane은 기본으로 있음), Player 시작 높이가 바닥보다 위인지 확인해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w06-vr-taste.html"><span class="when">06주차 5일차</span><span class="what">VR 맛보기</span><span class="why">같은 씬을 헤드셋으로 둘러보기</span></a></div>
+</section>
+<div class="nextprev"><a href="w06-prefab.html">← 이전: Prefab</a><a href="w06-vr-taste.html">다음: VR 맛보기 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 06주차 · Input System과 1인칭 이동</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',svg=$('fp-svg');let x=0,z=0,yaw=0;const keys={};
+  function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+  function draw(){svg.innerHTML='';for(let i=-5;i<=5;i++){svg.appendChild(el('line',{x1:i,y1:-5,x2:i,y2:5,stroke:'currentColor','stroke-opacity':0.1,'stroke-width':0.03}));svg.appendChild(el('line',{x1:-5,y1:i,x2:5,y2:i,stroke:'currentColor','stroke-opacity':0.1,'stroke-width':0.03}));}
+    [[2,2],[-3,1],[1,-3]].forEach(p=>svg.appendChild(el('rect',{x:p[0]-0.4,y:-p[1]-0.4,width:0.8,height:0.8,fill:'#9aa6b6'})));
+    const g=el('g',{transform:'translate('+x+' '+(-z)+') rotate('+yaw+')'});g.appendChild(el('polygon',{points:'-0.8,-2 0.8,-2 0,0',fill:'#f5c64a','fill-opacity':0.35}));g.appendChild(el('circle',{r:0.3,fill:'#2d63a6'}));svg.appendChild(g);
+    const c=$('fp-con');c.textContent='position ('+x.toFixed(1)+', 0, '+z.toFixed(1)+')  rotation y '+Math.round(((yaw%360)+360)%360)+'°';}
+  let last=performance.now();function tick(t){const dt=Math.min(0.05,(t-last)/1000);last=t;let mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.w?1:0)-(keys.s?1:0);if(keys.q)yaw-=90*dt;if(keys.e)yaw+=90*dt;
+    if(mx||my){const len=Math.hypot(mx,my);mx/=len;my/=len;const r=yaw*Math.PI/180;const fx=Math.sin(r),fz=Math.cos(r),rx=Math.cos(r),rz=-Math.sin(r);x+=(rx*mx+fx*my)*2*dt;z+=(rz*mx+fz*my)*2*dt;x=Math.max(-4.7,Math.min(4.7,x));z=Math.max(-4.7,Math.min(4.7,z));}
+    if(mx||my||keys.q||keys.e)draw();requestAnimationFrame(tick);}
+  svg.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if('wasdqe'.includes(k)&&k.length===1){keys[k]=true;e.preventDefault();}});
+  svg.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});svg.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+  svg.addEventListener('click',()=>svg.focus());draw();requestAnimationFrame(tick);
+});
+</script><!--/post-->

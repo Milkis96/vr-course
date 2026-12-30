@@ -9,6 +9,10 @@ MODS=[
   ("04주차 · 컬렉션 · enum · 예외 · 이벤트 · Canvas",[("w04-collection","1일차","List와 Dictionary","늘었다 줄었다 하는 목록, 키로 찾기"),("w04-enum-struct","1일차","enum과 struct","설비 상태 이름, 작은 값 묶음"),("w04-exception","2일차","예외 처리","try · catch · finally · throw"),("w04-event","3일차","델리게이트·이벤트·람다","경보 하나에 여러 설비가 반응"),("w04-canvas","4~5일차","Canvas 기초","Text · Button · SetActive"),("w04-task","과제","장비 목록 + 경보 데모","Canvas Text로 결과 표시")]),
   ("05주차 · 미니 프로젝트 · 1차 평가",[("w05-project","프로젝트","설비 점검 절차 미니 시뮬레이터","기획서, 요구사항, 뼈대 코드, 발표, 1차 평가")]),
  ]),
+ ("M2 Unity 기초","06~07주 · 오브젝트, 생명주기, 입력, 물리",[
+  ("06주차 · GameObject · 생명주기 · Prefab · 입력 · VR 맛보기",[("w06-gameobject","1일차","GameObject와 Transform","컴포넌트, 위치·회전·크기, 부모-자식"),("w06-lifecycle","2일차","생명주기 함수","Awake · OnEnable · Start · Update · OnDisable"),("w06-prefab","3일차","Prefab","원본과 복사본, Override, Variant"),("w06-input","4일차","Input System과 1인칭 이동","액션, CharacterController, 마우스 시점"),("w06-vr-taste","5일차","VR 맛보기","XR Origin으로 내 씬을 헤드셋에서 보기"),("w06-task","과제","1인칭 관찰자","작업장 배치 + 걸어 다니며 둘러보기")]),
+  ("07주차 · 물리 · 생성 · 코루틴 · 씬 · 오디오",[("w07-physics","1일차","물리와 충돌","Rigidbody, Collider, 충돌과 트리거"),("w07-spawn","2일차","Instantiate와 Destroy","실행 중에 만들고 지우기, Random"),("w07-coroutine","3일차","코루틴","WaitForSeconds, WaitUntil, StopCoroutine"),("w07-scene-audio","4일차","씬 전환과 오디오","SceneManager, AudioSource, 2D·3D 소리"),("w07-task","과제","컨베이어 부품 분류","정확도를 결과 씬에 표시")]),
+ ]),
 ]
 SOON=[]  # (굵은 글씨, 설명)
 def card(p):

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M2 Unity 기초 · 06주차 · 과제</div>
+  <h1>6주차 과제<span class="sub">키보드·마우스로 둘러보는 1인칭 관찰자 + 헤드셋에서 같은 씬 보기</span></h1>
+  <p class="lead">작은 <b>작업장</b>을 직접 배치하고, 그 안을 걸어 다니며 설비를 관찰하는 1인칭 관찰자를 만들어요. 같은 씬을 VR 맛보기 시간에 헤드셋으로도 봐요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>작업장 배치</a><a href="#s3"><b>3</b>스크립트</a><a href="#s4"><b>4</b>폴더 정리</a><a href="#s5"><b>5</b>치수 참고표</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>Week06 프로젝트 (GitHub)</td><td>작업장 씬, Prefabs 폴더, 스크립트</td></tr>
+      <tr><td>1분 화면 녹화</td><td>작업장을 한 바퀴 걸으며 움직이는 설비 보여 주기</td></tr>
+      <tr><td>VR 맛보기 관찰 기록</td><td>VR 맛보기 4번의 다섯 질문 답 (학습 일지)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>작업장 배치 (기본 도형으로)</h2>
+  <ul class="checklist">
+    <li>바닥 10m × 10m, 벽 4면(높이 3m)</li>
+    <li>작업대 2개, 설비 3종 이상 (펌프, 제어반, 소화기 등 도형 조합)</li>
+    <li>같은 설비 여러 개는 <b>Prefab</b>으로 (예: 소화기 3개, 경고등 2개)</li>
+    <li>제어반은 부모-자식으로 묶기 (몸통 + 버튼 + 계기)</li>
+    <li>모든 크기는 실제 치수(m) 기준 (5번 표)</li>
+  </ul>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>스크립트</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>스크립트</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td class="m">FirstPersonObserver</td><td>Move·Look 액션, CharacterController, 위아래 ±80도 제한, Sprint로 빠르게</td></tr>
+      <tr><td class="m">Rotator</td><td>Inspector의 축과 초당 각도로 회전 (환풍기 날개, 경광등)</td></tr>
+      <tr><td class="m">BlinkLight</td><td>Inspector의 간격으로 머티리얼 색 깜빡이기 (Awake에서 Renderer 준비, Update에서 타이머)</td></tr>
+      <tr><td class="m">InfoKey</td><td>Interact(E) 키를 누르면 Console에 "작업장 안내: 설비 N대" (FindObjectsByType 또는 Inspector 배열)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>폴더 정리</h2>
+<pre class="code">Assets/
+  Week06/
+    Scenes/      Workshop.unity
+    Scripts/     FirstPersonObserver.cs, Rotator.cs, BlinkLight.cs, InfoKey.cs
+    Prefabs/     Extinguisher.prefab, WarningLight.prefab, ControlPanel.prefab
+    Materials/   M_Floor, M_Wall, M_Red ...</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>치수 참고표</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>물건</th><th>대략 크기 (m)</th></tr></thead>
+    <tbody>
+      <tr><td>문</td><td>폭 0.9, 높이 2.1</td></tr>
+      <tr><td>작업대</td><td>높이 0.9, 폭 1.5, 깊이 0.7</td></tr>
+      <tr><td>소화기 (3.3kg)</td><td>높이 약 0.5, 지름 약 0.13</td></tr>
+      <tr><td>제어반 (벽걸이)</td><td>높이 0.8, 폭 0.6, 바닥에서 1.0 위</td></tr>
+      <tr><td>사람 눈높이</td><td>약 1.6</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">대략적인 값이에요. 실제 제품 치수를 찾아 쓰면 더 좋아요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 벽을 뚫고 나가지 않아요 (벽에 Collider)</label></li>
+    <li><label><input type="checkbox"> 이동·회전 속도에 Time.deltaTime을 썼어요 (마우스 Look 제외)</label></li>
+    <li><label><input type="checkbox"> Prefab 원본 색을 바꾸면 복사본이 모두 바뀌어요</label></li>
+    <li><label><input type="checkbox"> Update 안에서 GetComponent·Find를 부르지 않아요</label></li>
+    <li><label><input type="checkbox"> VR 맛보기에서 크기가 어색했던 물건을 고쳤어요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>배치·치수</td><td class="m">20</td><td>실제 치수, 바닥·벽, 부모-자식 묶음</td></tr>
+      <tr><td>Prefab</td><td class="m">15</td><td>반복 물건을 Prefab으로, 원본 수정 반영</td></tr>
+      <tr><td>1인칭 관찰자</td><td class="m">30</td><td>액션 입력, 보는 방향 기준 이동, 시점 제한, 충돌</td></tr>
+      <tr><td>설비 스크립트</td><td class="m">20</td><td>Rotator·BlinkLight·InfoKey, 생명주기 함수를 맞게 사용</td></tr>
+      <tr><td>정리·제출</td><td class="m">15</td><td>폴더 구조, 녹화, 관찰 기록, 커밋</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>Crouch 액션(기본 C)으로 앉기: CharacterController 높이와 카메라 높이를 부드럽게 바꾸기</li>
+    <li>바라보는 설비 이름을 화면 가운데 Canvas Text로 표시 (11주차 Raycast 예습)</li>
+    <li>작업장 출입문에 다가가면 문이 열리는 효과 (거리 계산 Vector3.Distance)</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w06-vr-taste.html">← 이전: VR 맛보기</a><a href="w07-physics.html">다음: 7주차 물리와 충돌 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 06주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w06-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

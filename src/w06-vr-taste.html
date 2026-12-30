@@ -1,0 +1,102 @@
+<!--title:VR 맛보기 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M2 Unity 기초 · 06주차 · 5일차 (2시간)</div>
+  <h1>VR 맛보기<span class="sub">내가 만든 씬을 헤드셋으로 둘러보기</span></h1>
+  <p class="lead">이번 주에 만든 1인칭 관찰자 씬을 그대로 두고, 카메라만 <b>XR Origin</b>으로 바꿔 Quest로 들어가 봐요. 마우스 대신 <b>내 고개</b>가 카메라를 움직여요. 설정은 강사 템플릿에 다 되어 있고, 오늘은 "VR에서 1m가 어떤 느낌인지" 몸으로 확인하는 게 목표예요. 제대로 된 설정과 빌드는 15주차에 배워요.</p>
+</header>
+<div class="hero" aria-label="1인칭 관찰자의 카메라를 XR Origin으로 바꾸면 헤드셋이 카메라가 돼요">
+  <div class="vs">
+    <div><b>지금까지</b><span class="m">Player + Camera (마우스로 회전)</span></div>
+    <div><b>오늘</b><span class="m">XR Origin (XR Rig) + Main Camera (머리 추적)</span><div class="ucon"><div>ⓘ 고개를 돌리면 화면이 돌아요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>XR Origin이란?</a><a href="#s2"><b>2</b>왜 지금?</a><a href="#s3"><b>3</b>따라 하기</a><a href="#s4"><b>4</b>관찰 과제</a><a href="#s5"><b>5</b>안전 체크</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>XR Origin이란?</h2>
+  <div class="key">VR에서 "사용자가 서 있는 자리"와 머리·양손을 나타내는 오브젝트 묶음이에요.<small>XR Origin(바닥 기준점) 아래에 Camera Offset → Main Camera(머리), Left/Right Controller(손)가 자식으로 있어요</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>오브젝트</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>XR Origin (XR Rig)</td><td>바닥의 기준점. 이걸 옮기면 사용자가 순간 이동한 것처럼 돼요 (16주차 텔레포트)</td></tr>
+      <tr><td>Camera Offset</td><td>바닥에서 눈높이까지. 헤드셋이 실제 키를 알려 줘요</td></tr>
+      <tr><td>Main Camera</td><td>헤드셋 위치·방향을 그대로 따라가요 (Tracked Pose Driver)</td></tr>
+      <tr><td>Left / Right Controller</td><td>컨트롤러 위치·버튼 (17주차부터 잡기)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 지금 해 봐요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">크기 감각</span><span class="e">모니터로는 괜찮던 1m 책상이 VR에서 너무 작거나 크게 느껴져요. 일찍 느껴 봐야 10~12주차 작업장을 제대로 만들어요.</span></div>
+    <div class="card"><span class="w">동기 부여</span><span class="e">C# 5주를 버틴 보상이에요. 내가 놓은 오브젝트 사이를 실제로 걸어 다녀요.</span></div>
+    <div class="card"><span class="w">멀미 체험</span><span class="e">마우스 회전처럼 내 몸과 다르게 화면이 돌면 왜 어지러운지 직접 느껴요. 16주차 이동 설계의 출발점이에요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>따라 하기</h2>
+  <ol class="do">
+    <li>강사 템플릿 프로젝트(VRTaste) 열기 <small>OpenXR, XR Interaction Toolkit, Starter Assets가 설치돼 있어요</small></li>
+    <li>이번 주 내 씬 오브젝트를 Prefab으로 만들어 템플릿으로 가져오기 <small>내 프로젝트에서 Prefab 우클릭 → Export Package → 템플릿에서 Assets → Import Package</small></li>
+    <li>내 Player(1인칭 관찰자) 오브젝트 <b>끄기</b> (카메라가 둘이면 안 돼요)</li>
+    <li>Project 창 Samples → XR Interaction Toolkit → Starter Assets → Prefabs의 <b>XR Origin (XR Rig)</b>을 씬으로 끌어 놓기 → Position (0, 0, 0), 바닥 높이에</li>
+    <li>헤드셋을 USB-C 케이블(Link)로 PC에 연결 → 헤드셋에서 Link 켜기 <small>PC의 Meta Horizon Link 앱이 OpenXR 기본 런타임으로 설정돼 있어야 해요 (학원 PC는 미리 설정)</small></li>
+    <li>Unity에서 <b>Play</b> → 헤드셋을 쓰고 둘러보기 → 끝나면 Play 끄기</li>
+  </ol>
+  <p class="lab-note">Play 모드로 헤드셋에 보이는 건 PC가 그림을 그려 케이블로 보내는 방식(PC VR)이에요. 헤드셋 혼자 돌아가는 APK 빌드는 15주차에 해요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>관찰 과제 (학습 일지에 쓰기)</h2>
+  <div class="journal">
+    <div><b>① 크기</b><span>내가 만든 오브젝트 중 VR에서 가장 어색했던 크기는? 실제로는 몇 m여야 할까?</span></div>
+    <div><b>② 높이</b><span>바닥이 내 발 위치와 맞았나? 눈높이는 자연스러웠나?</span></div>
+    <div><b>③ 글자</b><span>씬에 Canvas 글자가 있었다면 몇 m 앞에서 읽혔나?</span></div>
+    <div><b>④ 어지러움</b><span>언제 어지러웠나? (예: 강사가 화면을 마우스로 돌렸을 때, 내 Player가 같이 켜져 있었을 때)</span></div>
+    <div><b>⑤ 훈련 아이디어</b><span>이 공간에서 무엇을 훈련시키면 좋을까? 한 줄.</span></div>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>안전 체크 (쓰기 전에)</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 주변 2m 안에 책상·의자·사람이 없어요 (경계 Boundary 설정 확인)</label></li>
+    <li><label><input type="checkbox"> 케이블이 발에 걸리지 않게 뒤로 넘겼어요</label></li>
+    <li><label><input type="checkbox"> 한 번에 10~15분, 어지러우면 바로 벗고 쉬어요</label></li>
+    <li><label><input type="checkbox"> 안경은 안경 스페이서를 쓰거나 렌즈에 닿지 않게 조심해요</label></li>
+    <li><label><input type="checkbox"> 쓰기 전후 위생 패드·물티슈로 얼굴 닿는 부분을 닦아요</label></li>
+    <li><label><input type="checkbox"> 렌즈에 직사광선이 닿지 않게 두어요 (화면이 탈 수 있어요)</label></li>
+  </ul>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>헤드셋에서 화면이 두 겹으로 겹치거나 Game 창만 보여요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>내 Player의 카메라가 켜져 있어서 카메라가 둘이에요. Player를 끄거나 그 Camera를 꺼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">개념</span></div><p>XR Origin을 (0, 0, 0)에 놓았는데 사용자의 눈은 1.6m 높이에 있어요. 왜일까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>XR Origin은 <b>바닥</b> 기준점이고, 헤드셋이 실제 머리 높이를 알려 줘서 카메라가 그만큼 위에 있어요. 그래서 XR Origin을 바닥 높이에 놓아야 해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">생각하기</span></div><p>VR에서 마우스로 화면을 돌리면 왜 어지러울까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>눈은 돌았다고 보는데 귀 안의 균형 감각은 가만히 있다고 느껴서 둘이 어긋나요. 그래서 VR에서는 회전을 끊어서(스냅 턴) 하거나 시야를 좁혀요 (16주차).</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Play했는데 헤드셋에 아무것도 안 나와요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>① 헤드셋에서 Link가 켜져 있나 ② PC Meta Horizon Link 앱 → 설정 → 일반 → OpenXR 런타임이 Meta Horizon Link로 되어 있나 ③ Project Settings → XR Plug-in Management의 <b>Windows</b> 탭에 OpenXR이 체크돼 있나 (Play 모드는 PC 설정을 써요)</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">바닥 아래에 있거나 공중에 떠 있어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>XR Origin의 Tracking Origin Mode를 Floor로, XR Origin 위치를 바닥 높이로. 헤드셋의 바닥 높이 재설정도 해 봐요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">화면이 뚝뚝 끊겨요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>PC가 72fps를 못 그려요. 실시간 그림자·조명이 많을 수 있어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>오늘은 그냥 관찰만. 측정과 최적화는 20주차에 배워요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w06-task.html"><span class="when">06주차 과제</span><span class="what">1인칭 관찰자</span><span class="why">작업장을 걸어 다니며 둘러보기 + VR로 보기</span></a>
+    <div class="lk"><span class="when">15주차</span><span class="what">VR 1</span><span class="why">OpenXR 설정, Build Profile, APK 빌드를 직접</span></div>
+  </div>
+</section>
+<div class="nextprev"><a href="w06-input.html">← 이전: Input System과 1인칭 이동</a><a href="w06-task.html">다음: 6주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 06주차 · VR 맛보기</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w06-safety';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script><!--/post-->

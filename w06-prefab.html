@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prefab · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M2 Unity 기초 · 06주차 · 3일차</div>
+  <h1>Prefab<span class="sub">설비 틀 하나로 여러 개 찍어 내기</span></h1>
+  <p class="lead">작업장에 같은 소화기가 8개 있어요. 하나씩 만들면 나중에 색을 바꿀 때 8번 고쳐야 해요. <b>Prefab</b>은 완성된 오브젝트를 <b>틀(원본 파일)</b>로 저장해 두고, 씬에는 그 복사본을 놓는 방법이에요. 원본을 고치면 복사본이 모두 바뀌어요.</p>
+</header>
+<div class="hero" aria-label="Project 창의 Prefab 원본 하나에서 씬의 복사본 세 개가 나와요">
+  <div class="vs">
+    <div><b>Project 창 (원본)</b><span class="m">🟦 Extinguisher.prefab</span></div>
+    <div><b>Hierarchy (복사본)</b><div class="ucon"><div>🟦 Extinguisher</div><div>🟦 Extinguisher (1)</div><div>🟦 Extinguisher (2)</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Prefab이란?</a><a href="#s2"><b>2</b>왜 써?</a><a href="#s3"><b>3</b>만들고 고치기</a><a href="#s4"><b>4</b>Override · Variant</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Prefab이란?</h2>
+  <div class="key">GameObject와 붙은 컴포넌트, 자식, 설정값까지 통째로 저장한 원본 파일(.prefab)이에요.<small>Hierarchy에서 파란 아이콘·파란 글자로 보이면 Prefab의 복사본(인스턴스)이에요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">한 번 고치면 전부</span><span class="e">소화기 원본의 크기를 바꾸면 씬의 소화기 8개가 모두 바뀌어요.</span></div>
+    <div class="card"><span class="w">코드로 찍어 내기</span><span class="e">7주차 컨베이어에서 부품을 1초마다 <code class="i">Instantiate(prefab)</code>로 만들어요.</span></div>
+    <div class="card"><span class="w">팀 작업</span><span class="e">25주차 팀 작업에서 "상호작용 프리팹"을 공통으로 만들어 모두가 가져다 써요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>만들고 고치기</h2>
+  <ol class="do">
+    <li>씬에서 오브젝트를 완성 (예: 원통 몸통 + 자식으로 손잡이 + 스크립트)</li>
+    <li>Project 창에 <code class="i">Prefabs</code> 폴더 만들기 → Hierarchy의 오브젝트를 그 폴더로 <b>끌어다 놓기</b> → Original Prefab 선택</li>
+    <li>더 놓으려면 Project 창의 Prefab을 Scene이나 Hierarchy로 끌어다 놓기</li>
+    <li>원본 고치기: Project 창의 Prefab을 <b>두 번 클릭</b> → Prefab 모드(배경이 파래짐)에서 수정 → 왼쪽 위 &lt; 화살표로 나오기 (자동 저장)</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hierarchy에서 복사본 고르고 Inspector 위쪽</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>Open</td><td>원본 Prefab 모드로 열기</td></tr>
+      <tr><td>Select</td><td>Project 창에서 원본 찾아 주기</td></tr>
+      <tr><td>Overrides ▾ → Apply All</td><td>이 복사본에서 바꾼 것을 <b>원본에 반영</b> (모든 복사본이 바뀜)</td></tr>
+      <tr><td>Overrides ▾ → Revert All</td><td>이 복사본의 변경을 버리고 원본대로</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Override와 Variant</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>뜻</th><th>예</th></tr></thead>
+    <tbody>
+      <tr><td>Override</td><td>복사본 하나만 값을 다르게 (굵은 글씨, 왼쪽 파란 줄)</td><td>이 소화기만 "사용 기한 지남" 체크</td></tr>
+      <tr><td>Prefab Variant</td><td>원본을 물려받은 새 Prefab. 원본이 바뀌면 같이 바뀌고, 다른 부분만 따로</td><td>분말 소화기 원본 → CO2 소화기 Variant (색과 노즐만 다름)</td></tr>
+      <tr><td>Nested Prefab</td><td>Prefab 안에 다른 Prefab</td><td>제어반 Prefab 안에 버튼 Prefab 6개</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">Variant는 Project 창에서 원본 우클릭 → Create → Prefab Variant. 클래스 상속(3주차)과 비슷한 생각이에요.</p>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>코드로 Prefab 놓기 (7주차 예습)</h3></div>
+<pre class="code cs">public GameObject extinguisherPrefab;   // Project 창의 Prefab을 끌어 넣기
+public int count = 4;
+
+void Start()
+{
+    for (int i = 0; i &lt; count; i++)
+    {
+        Vector3 pos = new Vector3(i * 1.5f, 0f, 3f);           // 1.5m 간격
+        GameObject e = Instantiate(extinguisherPrefab, pos, Quaternion.identity);
+        e.name = $"Extinguisher_{i + 1:D2}";
+    }
+}</pre>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>원본의 색을 바꾸거나 복사본 하나에 Override를 줘 보세요. Apply와 Revert도 눌러 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><span>원본 색</span><button type="button" data-pc="#c0392b">빨강</button><button type="button" data-pc="#2d63a6">파랑</button><button type="button" data-pc="#27ae60">초록</button></div>
+    <div id="pf-row" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+    <div class="lab-row"><span>(1)번 복사본:</span><button type="button" id="pf-ov">노랑으로 Override</button><button type="button" id="pf-apply">Apply All</button><button type="button" id="pf-revert">Revert All</button></div>
+    <div class="ucon" id="pf-con" role="log" aria-label="설명"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><p>복사본 A의 크기를 2로 Override했어요. 그 뒤 원본 크기를 3으로 바꾸면 A는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>2 그대로</b>. Override한 값은 원본 변경보다 우선해요. 다른 복사본들은 3이 돼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>밸브 손잡이 색만 다른 "비상 밸브"를 만들고 싶어요. 원본 수정이 비상 밸브에도 반영되길 원해요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>Prefab Variant</b>.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">원인 찾기</span></div><p>복사본에서 고쳤는데 실수로 Apply All을 눌러 모든 소화기가 바뀌었어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Ctrl+Z로 되돌리거나, 원본을 열어 값을 다시 고쳐요. Git으로 커밋해 뒀다면 Prefab 파일만 되돌릴 수 있어요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Hierarchy에서 이름이 빨간색이에요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>원본 Prefab 파일이 지워졌거나 찾을 수 없어요 (Missing Prefab).</span></div>
+      <div class="row"><b>어떻게?</b><span>Git이나 휴지통에서 원본을 복구하거나, 우클릭 → Prefab → Unpack으로 일반 오브젝트로 만들어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Instantiate에 넣을 칸이 비었어요</span><span class="msg">ArgumentException: The Object you want to instantiate is null.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Inspector의 Prefab 칸에 <b>Project 창의</b> Prefab을 끌어 넣어요. Hierarchy의 복사본을 넣으면 그게 지워질 때 깨져요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Prefab 안에서 씬의 오브젝트를 연결할 수 없어요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>원본 파일은 어느 씬에서 쓰일지 몰라서 씬 오브젝트를 기억할 수 없어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>복사본에서 연결하거나(Override), 만든 뒤 코드로 넘겨줘요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w06-input.html"><span class="when">06주차 4일차</span><span class="what">Input System과 1인칭 이동</span><span class="why">WASD로 걷고 마우스로 둘러보기</span></a></div>
+</section>
+<div class="nextprev"><a href="w06-lifecycle.html">← 이전: 생명주기 함수</a><a href="w06-input.html">다음: Input System과 1인칭 이동 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 06주차 · Prefab</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let base='#c0392b',ov=null;
+  function msg(t){const c=$('pf-con');c.innerHTML='';const d=document.createElement('div');d.textContent=t;c.appendChild(d);}
+  function draw(){const r=$('pf-row');r.innerHTML='';for(let i=0;i<4;i++){const col=(i===1&&ov)?ov:base;const d=document.createElement('div');d.style.cssText='display:grid;justify-items:center;gap:4px;font-size:13px';
+    const s=document.createElement('div');s.style.cssText='width:34px;height:60px;border-radius:10px 10px 6px 6px;background:'+col+(i===1&&ov?';outline:3px solid #2d63a6;outline-offset:2px':'');const t=document.createElement('span');t.textContent=i===0?'원본 (Project)':'복사본 ('+i+')'+(i===1&&ov?' *Override':'');if(i===0)t.style.fontWeight='700';d.append(s,t);r.appendChild(d);}}
+  document.querySelectorAll('[data-pc]').forEach(b=>b.addEventListener('click',()=>{base=b.dataset.pc;draw();msg('원본을 고쳤어요 → 모든 복사본이 바뀌었어요'+(ov?'. 단, Override한 (1)번은 그대로예요.':'.'));}));
+  $('pf-ov').addEventListener('click',()=>{ov='#f1c40f';draw();msg('(1)번만 노랑. Inspector에서 그 값이 굵게 표시돼요.');});
+  $('pf-apply').addEventListener('click',()=>{if(!ov){msg('Override가 없어서 반영할 게 없어요.');return;}base=ov;ov=null;draw();msg('Apply All: (1)번의 변경이 원본에 반영되어 전부 노랑이 됐어요.');});
+  $('pf-revert').addEventListener('click',()=>{if(!ov){msg('되돌릴 Override가 없어요.');return;}ov=null;draw();msg('Revert All: (1)번이 원본 색으로 돌아갔어요.');});
+  draw();
+});
+</script></body>
+</html>

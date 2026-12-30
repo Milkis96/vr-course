@@ -1,0 +1,129 @@
+<!--title:Instantiate와 Destroy · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M2 Unity 기초 · 07주차 · 2일차</div>
+  <h1>Instantiate와 Destroy<span class="sub">실행 중에 만들고 지우기</span></h1>
+  <p class="lead">컨베이어 위에 부품이 일정 간격으로 나와야 해요. 씬에 미리 100개를 놓을 수는 없죠. <b>Instantiate</b>는 Prefab으로 실행 중에 새 오브젝트를 만들고, <b>Destroy</b>는 다 쓴 오브젝트를 지워요.</p>
+</header>
+<div class="hero" aria-label="생성기가 1초마다 부품 Prefab을 만들고, 끝에 닿으면 지워요">
+  <div class="vs">
+    <div><b>생성</b><span class="m">Instantiate(partPrefab, spawnPoint.position, Quaternion.identity)</span></div>
+    <div><b>삭제</b><span class="m">Destroy(part, 5f)</span><div class="ucon"><div>ⓘ 5초 뒤 사라짐</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Instantiate란?</a><a href="#s2"><b>2</b>왜 실행 중에?</a><a href="#s3"><b>3</b>쓰는 법</a><a href="#s4"><b>4</b>Destroy와 주의</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Instantiate란?</h2>
+  <div class="key">Prefab(또는 오브젝트)의 복사본을 실행 중에 새로 만드는 함수예요.<small>Instantiate(원본, 위치, 회전) → 만든 오브젝트를 돌려줘요. 돌려받은 걸로 이름, 색, 값을 바꿀 수 있어요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 실행 중에 만들어요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">개수가 정해지지 않을 때</span><span class="e">컨베이어 부품, 새는 물방울, 불꽃처럼 계속 생겨요.</span></div>
+    <div class="card"><span class="w">무작위 훈련</span><span class="e">점검할 불량 부품의 위치를 매번 다르게 만들어 외워서 푸는 걸 막아요.</span></div>
+    <div class="card"><span class="w">최적화 주제로 이어져요</span><span class="e">자주 만들고 지우면 느려져요. 21주차 오브젝트 풀링에서 다시 써요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>쓰는 법</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>부품 생성기 (Update 타이머 방식)</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class PartSpawner : MonoBehaviour
+{
+    public GameObject[] partPrefabs;      // PartA, PartB Prefab
+    public Transform spawnPoint;          // 컨베이어 시작 위치 (빈 오브젝트)
+    public float interval = 1.5f;         // 생성 간격 (초)
+    public int maxCount = 20;
+
+    float timer;
+    int made;
+
+    void Update()
+    {
+        if (made &gt;= maxCount) return;
+        timer += Time.deltaTime;
+        if (timer &gt;= interval)
+        {
+            timer -= interval;
+            int pick = Random.Range(0, partPrefabs.Length);      // 0 이상 Length 미만
+            GameObject p = Instantiate(partPrefabs[pick], spawnPoint.position, spawnPoint.rotation);
+            p.name = $"{partPrefabs[pick].name}_{made:D3}";
+            made++;
+        }
+    }
+}</pre>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모양</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Instantiate(prefab)</td><td>원본 위치에 그대로</td></tr>
+      <tr><td class="m">Instantiate(prefab, pos, rot)</td><td>위치·회전 지정</td></tr>
+      <tr><td class="m">Instantiate(prefab, parent)</td><td>parent의 자식으로</td></tr>
+      <tr><td class="m">Random.Range(0, 3)</td><td>int: 0, 1, 2 중 하나 (끝 숫자 제외)</td></tr>
+      <tr><td class="m">Random.Range(0f, 3f)</td><td>float: 0 ~ 3 사이 (끝 포함)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Destroy와 주의할 점</h2>
+<pre class="code cs">Destroy(gameObject);            // 나 자신 지우기
+Destroy(other.gameObject);      // 부딪힌 상대 지우기
+Destroy(part, 5f);              // 5초 뒤 지우기
+Destroy(this);                  // 오브젝트 말고 이 스크립트 컴포넌트만 지우기</pre>
+  <div class="secret">
+    <h3>지운 뒤에도 변수는 남아요</h3>
+    <p>Destroy는 그 프레임이 끝날 때 지워져요. 지운 오브젝트를 가리키던 변수는 그대로 남아서, 나중에 쓰면 MissingReferenceException이 나요. Unity 오브젝트는 지워지면 <code class="i">== null</code>이 참이 되니 <code class="i">if (target != null)</code>로 확인해요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>컨베이어(위에서 본 모습)예요. 간격을 바꾸고 시작해 보세요. 끝에 닿은 부품은 Destroy돼요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="sp-i">interval</label><input id="sp-i" type="range" min="0.3" max="2" step="0.1" value="1"><span class="val" id="sp-iv">1.0</span><button type="button" id="sp-go">▶ Play</button><button type="button" id="sp-stop">■ Stop</button></div>
+    <svg id="sp-svg" viewBox="0 0 100 24" style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="컨베이어 위 부품"></svg>
+    <div class="ucon" id="sp-con" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><p><code class="i">Random.Range(1, 4)</code>가 돌려줄 수 있는 값은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>1, 2, 3</b>. int 버전은 끝 숫자(4)를 빼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">코드 쓰기</span></div><p>바닥(y = 0) 위 x, z가 -3~3인 무작위 위치에 불량 부품을 5개 놓으세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">for (int i = 0; i &lt; 5; i++)
+{
+    Vector3 pos = new Vector3(Random.Range(-3f, 3f), 0f, Random.Range(-3f, 3f));
+    Instantiate(defectPrefab, pos, Quaternion.identity);
+}</pre></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">원인 찾기</span></div><p>Destroy(this)를 썼더니 오브젝트는 그대로 남아 있어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>this는 <b>스크립트 컴포넌트</b>예요. 오브젝트를 지우려면 <code class="i">Destroy(gameObject)</code>.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">지운 것을 썼어요</span><span class="msg">MissingReferenceException: The object of type 'GameObject' has been destroyed but you are still trying to access it.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>쓰기 전에 <code class="i">if (obj != null)</code>. 목록(List)에 담아 뒀다면 지울 때 목록에서도 빼요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Prefab 원본을 지우려 했어요</span><span class="msg">Destroying assets is not permitted to avoid data loss.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>Project 창의 원본을 Destroy했어요. 지울 건 Instantiate가 <b>돌려준</b> 복사본이에요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Hierarchy가 (Clone)으로 가득 차요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>만든 오브젝트를 빈 부모 오브젝트 아래에 넣거나(<code class="i">Instantiate(prefab, parent)</code>) 일정 시간 뒤 Destroy해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w07-coroutine.html"><span class="when">07주차 3일차</span><span class="what">코루틴</span><span class="why">타이머 변수 없이 "1.5초 기다렸다가"</span></a></div>
+</section>
+<div class="nextprev"><a href="w07-physics.html">← 이전: 물리와 충돌</a><a href="w07-coroutine.html">다음: 코루틴 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 07주차 · Instantiate와 Destroy</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',svg=$('sp-svg');let parts=[],run=false,timer=0,made=0,destroyed=0,last=0;
+  function draw(){svg.innerHTML='';const belt=document.createElementNS(NS,'rect');belt.setAttribute('x',2);belt.setAttribute('y',8);belt.setAttribute('width',96);belt.setAttribute('height',8);belt.setAttribute('fill','#5c6779');belt.setAttribute('rx',1);svg.appendChild(belt);
+    parts.forEach(p=>{const r=document.createElementNS(NS,p.t?'circle':'rect');if(p.t){r.setAttribute('cx',p.x);r.setAttribute('cy',12);r.setAttribute('r',2.4);r.setAttribute('fill','#f5c64a');}else{r.setAttribute('x',p.x-2.4);r.setAttribute('y',9.6);r.setAttribute('width',4.8);r.setAttribute('height',4.8);r.setAttribute('fill','#2d63a6');}svg.appendChild(r);});
+    $('sp-con').textContent='Instantiate '+made+'개 · 지금 씬에 '+parts.length+'개 · Destroy '+destroyed+'개';}
+  function tick(t){if(!run)return;const dt=Math.min(0.05,(t-last)/1000);last=t;const iv=+$('sp-i').value;timer+=dt;while(timer>=iv){timer-=iv;parts.push({x:4,t:Math.random()<0.5});made++;}
+    parts.forEach(p=>p.x+=12*dt);const before=parts.length;parts=parts.filter(p=>p.x<96);destroyed+=before-parts.length;draw();requestAnimationFrame(tick);}
+  $('sp-i').addEventListener('input',()=>{$('sp-iv').textContent=(+$('sp-i').value).toFixed(1);});
+  $('sp-go').addEventListener('click',()=>{if(run)return;run=true;last=performance.now();requestAnimationFrame(tick);});
+  $('sp-stop').addEventListener('click',()=>{run=false;parts=[];timer=0;made=0;destroyed=0;draw();});draw();
+});
+</script><!--/post-->

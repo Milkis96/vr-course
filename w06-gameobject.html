@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameObject와 Transform · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M2 Unity 기초 · 06주차 · 1일차</div>
+  <h1>GameObject와 Transform<span class="sub">씬의 모든 것은 오브젝트 + 컴포넌트</span></h1>
+  <p class="lead">이제 빈 오브젝트를 벗어나 3D 공간에 설비를 놓고 움직여요. Unity 씬의 모든 것은 <b>GameObject</b>이고, 무엇을 할지는 붙어 있는 <b>컴포넌트</b>가 정해요. 모든 오브젝트에 꼭 하나 있는 컴포넌트가 위치·회전·크기를 가진 <b>Transform</b>이에요.</p>
+</header>
+<div class="hero" aria-label="펌프 오브젝트는 Transform, Mesh Renderer, Collider, 내 스크립트 컴포넌트를 가져요">
+  <div class="vs">
+    <div><b>GameObject "Pump"</b><span class="m">빈 상자 + 이름</span></div>
+    <div><b>붙은 컴포넌트</b><div class="insp"><div class="hd">Transform</div><div class="hd">Mesh Filter · Mesh Renderer</div><div class="hd">Box Collider</div><div class="hd"># PumpController (Script)</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>GameObject란?</a><a href="#s2"><b>2</b>왜 컴포넌트?</a><a href="#s3"><b>3</b>Transform</a><a href="#s4"><b>4</b>코드로 다루기</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>GameObject란?</h2>
+  <div class="key">씬에 있는 모든 것을 담는 그릇이에요. 기능은 컴포넌트를 붙여서 줘요.<small>큐브 = GameObject + Transform + Mesh Filter(모양) + Mesh Renderer(그리기) + Box Collider(충돌)</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>컴포넌트</th><th>하는 일</th><th>훈련 시뮬레이터에서</th></tr></thead>
+    <tbody>
+      <tr><td>Transform</td><td>위치·회전·크기, 부모-자식 관계</td><td>모든 것</td></tr>
+      <tr><td>Mesh Renderer</td><td>모양을 머티리얼로 그리기</td><td>설비, 공구</td></tr>
+      <tr><td>Collider</td><td>부딪힘 영역</td><td>잡을 수 있는 공구, 벽</td></tr>
+      <tr><td>Rigidbody</td><td>중력·힘 받기 (7주차)</td><td>떨어지는 부품</td></tr>
+      <tr><td>Light · Camera · Audio Source</td><td>빛 · 화면 · 소리</td><td>작업장 조명, 경보음</td></tr>
+      <tr><td>내 스크립트 (MonoBehaviour)</td><td>내가 만든 기능</td><td>밸브 조작, 점검 판정</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 컴포넌트로 나눠요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">조립식</span><span class="e">공구에 Rigidbody를 붙이면 떨어지고, 떼면 공중에 떠요. 코드 없이 기능을 넣고 빼요.</span></div>
+    <div class="card"><span class="w">다시 쓰기</span><span class="e">"깜빡이는 경고등" 스크립트 하나를 경고등 10개에 붙이면 끝이에요.</span></div>
+    <div class="card"><span class="w">VR도 같아요</span><span class="e">물건을 잡을 수 있게 하는 것도 <b>XR Grab Interactable</b> 컴포넌트 하나를 붙이는 거예요 (17주차).</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Transform</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>값</th><th>자료형</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>Position</td><td class="m">Vector3 (x, y, z)</td><td>위치. Unity는 <b>1 = 1미터</b>, y가 위쪽</td></tr>
+      <tr><td>Rotation</td><td class="m">Quaternion (Inspector엔 각도로)</td><td>회전. y축 회전 = 좌우로 돌기</td></tr>
+      <tr><td>Scale</td><td class="m">Vector3</td><td>크기 배율. 1 = 원래 크기</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Scene 창 도구 (단축키)</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td class="m">W</td><td>이동 (화살표)</td></tr>
+      <tr><td class="m">E</td><td>회전 (원)</td></tr>
+      <tr><td class="m">R</td><td>크기 (네모)</td></tr>
+      <tr><td class="m">마우스 오른쪽 + WASD</td><td>Scene 창 시점 날아다니기</td></tr>
+      <tr><td class="m">F</td><td>고른 오브젝트로 시점 이동</td></tr>
+      <tr><td class="m">V 누른 채 끌기</td><td>꼭짓점끼리 붙이기 (바닥에 딱 맞춰 놓기)</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>부모-자식</h3>
+    <p>Hierarchy에서 오브젝트를 다른 오브젝트 위로 끌면 <b>자식</b>이 돼요. 부모가 움직이면 자식도 따라가요. 제어반(부모) 안의 버튼·계기(자식)처럼 묶어 두면 제어반만 옮기면 돼요. 자식의 Position은 <b>부모 기준</b> 값(로컬)이에요. 자세한 건 10주차.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>코드로 다루기</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>컨베이어 위 부품 움직이기</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class MovePart : MonoBehaviour
+{
+    public float speed = 0.5f;           // 초당 0.5m
+
+    void Start()
+    {
+        transform.position = new Vector3(0f, 1f, -2f);   // 내 위치 정하기
+        Debug.Log(gameObject.name + " 시작");             // 내가 붙은 오브젝트
+    }
+
+    void Update()
+    {
+        transform.Translate(Vector3.forward * speed * Time.deltaTime);   // 앞(+z)으로
+        if (transform.position.z &gt; 3f)
+            gameObject.SetActive(false);                 // 끝에 닿으면 끄기
+    }
+}</pre>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>코드</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td class="m">transform / gameObject</td><td>이 스크립트가 붙은 오브젝트의 Transform / GameObject</td></tr>
+      <tr><td class="m">transform.Rotate(0, 90 * Time.deltaTime, 0)</td><td>y축으로 초당 90도 돌기</td></tr>
+      <tr><td class="m">transform.localScale = Vector3.one * 2</td><td>두 배 크기</td></tr>
+      <tr><td class="m">GetComponent&lt;Renderer&gt;()</td><td>같은 오브젝트에 붙은 다른 컴포넌트 가져오기</td></tr>
+      <tr><td class="m">public Transform target;</td><td>다른 오브젝트는 Inspector로 연결 (Find보다 안전)</td></tr>
+      <tr><td class="m">Time.deltaTime</td><td>지난 프레임부터 걸린 초. 곱하면 "초당" 속도가 돼요</td></tr>
+    </tbody></table></div>
+<pre class="code cs">// 경고등 색 바꾸기: 같은 오브젝트의 Renderer 컴포넌트를 가져와서
+Renderer r = GetComponent&lt;Renderer&gt;();
+r.material.color = Color.red;</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>위에서 내려다본 작업장이에요(x: 오른쪽, z: 위쪽). Position과 Rotation Y를 바꾸면 설비가 어떻게 놓이는지 보세요. 1칸 = 1m.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="tf-x">Position X</label><input id="tf-x" type="range" min="-4" max="4" step="0.5" value="1"><span class="val" id="tf-xv">1</span></div>
+    <div class="lab-row"><label for="tf-z">Position Z</label><input id="tf-z" type="range" min="-4" max="4" step="0.5" value="2"><span class="val" id="tf-zv">2</span></div>
+    <div class="lab-row"><label for="tf-r">Rotation Y</label><input id="tf-r" type="range" min="0" max="360" step="15" value="45"><span class="val" id="tf-rv">45</span></div>
+    <div class="lab-row"><label for="tf-s">Scale</label><input id="tf-s" type="range" min="0.5" max="2" step="0.25" value="1"><span class="val" id="tf-sv">1</span></div>
+    <svg id="tf-svg" viewBox="-5 -5 10 10" style="width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="위에서 본 설비 배치"></svg>
+    <pre class="code cs" id="tf-code"></pre>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">개념</span></div><p>Unity에서 높이 1.2m 책상 위에 공구를 놓으려면 Position의 어느 값을 1.2 근처로?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>y</b>. Unity는 y가 위쪽이에요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p><code class="i">transform.Translate(0, 0, 1);</code>을 Update에 넣었더니 부품이 순식간에 사라져요. 왜?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>프레임마다 1m씩, 1초에 수십 m 움직여요. <code class="i">* Time.deltaTime</code>을 곱해야 초당 1m가 돼요. 컴퓨터마다 프레임 수가 달라도 같은 속도가 되는 이유이기도 해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>환풍기 날개를 y축으로 초당 180도 돌리는 Update를 쓰세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">void Update()
+{
+    transform.Rotate(0f, 180f * Time.deltaTime, 0f);
+}</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">position.x만 바꾸려니 에러</span><span class="msg">error CS1612: Cannot modify the return value of 'Transform.position' because it is not a variable</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>position은 struct(Vector3)를 복사해서 돌려줘요. 복사본의 x를 바꿔 봐야 소용없어서 막혀 있어요.</span></div>
+      <div class="row"><b>어떻게?</b><span><code class="i">Vector3 p = transform.position; p.x = 2f; transform.position = p;</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">GetComponent가 null</span><span class="msg">NullReferenceException</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>그 오브젝트에 해당 컴포넌트가 없어요. 예) 빈 오브젝트에서 Renderer 찾기.</span></div>
+      <div class="row"><b>어떻게?</b><span>Inspector에서 컴포넌트가 붙어 있는지 확인. 자식에 있으면 <code class="i">GetComponentInChildren</code>.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">물체가 너무 크거나 작아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>기본 큐브가 1m예요. VR에서는 크기가 실제처럼 느껴지니 실제 치수(m)로 맞춰요. 문 높이 2m, 책상 0.75m.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w06-lifecycle.html"><span class="when">06주차 2일차</span><span class="what">생명주기 함수</span><span class="why">Awake, Start, Update는 언제 불릴까</span></a></div>
+</section>
+<div class="nextprev"><a href="w05-project.html">← 이전: 5주차 미니 프로젝트</a><a href="w06-lifecycle.html">다음: 생명주기 함수 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M2 Unity 기초 06주차 · GameObject와 Transform</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+  function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+  function draw(){const x=+$('tf-x').value,z=+$('tf-z').value,r=+$('tf-r').value,s=+$('tf-s').value;
+    $('tf-xv').textContent=x;$('tf-zv').textContent=z;$('tf-rv').textContent=r;$('tf-sv').textContent=s;
+    const g=$('tf-svg');g.innerHTML='';
+    for(let i=-5;i<=5;i++){g.appendChild(el('line',{x1:i,y1:-5,x2:i,y2:5,stroke:'currentColor','stroke-opacity':i===0?0.5:0.12,'stroke-width':0.03}));g.appendChild(el('line',{x1:-5,y1:i,x2:5,y2:i,stroke:'currentColor','stroke-opacity':i===0?0.5:0.12,'stroke-width':0.03}));}
+    const t=el('text',{x:4.2,y:-0.2,'font-size':0.5,fill:'currentColor'});t.textContent='x';g.appendChild(t);const t2=el('text',{x:0.15,y:-4.4,'font-size':0.5,fill:'currentColor'});t2.textContent='z';g.appendChild(t2);
+    const grp=el('g',{transform:'translate('+x+' '+(-z)+') rotate('+r+') scale('+s+')'});
+    grp.appendChild(el('rect',{x:-0.6,y:-0.4,width:1.2,height:0.8,rx:0.1,fill:'#2d63a6'}));grp.appendChild(el('polygon',{points:'0,-0.9 0.25,-0.45 -0.25,-0.45',fill:'#f5c64a'}));g.appendChild(grp);
+    $('tf-code').innerHTML=window.hlC('transform.position = new Vector3('+x+'f, 0f, '+z+'f);\ntransform.rotation = Quaternion.Euler(0f, '+r+'f, 0f);\ntransform.localScale = Vector3.one * '+s+'f;\n// 노란 삼각형 = 설비의 앞(forward, +z)',true);}
+  ['tf-x','tf-z','tf-r','tf-s'].forEach(i=>$(i).addEventListener('input',draw));draw();
+});
+</script></body>
+</html>
