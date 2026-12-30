@@ -1,0 +1,126 @@
+<!--title:내 모델 가져오기 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M5 3D 모델 (Unity 쪽) · 14주차 · 1~3일차</div>
+  <h1>내 모델 가져오기<span class="sub">FBX Import 설정, 팔레트 머티리얼, Mixamo 애니메이션, LOD</span></h1>
+  <p class="lead">13~14주차 모델링 수업에서 만든 <b>공구 상자, 밸브 손잡이, 제어반</b>을 Unity로 가져와 12주차 시뮬레이터의 소품을 바꿔요. 모델링 방법은 모델링 강사 수업에서 배우고, 이 페이지는 <b>Unity에 넣고 쓰는 쪽</b>만 다뤄요.</p>
+</header>
+<div class="hero" aria-label="FBX를 가져와 Import 설정을 확인하고 Prefab Variant로 기존 소품을 바꿔요">
+  <div class="vs">
+    <div><b>모델링 수업 결과</b><span class="m">Valve_Handle.fbx · Palette.png</span></div>
+    <div><b>Unity 쪽 할 일</b><span class="m">Import 설정 → 크기·피벗 확인 → 머티리얼 → Collider → Prefab 교체</span><div class="ucon"><div>ⓘ 점검 스크립트·SO는 그대로, 겉모습만 바뀜</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>FBX란?</a><a href="#s2"><b>2</b>왜 규칙이 중요해?</a><a href="#s3"><b>3</b>Import 설정</a><a href="#s4"><b>4</b>소품 바꿔 끼우기</a><a href="#s5"><b>5</b>넘김 점검표</a><a href="#s6"><b>6</b>Mixamo·LOD</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>FBX란?</h2>
+  <div class="key">모델의 모양, 계층, 피벗, UV, 뼈대, 애니메이션을 한 파일에 담는 3D 교환 형식이에요.<small>Assets 폴더에 넣으면 Unity가 자동으로 Model Prefab(파란 상자 아이콘)으로 읽어요. .blend 파일을 바로 넣는 것보다 FBX가 안전해요(Blender가 없는 PC에서도 열려요)</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 넘김 규칙이 중요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">1 m = 1 유닛</span><span class="e">크기가 틀리면 VR에서 바로 티가 나요. 손잡이가 냄비 뚜껑만 하면 잡기 실습(17주차)이 망가져요.</span></div>
+    <div class="card"><span class="w">피벗 위치</span><span class="e">밸브 손잡이는 회전축이, 문은 경첩이 피벗이어야 해요. 피벗이 가운데면 엉뚱하게 돌아요.</span></div>
+    <div class="card"><span class="w">17주차에 다시 써요</span><span class="e">이 소품 3종을 VR 조작 실습실에서 잡고 돌리고 끼워요. 지금 정리해 두면 그때 바로 써요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Import 설정 (FBX 선택 → Inspector)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>탭 · 항목</th><th>설정</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>Model · Scale Factor</td><td>1 (Blender에서 Apply Scale, 단위 m로 내보냈을 때)</td><td>크기가 다르면 12주차 크기 확인기로 계산</td></tr>
+      <tr><td>Model · Convert Units</td><td>켜짐(기본)</td><td>파일 단위를 m로</td></tr>
+      <tr><td>Model · Bake Axis Conversion</td><td>누워 있으면 켜 보기</td><td>Blender(Z 위) ↔ Unity(Y 위) 축 차이</td></tr>
+      <tr><td>Model · Read/Write</td><td>꺼짐</td><td>메모리 절약 (코드로 메시를 바꿀 때만 켬)</td></tr>
+      <tr><td>Model · Generate Lightmap UVs</td><td>정적 소품이면 켜기</td><td>12주차 베이크</td></tr>
+      <tr><td>Rig · Animation Type</td><td>소품: None · 사람: Humanoid</td><td>뼈대 없는 소품에 Animator 불필요</td></tr>
+      <tr><td>Animation · Import Animation</td><td>소품: 끄기</td><td>빈 클립이 생기지 않게</td></tr>
+      <tr><td>Materials · Location</td><td>Use External Materials (Legacy) 또는 Extract Materials</td><td>머티리얼을 꺼내야 URP/Lit으로 고칠 수 있어요</td></tr>
+    </tbody></table></div>
+  <ol class="do">
+    <li>FBX와 팔레트 텍스처를 <code class="i">Assets/Models/Props/</code>에 넣기</li>
+    <li>FBX 선택 → Materials 탭 → <b>Extract Materials...</b> → <code class="i">Assets/Models/Props/Materials</code></li>
+    <li>꺼낸 머티리얼 Shader가 Universal Render Pipeline/Lit인지 확인 → Base Map에 <b>팔레트 텍스처</b> → Smoothness 0.2~0.4</li>
+    <li>팔레트 텍스처 Import: <b>Filter Mode: Point</b>(색 경계가 번지지 않게), Max Size 256 정도면 충분, Compression 낮게</li>
+    <li>Apply → 씬에 끌어 놓고 크기·피벗 확인 (Scene 창 위 Pivot/Center 버튼을 <b>Pivot</b>으로)</li>
+  </ol>
+  <div class="secret">
+    <h3>팔레트 텍스처가 VR에 좋은 이유</h3>
+    <p>소품 3종이 작은 팔레트 텍스처 한 장과 머티리얼 하나를 같이 쓰면, 그리는 횟수(드로우콜)가 줄어 SRP Batcher가 잘 동작해요(20주차). 색만 바꾸고 싶으면 UV를 팔레트의 다른 칸으로 옮기거나 텍스처 칸 색을 바꿔요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>소품 바꿔 끼우기 (12주차 시뮬레이터)</h2>
+  <ol class="do">
+    <li>12주차의 밸브 Prefab 열기 (Prefab Mode)</li>
+    <li>기존 보이는 모델(Asset Store 모델 또는 Cube)을 <b>끄거나 지우고</b>, 내 Valve_Handle 모델을 같은 자리에 자식으로 넣기</li>
+    <li>회전축 위치 확인: 손잡이의 피벗이 밸브 축과 맞는지 → 안 맞으면 빈 부모로 보정 (10주차)</li>
+    <li>Collider를 새 모양에 맞게 다시 조정 (Raycast 점검이 잘 되는지)</li>
+    <li>Inspectable, Layer, Tag 등 스크립트 설정은 그대로인지 확인 → Prefab 저장 → 씬의 모든 밸브가 한 번에 바뀜 (6주차 Prefab)</li>
+  </ol>
+  <p class="lab-note">원본을 남기고 싶으면 Prefab Variant(Valve_MyModel)를 만들어 바꾸고, 씬에서 교체할 오브젝트를 선택한 뒤 우클릭 → <b>Prefab → Replace...</b>로 한꺼번에 바꿀 수 있어요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>넘김 점검표 (모델링 강사와 같이 쓰는 규칙)</h2>
+  <p>모델을 받을 때마다 체크하세요. 안 맞는 항목이 있으면 Unity에서 억지로 고치기보다 모델링 단계에서 고쳐 다시 내보내는 게 빨라요.</p>
+  <div class="lab">
+    <ul class="checklist" id="chk">
+      <li><label><input type="checkbox" data-fix="Blender에서 단위를 m로, Apply Scale(Ctrl+A) 후 다시 내보내기"> 실제 크기가 맞다 (12주차 크기 확인기 기준 ±5%)</label></li>
+      <li><label><input type="checkbox" data-fix="Blender에서 원점(Origin)을 회전축·바닥 중심으로 옮기기"> 피벗이 회전축 또는 바닥 중심에 있다</label></li>
+      <li><label><input type="checkbox" data-fix="Blender에서 Apply Rotation, Unity에서 Bake Axis Conversion 확인"> 똑바로 서 있다 (Rotation 0, 0, 0에서)</label></li>
+      <li><label><input type="checkbox" data-fix="Decimate 모디파이어나 손 정리로 줄이기"> 삼각형 수가 소품 기준(손에 쥐는 것 3천 이하, 큰 설비 1만 이하) 안이다</label></li>
+      <li><label><input type="checkbox" data-fix="법선 뒤집힘: Blender Recalculate Outside(Shift+N)"> 면이 뚫려 보이거나 뒤집힌 곳이 없다</label></li>
+      <li><label><input type="checkbox" data-fix="UV를 팔레트 칸 안으로 다시 배치"> 팔레트 색이 의도한 대로 나온다</label></li>
+      <li><label><input type="checkbox" data-fix="이름 규칙: SM_종류_이름 (예: SM_Prop_ValveHandle)"> 파일·오브젝트 이름이 규칙대로다</label></li>
+    </ul>
+    <div class="ucon" id="hv-out" aria-live="polite"></div>
+  </div>
+  <p class="lab-note">삼각형 수는 Game 창 Stats 또는 FBX Inspector 아래 미리 보기 정보에서 확인해요. 수치 기준은 수업용 출발점이고 20주차에 씬 전체 예산으로 다시 봐요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>Mixamo 애니메이션과 LOD</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">Mixamo</span><h3>작업자 NPC에 걷기 애니메이션</h3></div>
+    <ol class="do">
+      <li>mixamo.com(Adobe 계정)에서 캐릭터를 고르거나 모델링 수업의 사람 모델을 업로드해 자동 리깅 → 애니메이션(Walking, Idle) 고르기 → Download: <b>FBX for Unity</b>, Skin: With Skin(첫 파일) / Without Skin(나머지 애니메이션)</li>
+      <li>Unity에서 각 FBX의 <b>Rig → Animation Type: Humanoid</b> → Apply (애니메이션 파일은 Avatar Definition: Copy From Other Avatar → 캐릭터의 Avatar)</li>
+      <li>Walking 클립: Animation 탭 <b>Loop Time</b> 켜기, 제자리 걷기면 <b>Root Transform Position (XZ) · Bake Into Pose</b> 켜기 (NavMeshAgent가 이동을 맡으니까)</li>
+      <li>Animator Controller: Idle ↔ Walk, Float 파라미터 Speed (12주차 Animator) → 코드: <code class="i">animator.SetFloat("Speed", agent.velocity.magnitude);</code></li>
+    </ol>
+    <p class="lab-note">Mixamo 애니메이션의 이용 조건은 Adobe 약관을 따르니 포트폴리오 README에 출처를 적어 두세요.</p>
+  </div>
+  <div class="way">
+    <div class="way-head"><span class="badge">LOD</span><h3>멀리 있으면 가벼운 모델로</h3></div>
+    <div class="key">LOD(Level of Detail): 같은 물체를 자세한 버전·덜 자세한 버전 여러 개로 두고 거리에 따라 바꿔 그리는 방법이에요.<small>오브젝트에 LOD Group 컴포넌트 → LOD 0(가까이), LOD 1, LOD 2, Culled(안 그림) 막대에 각 모델을 끌어 넣고 경계(화면에서 차지하는 비율 %)를 조절</small></div>
+    <p>이번 주는 개념과 설정만 알아 두고, 정말 필요한지는 20주차에 Profiler로 확인해요. 작은 방 하나짜리 훈련 장면에서는 LOD보다 처음부터 가벼운 모델이 더 효과적이에요. Blender에서 Decimate로 LOD 1, 2용 모델을 만들고 이름 끝에 <code class="i">_LOD0</code>, <code class="i">_LOD1</code>을 붙여 한 FBX로 내보내면 Unity가 LOD Group을 자동으로 만들어 줘요.</p>
+  </div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">모델이 하얗게(또는 분홍색으로) 나와요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Extract Materials 후 Shader를 URP/Lit으로, Base Map에 팔레트 텍스처를 연결해요. 텍스처가 FBX에 묶이지 않았다면 png를 따로 넣어야 해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Humanoid로 바꾸니 Avatar 에러</span><span class="msg">Avatar is not valid / Required human bone 'Hips' not found</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Rig 탭 → Configure...에서 뼈 매핑 확인. Mixamo 리깅 결과는 보통 자동으로 맞아요. 소품(뼈 없음)은 None으로.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">걷기 애니메이션이 앞으로 미끄러져 나가요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Mixamo 다운로드 때 In Place 체크, 또는 Root Transform Position(XZ) Bake Into Pose 켜기. Animator의 Apply Root Motion도 끄기(NavMesh가 이동을 맡을 때).</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">팔레트 경계 색이 번져 보여요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>텍스처 Filter Mode Point, Generate Mip Maps 끄기 또는 팔레트 칸을 더 크게. UV 점이 칸 가운데에 오게 모델링 단계에서 정리.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w14-eval.html"><span class="when">14주차 4~5일차</span><span class="what">2차 평가</span><span class="why">UI 앱 + 1인칭 시뮬레이터 빌드 제출, 5분 발표</span></a></div>
+</section>
+<div class="nextprev"><a href="w12-task.html">← 이전: 12주차 과제</a><a href="w14-eval.html">다음: 2차 평가 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M5 3D 모델(Unity 쪽) 14주차 · 내 모델 가져오기 · 모델링 조작은 모델링 강사 수업에서 다뤄요</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w14-handover';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  function run(){const o=document.getElementById('hv-out');o.textContent='';const todo=boxes.filter(b=>!b.checked);
+    if(!todo.length){const d=document.createElement('div');d.textContent='ⓘ 모든 항목 통과. Prefab 교체로 넘어가요';o.appendChild(d);return;}
+    const h=document.createElement('div');h.className='w';h.textContent='⚠ 고칠 것 '+todo.length+'개';o.appendChild(h);
+    todo.forEach(b=>{const d=document.createElement('div');d.textContent='· '+b.dataset.fix;o.appendChild(d);});}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}run();});});run();
+});
+</script><!--/post-->

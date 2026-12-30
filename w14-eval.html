@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2차 평가 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M5 3D 모델 (Unity 쪽) · 14주차 · 평가</div>
+  <h1>2차 평가<span class="sub">Unity UI 앱 + 내 모델을 넣은 1인칭 시뮬레이터</span></h1>
+  <p class="lead">1~14주차 기본기의 마지막 평가예요. <b>9주차 제어 패널 UI 앱</b>과 <b>12주차 1인칭 설비 점검 시뮬레이터(14주차 내 모델 적용)</b> 두 빌드를 내고 5분 발표를 해요. 다음 주부터는 헤드셋으로 VR 개발을 시작해요.</p>
+</header>
+<nav class="steps" aria-label="평가 안내">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>통과 기준</a><a href="#s3"><b>3</b>일정</a><a href="#s4"><b>4</b>발표 구성</a><a href="#s5"><b>5</b>제출 전 점검</a><a href="#s6"><b>6</b>채점표</a><a href="#s7"><b>7</b>보충 과제</a><a href="#s8"><b>8</b>다음 단계</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th><th>형식</th></tr></thead>
+    <tbody>
+      <tr><td>UI 앱 빌드</td><td>9주차 제어 패널 앱 (그 뒤 고친 버전 가능)</td><td>GitHub Release: Windows zip (+ Android apk 선택)</td></tr>
+      <tr><td>1인칭 시뮬레이터 빌드</td><td>12주차 과제 + 내 모델 1종 이상 적용</td><td>GitHub Release: Windows zip</td></tr>
+      <tr><td>저장소 README 2개</td><td>조작법, 스크린샷, 흐름도·상태 전환도, 에셋·모델 출처</td><td>각 저장소 첫 화면</td></tr>
+      <tr><td>발표 자료</td><td>5분, 슬라이드 5장 이내 + 시연</td><td>PDF 또는 링크</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>통과 기준</h2>
+  <div class="key">두 결과물 모두 처음부터 끝까지 진행 가능 + Blender 모델 1종 이상 적용<small>기준 미달이면 탈락이 아니라 그 항목만 2주 안에 보충 제출해요</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>결과물</th><th>"처음부터 끝까지"의 뜻</th></tr></thead>
+    <tbody>
+      <tr><td>UI 앱</td><td>시작 → 조작 → 결과(성공·실패) → 처음으로, 빌드에서 에러로 멈추지 않음</td></tr>
+      <tr><td>1인칭 시뮬레이터</td><td>입장 → 점검 → 고장 대응 → 결과, 빌드에서 막히는 곳 없음, 다시 시작 가능</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>일정 (14주차)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>일차</th><th>오전</th><th>오후</th></tr></thead>
+    <tbody>
+      <tr><td>1~3일차</td><td colspan="2">모델링 마무리(모델링 강사) + 내 모델 가져오기·교체</td></tr>
+      <tr><td>4일차</td><td>빌드·README 마무리, 서로 빌드 바꿔 실행해 보기</td><td>발표 리허설 (9주차 발표 타이머 사용)</td></tr>
+      <tr><td>5일차</td><td>발표 (1인 5분 + 질문 2분)</td><td>강사 피드백, 보충 대상 안내, VR 장비 안내</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>발표 구성 (5분)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>순서</th><th>시간</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>1. 시뮬레이터 소개</td><td class="m">0:30</td><td>무엇을 훈련하는지 한 문장</td></tr>
+      <tr><td>2. 시뮬레이터 시연</td><td class="m">2:00</td><td>점검 → 고장 → 대응 → 결과</td></tr>
+      <tr><td>3. 구조 한 장</td><td class="m">1:00</td><td>상태 전환도 또는 이벤트 관계도 중 하나</td></tr>
+      <tr><td>4. UI 앱 짧게</td><td class="m">0:45</td><td>9주차 이후 고친 점</td></tr>
+      <tr><td>5. 내 모델·배운 점</td><td class="m">0:45</td><td>모델을 넣으며 고친 문제 하나, VR로 갈 때 바꿀 점</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>제출 전 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 다른 사람 PC에서 두 zip을 풀어 실행했다</label></li>
+    <li><label><input type="checkbox"> 두 결과물 모두 처음부터 끝까지 한 번에 진행됐다 (녹화해 두기)</label></li>
+    <li><label><input type="checkbox"> 다시 시작해도 값이 초기화된다</label></li>
+    <li><label><input type="checkbox"> 내 모델 1종 이상이 들어갔고 크기·피벗이 맞다</label></li>
+    <li><label><input type="checkbox"> README에 조작법·스크린샷·출처가 있다</label></li>
+    <li><label><input type="checkbox"> 에셋 원본이 저장소에 올라가지 않았다</label></li>
+    <li><label><input type="checkbox"> 발표 리허설 5분 이내</label></li>
+  </ul>
+  <div class="verdict" id="ev-out" aria-live="polite"></div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>채점표 (100점, 강사용 공개)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>영역</th><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2">UI 앱 (30)</td><td>완주·빌드</td><td class="m">15</td><td>흐름 전체 진행, 빌드 실행</td></tr>
+      <tr><td>UI 설계</td><td class="m">15</td><td>해상도 대응, 상태·경고 표시, 설비·UI 분리</td></tr>
+      <tr><td rowspan="4">시뮬레이터 (50)</td><td>완주·빌드</td><td class="m">15</td><td>점검·고장·대응·결과, 재시작</td></tr>
+      <tr><td>코드 구조</td><td class="m">15</td><td>상태 패턴, 이벤트, SO 데이터 분리</td></tr>
+      <tr><td>3D 품질</td><td class="m">10</td><td>조명 베이크, 크기, 내 모델 적용</td></tr>
+      <tr><td>VR 준비</td><td class="m">10</td><td>Stats 기록, 실시간 라이트 절제, 시선 점검 동작</td></tr>
+      <tr><td rowspan="2">발표·문서 (20)</td><td>발표</td><td class="m">10</td><td>5분 이내, 시연 성공, 구조 설명</td></tr>
+      <tr><td>README</td><td class="m">10</td><td>조작법, 그림, 출처, 커밋 기록</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">점수는 피드백용이고, 통과 여부는 2번 통과 기준으로 정해요.</p>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>보충 과제</h2>
+  <ul class="checklist">
+    <li>기준 미달 항목만 2주 안(16주차 끝까지) 다시 제출해요</li>
+    <li>보충 제출물: 고친 빌드 + "무엇이 왜 안 됐고 어떻게 고쳤는지" README 한 단락</li>
+    <li>15주차부터 VR 수업은 그대로 따라가요. 보충은 과제 시간·방과 후에</li>
+  </ul>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음 단계</h2>
+  <div class="links"><a class="lk" href="w15-xr-basics.html"><span class="when">15주차 1일차</span><span class="what">XR 기초</span><span class="why">6DoF, 프레임레이트, 멀미가 생기는 이유</span></a></div>
+</section>
+<div class="nextprev"><a href="w14-import.html">← 이전: 내 모델 가져오기</a><a href="w15-xr-basics.html">다음: 15주차 XR 기초 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · 14주차 · 2차 평가</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w14-eval';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  function run(){const n=boxes.filter(b=>b.checked).length,o=document.getElementById('ev-out');o.textContent=n===boxes.length?'제출 준비 완료!':'점검 '+n+'/'+boxes.length+' · 남은 항목을 확인하세요';o.className='verdict '+(n===boxes.length?'ok':'no');}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}run();});});run();
+});
+</script></body>
+</html>

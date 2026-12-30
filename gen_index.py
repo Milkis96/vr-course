@@ -22,6 +22,9 @@ MODS=[
   ("11주차 · Raycast · NavMesh · ScriptableObject · 이벤트 · VR 맛보기 2",[("w11-raycast","1일차","Raycast와 레이어 마스크","바라본 설비 고르기, 가림 확인"),("w11-navmesh","2일차","NavMesh 작업자 NPC","NavMeshSurface, Agent, 순찰"),("w11-so","3일차","ScriptableObject","점검 항목을 데이터 파일로"),("w11-event-arch","3~4일차","이벤트 구조","C# event와 UnityEvent, 구독·해제"),("w11-vr-run","5일차","VR 맛보기 2","프로토타입을 헤드셋 시선으로 점검"),("w11-task","과제","1인칭 설비 점검 프로토타입","Raycast + SO + 이벤트 + NPC")]),
   ("12주차 · Animator · 상태 패턴 · URP · 파티클 · 3D 에셋",[("w12-animator","1일차","Animator","클립, 상태, 전환, 파라미터"),("w12-state","2일차","상태 패턴","대기·가동·고장·정비, Enter/Exit"),("w12-urp","3일차","URP 라이팅·머티리얼","Lit, Baked·Mixed·Realtime, 프로브"),("w12-particle","4일차","파티클","증기, 스파크, 연기, 모듈"),("w12-asset3d","5일차","3D 에셋 가져오기","URP 변환, 크기, Prefab 정리"),("w12-task","과제","1인칭 설비 점검 시뮬레이터","2차 평가 제출물")]),
  ]),
+ ("M5 3D 모델 (Unity 쪽)","13~14주 · 모델링은 모델링 강사 수업, 여기는 Unity에 넣고 쓰기",[
+  ("14주차 · 내 모델 가져오기 · 2차 평가",[("w14-import","1~3일차","내 모델 가져오기","FBX Import, 팔레트 머티리얼, Mixamo, LOD"),("w14-eval","평가","2차 평가","UI 앱 + 1인칭 시뮬레이터 빌드, 5분 발표")]),
+ ]),
 ]
 SOON=[]  # (굵은 글씨, 설명)
 def card(p):
@@ -35,6 +38,6 @@ for i,(name,sub,weeks) in enumerate(MODS):
         out.append(f'<h3 class="wk">{E(wt)}</h3>'); out.append('<div class="grid">'+''.join(card(p) for p in pages)+'</div>')
 if SOON:
     out.append('<h2 class="mod">다음 주차 <small>준비 중</small></h2><div class="soon">'+''.join(f'<div><b>{E(a)}</b> {E(b)}</div>' for a,b in SOON)+'</div>')
-out.append('<footer>VR 훈련 시뮬레이터 개발자 과정 학습 자료 · M5 Blender 모델링(13~14주) 조작은 담당 강사가 따로 안내해요</footer>')
+out.append('<footer>VR 훈련 시뮬레이터 개발자 과정 학습 자료 · 13~14주차 Blender 모델링 조작은 모델링 강사가 따로 안내해요</footer>')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'src','index.html'),'w',encoding='utf-8').write('\n'.join(out)+'\n')
 print('index ok')
