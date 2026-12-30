@@ -17,6 +17,11 @@ MODS=[
   ("08주차 · UI 에셋 · Canvas · 앵커 · TMP 한글",[("w08-asset","1일차","UI 에셋 고르기","Asset Store, Package Manager, 라이선스, 9-slice"),("w08-layout","2~3일차","Canvas 구조와 앵커","Canvas Scaler, 앵커·피벗, Layout Group"),("w08-tmp","4일차","TextMeshPro와 한글 폰트","Font Asset, Dynamic, Fallback, 서식 태그"),("w08-task","과제","제어 패널 화면 레이아웃","세 해상도에서 깨지지 않는 배치")]),
   ("09주차 · 화면 흐름 · UI 이벤트 · 빌드 · 발표",[("w09-flow","1일차","화면 흐름과 UI 상태","enum으로 패널 관리, 흐름도"),("w09-ui-events","2일차","버튼·슬라이더·토글","onClick, onValueChanged, 상태·경고"),("w09-build","3~4일차","Windows·Android 빌드","Build Profiles, Player Settings, 기기 설치"),("w09-task","과제","제어 패널 UI 앱 + 발표","빌드 배포, 5분 발표")]),
  ]),
+ ("M4 3D 수학 + Unity 3D","10~12주 · 벡터부터 1인칭 시뮬레이터까지",[
+  ("10주차 · 벡터 · 내적·외적 · 로컬·월드 · 쿼터니언",[("w10-vector","1일차","벡터","거리, 방향, normalized, MoveTowards"),("w10-dot-cross","2일차","내적과 외적","앞/뒤, 왼/오, 시야각 판정"),("w10-space","3일차","로컬과 월드 좌표","Transform 계층, TransformPoint, 로봇팔"),("w10-quaternion","4일차","쿼터니언","LookRotation, Slerp, RotateTowards"),("w10-task","과제","감시 카메라·로봇팔 데모","Gizmos로 시야·반경 확인")]),
+  ("11주차 · Raycast · NavMesh · ScriptableObject · 이벤트 · VR 맛보기 2",[("w11-raycast","1일차","Raycast와 레이어 마스크","바라본 설비 고르기, 가림 확인"),("w11-navmesh","2일차","NavMesh 작업자 NPC","NavMeshSurface, Agent, 순찰"),("w11-so","3일차","ScriptableObject","점검 항목을 데이터 파일로"),("w11-event-arch","3~4일차","이벤트 구조","C# event와 UnityEvent, 구독·해제"),("w11-vr-run","5일차","VR 맛보기 2","프로토타입을 헤드셋 시선으로 점검"),("w11-task","과제","1인칭 설비 점검 프로토타입","Raycast + SO + 이벤트 + NPC")]),
+  ("12주차 · Animator · 상태 패턴 · URP · 파티클 · 3D 에셋",[("w12-animator","1일차","Animator","클립, 상태, 전환, 파라미터"),("w12-state","2일차","상태 패턴","대기·가동·고장·정비, Enter/Exit"),("w12-urp","3일차","URP 라이팅·머티리얼","Lit, Baked·Mixed·Realtime, 프로브"),("w12-particle","4일차","파티클","증기, 스파크, 연기, 모듈"),("w12-asset3d","5일차","3D 에셋 가져오기","URP 변환, 크기, Prefab 정리"),("w12-task","과제","1인칭 설비 점검 시뮬레이터","2차 평가 제출물")]),
+ ]),
 ]
 SOON=[]  # (굵은 글씨, 설명)
 def card(p):

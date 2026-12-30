@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NavMesh 작업자 NPC · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M4 Unity 3D · 11주차 · 2일차</div>
+  <h1>NavMesh 작업자 NPC<span class="sub">NavMeshSurface, NavMeshAgent, 장애물 피하기</span></h1>
+  <p class="lead">훈련 장면에 동료 작업자가 순찰하거나, 사고 상황에서 대피 경로로 달려가야 할 때가 있어요. 벡터로 직선 이동(10주차)만 하면 벽에 박혀요. <b>NavMesh</b>는 걸을 수 있는 바닥을 미리 계산해 두고, <b>NavMeshAgent</b>가 그 위에서 장애물을 돌아가는 길을 찾아 걸어요.</p>
+</header>
+<div class="hero" aria-label="파란 영역이 걸을 수 있는 곳, 작업자는 장애물을 돌아 목표로 가요">
+  <div class="vs">
+    <div><b>준비</b><span class="m">바닥에 NavMeshSurface → Bake (파란 영역)</span></div>
+    <div><b>이동</b><span class="m">agent.SetDestination(valve.position)</span><div class="ucon"><div>ⓘ 작업자가 작업대를 돌아서 밸브로 감</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>NavMesh란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>설정 따라 하기</a><a href="#s4"><b>4</b>코드로 움직이기</a><a href="#s5"><b>5</b>길 찾기 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>NavMesh란?</h2>
+  <div class="key">캐릭터가 걸을 수 있는 바닥을 다각형으로 미리 구워 둔 지도예요.<small>NavMeshAgent는 이 지도에서 최단 경로를 찾고, 다른 에이전트와 부딪히지 않게 걸어요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">살아 있는 작업장</span><span class="e">지게차가 지나가고 동료가 순찰하면 훈련 환경이 현실처럼 느껴져요.</span></div>
+    <div class="card"><span class="w">위험 상황 연출</span><span class="e">"작업자가 위험 구역으로 들어감 → 훈련생이 비상 정지" 같은 시나리오를 만들어요.</span></div>
+    <div class="card"><span class="w">길 찾기를 직접 안 짜도 돼요</span><span class="e">A* 같은 알고리즘을 Unity가 해 줘요. 우리는 목적지만 정해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>설정 따라 하기 (Unity 6.3)</h2>
+  <ol class="do">
+    <li>Package Manager → Unity Registry → <b>AI Navigation</b> 설치 확인 (3D 템플릿에 보통 들어 있어요)</li>
+    <li>바닥(또는 작업장 전체 부모)에 <b>Add Component → NavMesh Surface</b> → <b>Bake</b> → Scene 창에 파란 영역 확인</li>
+    <li>작업대·설비처럼 못 지나가는 물체는 Collider가 있으면 자동으로 빠져요. 빠지지 않으면 <b>NavMesh Modifier</b>로 Not Walkable 지정</li>
+    <li>작업자(Capsule)에 <b>Nav Mesh Agent</b> 추가: Speed 1.4(걷기), Angular Speed 360, Stopping Distance 0.8, Radius 0.3</li>
+    <li>움직이는 장애물(지게차, 열리는 문)은 <b>Nav Mesh Obstacle</b> + <b>Carve</b> 체크 → 실행 중에 지도에 구멍을 내요</li>
+    <li>바닥 배치를 바꾸면 Bake 다시</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Agent 설정</th><th>작업자 NPC 추천</th></tr></thead>
+    <tbody>
+      <tr><td>Speed / Acceleration</td><td>걷기 1.4 / 8, 뛰기 3.5 / 12</td></tr>
+      <tr><td>Stopping Distance</td><td>목표 앞 0.5~1 m (사람이 설비에 붙지 않게)</td></tr>
+      <tr><td>Obstacle Avoidance Quality</td><td>NPC가 많으면 Low로 (성능)</td></tr>
+      <tr><td>Auto Braking</td><td>순찰처럼 계속 이어 가면 끄기</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>코드로 움직이기</h2>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.AI;
+
+[RequireComponent(typeof(NavMeshAgent))]
+public class PatrolWorker : MonoBehaviour
+{
+    public Transform[] points;          // 순찰 지점들 (빈 오브젝트)
+    public float waitTime = 2f;         // 지점마다 점검하는 시간
+    NavMeshAgent agent;
+    int index;
+    float waited;
+
+    void Awake() { agent = GetComponent&lt;NavMeshAgent&gt;(); }
+    void Start() { GoNext(); }
+
+    void Update()
+    {
+        // 경로 계산이 끝났고, 남은 거리가 멈춤 거리 이하면 도착
+        if (!agent.pathPending &amp;&amp; agent.remainingDistance &lt;= agent.stoppingDistance)
+        {
+            waited += Time.deltaTime;
+            if (waited &gt;= waitTime) { waited = 0f; GoNext(); }
+        }
+    }
+
+    void GoNext()
+    {
+        if (points.Length == 0) return;
+        agent.SetDestination(points[index].position);
+        index = (index + 1) % points.Length;          // 끝나면 처음으로
+    }
+
+    public void Evacuate(Vector3 exit)                 // 비상 상황: 출구로 뛰기
+    {
+        agent.speed = 3.5f;
+        agent.SetDestination(exit);
+        enabled = false;                                // 순찰 Update 멈춤 (agent는 계속 감)
+    }
+}</pre>
+  <div class="secret">
+    <h3>갈 수 없는 곳이면?</h3>
+    <p>목적지가 NavMesh 밖이면 가장 가까운 지점까지만 가요. 확실히 확인하려면 <code class="i">NavMesh.SamplePosition(목표, out hit, 1f, NavMesh.AllAreas)</code>로 가까운 바닥 점을 찾고, <code class="i">agent.CalculatePath</code> 후 <code class="i">path.status == NavMeshPathStatus.PathComplete</code>인지 봐요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>길 찾기 해 보기</h2>
+  <p>칸을 눌러 장애물(작업대)을 놓거나 치워 보세요. 작업자(●)가 목표(■)까지 가는 최단 경로가 다시 계산돼요. NavMesh가 하는 일을 격자로 단순하게 흉내 냈어요.</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" id="nv-go">작업자 출발</button><button type="button" id="nv-reset">장애물 초기화</button><label><input type="checkbox" id="nv-diag" checked> 대각선 허용</label></div>
+    <svg id="nv-svg" viewBox="0 0 12 8" style="width:100%;max-width:480px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer" role="img" aria-label="격자 길 찾기"></svg>
+    <div class="ucon" id="nv-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>SetDestination에서 에러가 나요: "SetDestination" can only be called on an active agent that has been placed on a NavMesh.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Bake를 안 했거나, 작업자가 파란 영역 밖(공중, 장애물 안)에 놓였어요. 바닥 위로 옮기고 Bake.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">개념</span></div><p>움직이는 지게차를 피하게 하려면 지게차에 무엇을?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>NavMeshObstacle + Carve. (지게차도 NPC처럼 길을 찾는다면 NavMeshAgent를 쓰고, 에이전트끼리는 서로 피해요.)</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">원인 찾기</span></div><p>순찰을 시작하자마자 지점을 기다리지 않고 계속 건너뛰어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>SetDestination 직후엔 경로 계산 중이라 remainingDistance가 0일 수 있어요. <code class="i">!agent.pathPending</code> 조건을 같이 봐야 해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">NavMesh Surface 메뉴가 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>AI Navigation 패키지를 설치해요. 옛날 강좌의 Window → AI → Navigation (Obsolete) 창은 쓰지 않아요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">작업자가 벽에 너무 붙어 걸어요 / 좁은 문을 못 지나가요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>NavMeshSurface의 Agent Type 설정(Radius)이 Bake 결과를 정해요. Navigation 창의 Agents 탭에서 Radius를 조절하고 다시 Bake.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">작업자가 미끄러지듯 회전해요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Angular Speed를 올리거나, 12주차 Animator로 걷기 애니메이션을 속도(agent.velocity.magnitude)에 맞춰요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w11-so.html"><span class="when">11주차 3일차</span><span class="what">ScriptableObject</span><span class="why">점검 항목을 데이터 파일로</span></a></div>
+</section>
+<div class="nextprev"><a href="w11-raycast.html">← 이전: Raycast와 레이어 마스크</a><a href="w11-so.html">다음: ScriptableObject →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 11주차 · NavMesh 작업자 NPC</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',W=12,H=8,S=[0,3],G=[11,4];
+  function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+  const init=()=>{const b=new Set();for(let y=1;y<7;y++)b.add('5,'+y);[[8,2],[8,3],[8,4],[9,4],[2,5],[3,5]].forEach(([x,y])=>b.add(x+','+y));return b;};
+  let block=init(),path=[],walker=null,timer=null;
+  function find(){const diag=$('nv-diag').checked,dist=new Map(),prev=new Map(),k=(x,y)=>x+','+y,open=[[0,S[0],S[1]]];dist.set(k(...S),0);
+    const dirs=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]].concat(diag?[[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]]:[]);
+    while(open.length){open.sort((a,b)=>a[0]-b[0]);const [d,x,y]=open.shift();if(x===G[0]&&y===G[1])break;if(d>dist.get(k(x,y)))continue;
+      for(const [dx,dy,c] of dirs){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H||block.has(k(nx,ny)))continue;if(dx&&dy&&(block.has(k(x+dx,y))||block.has(k(x,y+dy))))continue;
+        const nd=d+c;if(nd<(dist.has(k(nx,ny))?dist.get(k(nx,ny)):1e9)){dist.set(k(nx,ny),nd);prev.set(k(nx,ny),[x,y]);open.push([nd,nx,ny]);}}}
+    if(!dist.has(k(...G)))return {p:[],d:null};const p=[G];let c=G;while(c[0]!==S[0]||c[1]!==S[1]){c=prev.get(k(...c));p.unshift(c);}return {p,d:dist.get(k(...G))};}
+  function draw(){const s=$('nv-svg');s.innerHTML='';for(let x=0;x<W;x++)for(let y=0;y<H;y++){const b=block.has(x+','+y);const r=el('rect',{x:x+0.03,y:y+0.03,width:0.94,height:0.94,fill:b?'#5c6779':'rgba(45,99,166,.18)',rx:0.08});r.dataset.c=x+','+y;s.appendChild(r);}
+    const res=find();path=res.p;if(path.length)s.appendChild(el('polyline',{points:path.map(([x,y])=>(x+0.5)+','+(y+0.5)).join(' '),fill:'none',stroke:'#f5a623','stroke-width':0.12,'stroke-linejoin':'round'}));
+    s.appendChild(el('rect',{x:G[0]+0.2,y:G[1]+0.2,width:0.6,height:0.6,fill:'#d64545'}));const w=walker||S;s.appendChild(el('circle',{cx:w[0]+0.5,cy:w[1]+0.5,r:0.32,fill:'#2bb673'}));
+    $('nv-out').textContent=res.d==null?'ⓘ 갈 수 있는 길이 없어요 (path.status = PathPartial, 가장 가까운 곳까지만 이동)':'ⓘ 경로 '+path.length+'칸 · 길이 약 '+res.d.toFixed(1)+' m (1칸 = 1 m)';}
+  $('nv-svg').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c||c===S.join(',')||c===G.join(','))return;block.has(c)?block.delete(c):block.add(c);walker=null;clearInterval(timer);draw();});
+  $('nv-go').addEventListener('click',()=>{clearInterval(timer);if(!path.length)return;let i=0;const p=path.slice();timer=setInterval(()=>{walker=p[i++];draw();if(i>=p.length)clearInterval(timer);},180);});
+  $('nv-reset').addEventListener('click',()=>{clearInterval(timer);block=init();walker=null;draw();});$('nv-diag').addEventListener('change',draw);draw();
+});
+</script></body>
+</html>

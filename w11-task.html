@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M4 Unity 3D · 11주차 · 과제</div>
+  <h1>11주차 과제<span class="sub">1인칭 설비 점검 프로토타입</span></h1>
+  <p class="lead">훈련생이 작업장을 걸으며 설비를 <b>바라보고(Raycast)</b> 점검 키를 눌러 <b>정상/이상</b>을 판정해요. 점검 항목은 <b>ScriptableObject</b>, 결과는 <b>이벤트</b>로 UI·소리·기록이 받아요. 동료 작업자 NPC가 <b>NavMesh</b>로 순찰해요. 12주차에 이 프로토타입을 그럴듯한 1인칭 시뮬레이터로 다듬어요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>시나리오</a><a href="#s3"><b>3</b>요구사항</a><a href="#s4"><b>4</b>클래스 관계</a><a href="#s5"><b>5</b>점수 계산기</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>Week11 프로젝트 (GitHub)</td><td>Inspection 씬, Scripts, Data(.asset 점검 항목 5개 이상)</td></tr>
+      <tr><td>2분 녹화</td><td>PC 플레이 1분 + VR 맛보기 2 헤드셋 화면 또는 사진</td></tr>
+      <tr><td>클래스 관계도</td><td>4번처럼 누가 무엇을 알리고 듣는지 (손그림 사진 가능)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>시나리오: 펌프실 일일 점검</h2>
+  <ol class="do">
+    <li>시작: 화면에 "1번 펌프 일일 점검 (5개 항목)" 안내</li>
+    <li>훈련생은 압력계, 온도계, 밸브 실링, 소화기 압력, 비상 정지 버튼을 바라보고 E(VR: 트리거)</li>
+    <li>점검 순간 계기의 현재 값과 항목 기준(SO)으로 정상/이상 판정 → 체크리스트 UI 갱신, 효과음</li>
+    <li>훈련생은 이상 항목을 발견하면 "이상 보고"(R 키)까지 해야 정답 (정상 항목에 이상 보고하면 오답)</li>
+    <li>작업자 NPC가 순찰하다 훈련생과 2 m 안이면 멈춰 기다림</li>
+    <li>5개를 마치면 결과: 정답 수, 걸린 시간, 놓친 중요 항목</li>
+  </ol>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>기술</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td>Raycast</td><td>reach 3 m, LayerMask(Inspectable + Wall), 바라보는 설비 이름 표시, 벽 뒤는 선택 안 됨</td></tr>
+      <tr><td>ScriptableObject</td><td>CheckItem 5개 + Checklist 1개, 기준값·설명·critical</td></tr>
+      <tr><td>이벤트</td><td>static event 1개 이상(구독·해제), UnityEvent 1개 이상(Inspector 연결 연출)</td></tr>
+      <tr><td>NavMesh</td><td>순찰 지점 3개 이상, 훈련생 근처에서 멈춤(isStopped)</td></tr>
+      <tr><td>값 변화</td><td>실행할 때마다 이상 항목 1~2개가 무작위 (Random.Range로 currentValue 설정)</td></tr>
+      <tr><td>입력</td><td>Interact(E + 오른손 트리거), 이상 보고(R) 액션</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>클래스 관계 (예시)</h2>
+<pre class="code">[CheckItem.asset] ◀── 참조 ── Inspectable (설비마다)
+[Checklist.asset] ◀── 참조 ── ProcedureManager
+                                  ▲ 구독
+LookInspector ──Raycast──▶ Inspectable
+     │ Interact / Report
+     ▼
+InspectionStation ──OnChecked(item, ok, reported)──▶ ChecklistUI
+                                                  ──▶ SoundFeedback
+                                                  ──▶ TrainingLog
+                                                  ──▶ ProcedureManager ──OnFinished──▶ ResultPanel
+PatrolWorker (NavMeshAgent) ──거리 확인──▶ Player</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>점수 계산기</h2>
+  <p>채점 규칙: 항목마다 정상 판정 맞으면 +20, 이상을 찾아 보고하면 +20, 이상을 놓치면 0 (critical이면 불합격), 정상에 이상 보고하면 -10. 내 결과 화면과 맞는지 확인하세요.</p>
+  <div class="lab">
+    <div id="sc-rows"></div>
+    <div class="verdict" id="sc-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 점검 기준을 .asset에서만 바꿔도 판정이 바뀌어요 (코드 수정 없음)</label></li>
+    <li><label><input type="checkbox"> 같은 설비를 두 번 점검해도 점수가 두 번 들어가지 않아요</label></li>
+    <li><label><input type="checkbox"> 씬을 다시 시작해도 로그가 두 번 찍히지 않아요 (구독 해제)</label></li>
+    <li><label><input type="checkbox"> 벽 뒤 설비는 선택되지 않아요</label></li>
+    <li><label><input type="checkbox"> Play를 끈 뒤 .asset 값이 바뀌어 있지 않아요</label></li>
+    <li><label><input type="checkbox"> VR 맛보기 2에서 시선 + 트리거로 점검해 봤어요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>Raycast 선택</td><td class="m">20</td><td>마스크, 거리, 가림, 선택 표시</td></tr>
+      <tr><td>데이터 설계 (SO)</td><td class="m">20</td><td>항목 분리, 기준·설명, 상태값은 MonoBehaviour에</td></tr>
+      <tr><td>이벤트 구조</td><td class="m">25</td><td>알림·구독 분리, 해제, UnityEvent 연출</td></tr>
+      <tr><td>NavMesh NPC</td><td class="m">15</td><td>순찰, 멈춤, 장애물 회피</td></tr>
+      <tr><td>시나리오·결과</td><td class="m">20</td><td>무작위 이상, 점수 규칙, 결과 화면, 녹화·관계도</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>점검 순서가 정해진 절차 모드 (Checklist 순서대로만 점검 가능, 순서 틀리면 경고)</li>
+    <li>OnValidate로 min &gt; max인 CheckItem을 Inspector에서 경고</li>
+    <li>NPC가 이상 설비 근처를 지날 때 "뭔가 소리가 이상한데?" 대사 (힌트)</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w11-vr-run.html">← 이전: VR 맛보기 2</a><a href="w12-animator.html">다음: 12주차 Animator →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 11주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const items=[['압력계',false,false],['온도계',false,false],['밸브 실링',true,false],['소화기 압력',false,false],['비상 정지 버튼',true,true]];
+  const box=$('sc-rows');
+  items.forEach(([n,bad,crit],i)=>{const r=document.createElement('div');r.className='lab-row';
+    const lb=document.createElement('span');lb.textContent=n+(crit?' (critical)':'');lb.style.minWidth='150px';
+    const s1=document.createElement('label');const c1=document.createElement('input');c1.type='checkbox';c1.id='sc-b'+i;c1.checked=bad;s1.append(c1,' 실제로 이상');
+    const s2=document.createElement('label');const c2=document.createElement('input');c2.type='checkbox';c2.id='sc-r'+i;c2.checked=bad&&i!==4;s2.append(c2,' 훈련생이 이상 보고');
+    const s3=document.createElement('label');const c3=document.createElement('input');c3.type='checkbox';c3.id='sc-c'+i;c3.checked=crit;s3.append(c3,' critical');
+    r.append(lb,s1,s2,s3);box.appendChild(r);});
+  function run(){let sc=0,fail=[],miss=[];items.forEach(([n],i)=>{const bad=$('sc-b'+i).checked,rep=$('sc-r'+i).checked,cr=$('sc-c'+i).checked;
+      if(!bad&&!rep)sc+=20;else if(bad&&rep)sc+=20;else if(!bad&&rep)sc-=10;else{miss.push(n);if(cr)fail.push(n);}});
+    sc=Math.max(0,sc);const o=$('sc-out');const pass=!fail.length&&sc>=80;
+    o.textContent=sc+'점'+(miss.length?' · 놓친 이상: '+miss.join(', '):'')+(fail.length?' · 중요 항목 놓침 → 불합격':(sc>=80?' → 합격':' → 80점 미만'));o.className='verdict '+(pass?'ok':'no');}
+  box.addEventListener('change',run);run();
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w11-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

@@ -1,0 +1,128 @@
+<!--title:벡터 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M4 3D 수학 · 10주차 · 1일차</div>
+  <h1>벡터<span class="sub">위치, 방향, 크기, 정규화</span></h1>
+  <p class="lead">"작업자에서 밸브까지 몇 m?", "밸브 쪽으로 걸어가려면 어느 방향?" VR 훈련의 거의 모든 판정은 <b>Vector3</b> 계산이에요. 벡터는 <b>화살표</b>라고 생각하면 돼요. 화살표에는 <b>방향</b>과 <b>길이(크기)</b>가 있어요.</p>
+</header>
+<div class="hero" aria-label="B에서 A를 빼면 A에서 B로 가는 화살표가 돼요">
+  <div class="vs">
+    <div><b>위치</b><span class="m">작업자 A (1, 0, 1) · 밸브 B (4, 0, 5)</span></div>
+    <div><b>A → B 화살표</b><span class="m">B - A = (3, 0, 4) · 길이 5 m</span><div class="ucon"><div>ⓘ 밸브까지 5.0 m</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>벡터란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>계산 규칙</a><a href="#s4"><b>4</b>자주 쓰는 코드</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>벡터란?</h2>
+  <div class="key">x, y, z 세 숫자로 "얼마나, 어느 쪽으로"를 나타내는 값이에요.<small>같은 Vector3라도 위치(점)로 쓸 때와 방향·이동량(화살표)으로 쓸 때가 있어요. Unity는 1 = 1 m, y가 위쪽이에요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">거리 판정</span><span class="e">"소화기에서 2 m 안에 들어오면 안내 표시", "위험 구역 반경 3 m".</span></div>
+    <div class="card"><span class="w">방향 이동</span><span class="e">작업자 NPC가 밸브 쪽으로 초당 1.2 m 걷기, 튄 파편이 바깥으로 날아가기.</span></div>
+    <div class="card"><span class="w">VR 손</span><span class="e">손이 레버를 얼마나 당겼는지, 손이 얼마나 빨리 움직였는지(던지기)도 벡터예요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>계산 규칙</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>계산</th><th>뜻</th><th>예</th></tr></thead>
+    <tbody>
+      <tr><td class="m">B - A</td><td>A에서 B로 가는 화살표</td><td>(4,0,5) - (1,0,1) = (3,0,4)</td></tr>
+      <tr><td class="m">A + v</td><td>A에서 v만큼 이동한 위치</td><td>(1,0,1) + (0,0,2) = (1,0,3)</td></tr>
+      <tr><td class="m">v * 2</td><td>같은 방향, 길이 2배</td><td>(3,0,4) * 2 = (6,0,8)</td></tr>
+      <tr><td class="m">v.magnitude</td><td>길이 √(x²+y²+z²)</td><td>√(9+0+16) = 5</td></tr>
+      <tr><td class="m">v.normalized</td><td>같은 방향, 길이 1 (방향만)</td><td>(0.6, 0, 0.8)</td></tr>
+      <tr><td class="m">Vector3.Distance(A, B)</td><td>(B - A).magnitude와 같음</td><td>5</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>미리 정해진 값</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Vector3.zero / one</td><td>(0,0,0) / (1,1,1)</td></tr>
+      <tr><td class="m">Vector3.up / forward / right</td><td>(0,1,0) / (0,0,1) / (1,0,0) — 월드 기준</td></tr>
+      <tr><td class="m">transform.forward / right / up</td><td>그 오브젝트가 바라보는 앞·오른쪽·위 (돌면 바뀜)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>자주 쓰는 코드</h2>
+<pre class="code cs">using UnityEngine;
+
+public class WalkToValve : MonoBehaviour
+{
+    public Transform valve;
+    public float speed = 1.2f;          // m/s (사람 걷기 속도)
+    public float stopDistance = 0.8f;   // 밸브 앞 0.8 m에서 멈춤
+
+    void Update()
+    {
+        Vector3 toValve = valve.position - transform.position;
+        toValve.y = 0f;                                   // 높이 차이 무시 (바닥에서만 걷기)
+
+        if (toValve.magnitude &lt;= stopDistance) return;    // 도착
+
+        Vector3 dir = toValve.normalized;                 // 방향만
+        transform.position += dir * speed * Time.deltaTime;
+    }
+}</pre>
+  <div class="secret">
+    <h3>거리 비교는 sqrMagnitude가 빨라요</h3>
+    <p>magnitude는 제곱근을 계산해요. "3 m 안인가?"만 알면 되면 <code class="i">(b - a).sqrMagnitude &lt; 3f * 3f</code>처럼 제곱끼리 비교해요. 수백 개를 매 프레임 검사할 때 차이가 나요. 한두 개면 Distance로 읽기 쉽게 써도 돼요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>위에서 본 바닥(x, z)이에요. 작업자 A와 밸브 B 위치를 바꿔 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="v-ax">A.x</label><input id="v-ax" type="range" min="0" max="10" step="0.5" value="1"><label for="v-az">A.z</label><input id="v-az" type="range" min="0" max="10" step="0.5" value="1"></div>
+    <div class="lab-row"><label for="v-bx">B.x</label><input id="v-bx" type="range" min="0" max="10" step="0.5" value="4"><label for="v-bz">B.z</label><input id="v-bz" type="range" min="0" max="10" step="0.5" value="5"><label for="v-r">안내 반경</label><input id="v-r" type="range" min="1" max="6" step="0.5" value="3"></div>
+    <svg id="v-svg" viewBox="-0.5 -0.5 11 11" style="width:100%;max-width:380px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="A에서 B로 가는 벡터"></svg>
+    <div class="ucon" id="v-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">계산</span></div><p>A (2, 0, 2), B (8, 0, 10). A→B 벡터, 거리, 방향(normalized)은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>(6, 0, 8), 거리 10, 방향 (0.6, 0, 0.8)</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p><code class="i">transform.position += toValve * speed * Time.deltaTime;</code>로 했더니 멀리 있을 땐 빠르고 가까워질수록 느려져요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>toValve의 길이(거리)가 속도에 곱해졌어요. <code class="i">toValve.normalized</code>로 방향만 써야 일정한 속도예요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>손이 밸브 손잡이에서 0.15 m 안에 들어오면 true를 돌려주는 메서드.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">bool IsNear(Vector3 hand, Vector3 handle)
+{
+    return (handle - hand).sqrMagnitude &lt; 0.15f * 0.15f;
+}</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">NPC가 하늘로 올라가거나 땅으로 꺼져요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>목표의 높이(y)가 달라서 방향에 위·아래가 섞였어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>방향을 구한 뒤 <code class="i">dir.y = 0</code>, 그다음 normalized.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">도착점에서 덜덜 떨어요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>한 프레임 이동량이 남은 거리보다 커서 지나쳤다 돌아오길 반복해요.</span></div>
+      <div class="row"><b>어떻게?</b><span><code class="i">Vector3.MoveTowards(현재, 목표, speed * Time.deltaTime)</code>는 넘치지 않게 딱 멈춰요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w10-dot-cross.html"><span class="when">10주차 2일차</span><span class="what">내적과 외적</span><span class="why">앞에 있나? 왼쪽에 있나?</span></a></div>
+</section>
+<div class="nextprev"><a href="w09-task.html">← 이전: 9주차 과제</a><a href="w10-dot-cross.html">다음: 내적과 외적 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 3D 수학 10주차 · 벡터</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+  function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e;}
+  function run(){const ax=+$('v-ax').value,az=+$('v-az').value,bx=+$('v-bx').value,bz=+$('v-bz').value,r=+$('v-r').value;const vx=bx-ax,vz=bz-az,m=Math.hypot(vx,vz);
+    const s=$('v-svg');s.innerHTML='';const Y=z=>10-z;
+    for(let i=0;i<=10;i++){s.appendChild(el('line',{x1:i,y1:0,x2:i,y2:10,stroke:'#d5dae2','stroke-width':0.02}));s.appendChild(el('line',{x1:0,y1:i,x2:10,y2:i,stroke:'#d5dae2','stroke-width':0.02}));}
+    s.appendChild(el('circle',{cx:bx,cy:Y(bz),r:r,fill:m<=r?'rgba(43,182,115,.15)':'rgba(45,99,166,.08)',stroke:m<=r?'#2bb673':'#2d63a6','stroke-width':0.04,'stroke-dasharray':'0.15 0.1'}));
+    if(m>0.01){s.appendChild(el('line',{x1:ax,y1:Y(az),x2:bx,y2:Y(bz),stroke:'#2d63a6','stroke-width':0.08}));const ux=vx/m,uz=vz/m;
+      s.appendChild(el('polygon',{points:[bx,Y(bz),bx-ux*0.45+uz*0.22,Y(bz-uz*0.45-ux*0.22),bx-ux*0.45-uz*0.22,Y(bz-uz*0.45+ux*0.22)].join(' '),fill:'#2d63a6'}));
+      s.appendChild(el('line',{x1:ax,y1:Y(az),x2:ax+ux,y2:Y(az+uz),stroke:'#f5a623','stroke-width':0.14}));}
+    s.appendChild(el('circle',{cx:ax,cy:Y(az),r:0.25,fill:'#333'}));s.appendChild(el('text',{x:ax+0.3,y:Y(az)+0.5,'font-size':0.55},'A'));
+    s.appendChild(el('rect',{x:bx-0.22,y:Y(bz)-0.22,width:0.44,height:0.44,fill:'#d64545'}));s.appendChild(el('text',{x:bx+0.3,y:Y(bz)-0.3,'font-size':0.55},'B'));
+    const f=n=>n.toFixed(2).replace(/\.?0+$/,'')||'0';
+    $('v-out').textContent='ⓘ B - A = ('+f(vx)+', 0, '+f(vz)+') · magnitude '+m.toFixed(2)+' m · normalized ('+(m?f(vx/m):0)+', 0, '+(m?f(vz/m):0)+') 주황선 · '+(m<=r?'반경 안: 안내 표시 ON':'반경 밖');}
+  ['v-ax','v-az','v-bx','v-bz','v-r'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script><!--/post-->

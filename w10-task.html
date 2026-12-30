@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M4 3D 수학 · 10주차 · 과제</div>
+  <h1>10주차 과제<span class="sub">감시 카메라·로봇팔 데모</span></h1>
+  <p class="lead">작업장 한쪽에 <b>로봇팔</b>이 부품을 집어 옮기고, 천장의 <b>감시 카메라</b>가 작업자를 따라 돌며 위험 구역 접근을 감지해요. 이번 주 배운 벡터·내적·계층·쿼터니언을 모두 써요. Scene 창에 <b>Gizmos</b>로 시야와 반경을 그려 눈으로 확인해요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>요구사항</a><a href="#s3"><b>3</b>Gizmos 팁</a><a href="#s4"><b>4</b>시작 코드</a><a href="#s5"><b>5</b>판정 확인기</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>Week10 프로젝트 (GitHub)</td><td>Demo 씬, 스크립트 4개 이상</td></tr>
+      <tr><td>1분 녹화</td><td>Game 창 + Gizmos 켠 Scene 창 둘 다</td></tr>
+      <tr><td>짧은 설명 (README)</td><td>어느 계산에 어떤 함수를 썼는지 표 한 장</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>기능</th><th>요구사항</th><th>쓰는 것</th></tr></thead>
+    <tbody>
+      <tr><td>로봇팔</td><td>Base·Shoulder·Elbow·Gripper 계층, 코루틴으로 "집기 자세 → 옮기기 자세 → 놓기" 반복, 각 자세는 RotateTowards로</td><td>계층, 로컬 회전, 쿼터니언</td></tr>
+      <tr><td>부품 옮기기</td><td>집을 때 부품을 GripPoint 자식으로(SetParent), 놓을 때 해제하고 Rigidbody로 떨어뜨리기</td><td>SetParent, 물리</td></tr>
+      <tr><td>감시 카메라</td><td>작업자를 LookRotation + RotateTowards로 따라가기, 좌우 회전 범위 ±70도 제한</td><td>쿼터니언, 각도 제한</td></tr>
+      <tr><td>시야 판정</td><td>거리 8 m, 시야각 60도 안이면 "감시 중" (Console 또는 Text)</td><td>내적</td></tr>
+      <tr><td>위험 구역</td><td>로봇팔 반경 2 m 안에 작업자가 들어오면 경고등 깜빡 + 로봇팔 정지</td><td>sqrMagnitude, 이벤트</td></tr>
+      <tr><td>작업자</td><td>6주차 1인칭 관찰자 재사용 (내가 작업자)</td><td>CharacterController</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Gizmos 팁</h2>
+<pre class="code cs">void OnDrawGizmos()              // 늘 그림 (Scene 창, Game 창의 Gizmos 버튼 켜면 Game에도)
+{
+    Gizmos.color = new Color(1f, 0f, 0f, 0.3f);
+    Gizmos.DrawWireSphere(transform.position, dangerRadius);    // 위험 반경
+}
+
+void OnDrawGizmosSelected()      // 선택했을 때만 그림 (화면이 덜 복잡)
+{
+    Gizmos.color = Color.cyan;
+    Gizmos.DrawLine(transform.position, target.position);
+    Gizmos.DrawRay(transform.position, transform.forward * 3f);
+}</pre>
+  <p class="lab-note">Gizmos는 에디터에서만 보이고 빌드에는 안 나와요. 계산이 맞는지 눈으로 확인하는 도구예요. 시야 부채꼴은 내적 페이지의 OnDrawGizmos 코드를 그대로 써요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>시작 코드</h2>
+<pre class="code cs">using System.Collections;
+using UnityEngine;
+
+public class ArmSequence : MonoBehaviour
+{
+    [System.Serializable]
+    public struct Pose { public float baseYaw, shoulder, elbow; }
+
+    public Transform baseJoint, shoulder, elbow;
+    public Pose pickPose, carryPose, dropPose;
+    public float jointSpeed = 60f;     // 초당 각도
+    public bool paused;                // 위험 구역에서 true
+
+    IEnumerator Start()                // Start도 코루틴이 될 수 있어요
+    {
+        while (true)
+        {
+            yield return MoveTo(pickPose);
+            // TODO 1: 부품 집기 (SetParent, Rigidbody isKinematic = true)
+            yield return MoveTo(carryPose);
+            yield return MoveTo(dropPose);
+            // TODO 2: 부품 놓기 (SetParent(null), isKinematic = false)
+            yield return new WaitForSeconds(1f);
+        }
+    }
+
+    IEnumerator MoveTo(Pose p)
+    {
+        Quaternion b = Quaternion.Euler(0, p.baseYaw, 0);
+        Quaternion s = Quaternion.Euler(p.shoulder, 0, 0);
+        Quaternion e = Quaternion.Euler(p.elbow, 0, 0);
+        while (Quaternion.Angle(baseJoint.localRotation, b) &gt; 0.1f ||
+               Quaternion.Angle(shoulder.localRotation, s) &gt; 0.1f ||
+               Quaternion.Angle(elbow.localRotation, e) &gt; 0.1f)
+        {
+            if (!paused)
+            {
+                float step = jointSpeed * Time.deltaTime;
+                baseJoint.localRotation = Quaternion.RotateTowards(baseJoint.localRotation, b, step);
+                shoulder.localRotation  = Quaternion.RotateTowards(shoulder.localRotation, s, step);
+                elbow.localRotation     = Quaternion.RotateTowards(elbow.localRotation, e, step);
+            }
+            yield return null;
+        }
+    }
+}</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>판정 확인기</h2>
+  <p>내 코드의 Console 값과 비교하세요. 카메라는 원점에서 +z를 본다고 할 때 작업자 위치(x, z)를 넣어요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="t-x">작업자 x</label><input id="t-x" type="number" value="3" step="0.5" style="width:80px"><label for="t-z">작업자 z</label><input id="t-z" type="number" value="5" step="0.5" style="width:80px"><label for="t-ax">로봇팔 x</label><input id="t-ax" type="number" value="4" step="0.5" style="width:80px"><label for="t-az">로봇팔 z</label><input id="t-az" type="number" value="6" step="0.5" style="width:80px"></div>
+    <div class="verdict" id="t-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 관절 부모 Scale은 모두 (1, 1, 1)이에요</label></li>
+    <li><label><input type="checkbox"> 부품을 집을 때 순간 이동하지 않아요 (SetParent 두 번째 인자)</label></li>
+    <li><label><input type="checkbox"> 카메라가 ±70도를 넘지 않아요</label></li>
+    <li><label><input type="checkbox"> 작업자와 카메라가 같은 위치여도 경고가 안 나요 (zero 벡터 처리)</label></li>
+    <li><label><input type="checkbox"> 위험 구역을 벗어나면 로봇팔이 이어서 움직여요</label></li>
+    <li><label><input type="checkbox"> 녹화에 Gizmos(시야, 반경)가 보여요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>로봇팔 계층·동작</td><td class="m">30</td><td>피벗, 로컬 회전, 자세 순서, 집고 놓기</td></tr>
+      <tr><td>감시 카메라</td><td class="m">25</td><td>부드러운 추적, 각도 제한, 시야 판정</td></tr>
+      <tr><td>위험 구역</td><td class="m">20</td><td>거리 판정, 정지·재개, 경고 표시</td></tr>
+      <tr><td>Gizmos·설명</td><td class="m">15</td><td>시야·반경 시각화, 함수 표</td></tr>
+      <tr><td>정리·제출</td><td class="m">10</td><td>폴더, 녹화, 커밋</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>감시 카메라가 벽 뒤 작업자는 못 보게 (11주차 Raycast 예습)</li>
+    <li>작업자가 시야 밖이면 화면 가장자리에 방향 화살표 (외적·SignedAngle)</li>
+    <li>로봇팔 집게 끝이 목표 지점에 닿도록 각도를 계산 (2관절 역기구학, 코사인 법칙)</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w10-quaternion.html">← 이전: 쿼터니언</a><a href="w11-raycast.html">다음: 11주차 Raycast →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 3D 수학 10주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const x=+$('t-x').value,z=+$('t-z').value,ax=+$('t-ax').value,az=+$('t-az').value;const d=Math.hypot(x,z),dot=d?z/d:1,ang=Math.atan2(x,z)*180/Math.PI;
+    const see=d<=8&&dot>Math.cos(30*Math.PI/180),camY=Math.max(-70,Math.min(70,ang)),ad=Math.hypot(x-ax,z-az),danger=ad<2;
+    const o=$('t-out');o.textContent='거리 '+d.toFixed(2)+' m · Dot '+dot.toFixed(3)+' → '+(see?'감시 중':'시야 밖')+' · 카메라 목표 Y '+ang.toFixed(1)+'° (제한 후 '+camY.toFixed(1)+'°) · 로봇팔까지 '+ad.toFixed(2)+' m → '+(danger?'위험 구역! 정지':'안전');o.className='verdict '+(danger?'no':'ok');}
+  ['t-x','t-z','t-ax','t-az'].forEach(i=>$(i).addEventListener('input',run));run();
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w10-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

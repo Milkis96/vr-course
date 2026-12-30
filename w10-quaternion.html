@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쿼터니언 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M4 3D 수학 · 10주차 · 4일차</div>
+  <h1>쿼터니언<span class="sub">Quaternion.Euler, LookRotation, Slerp, RotateTowards</span></h1>
+  <p class="lead">Unity의 회전은 내부적으로 <b>쿼터니언</b>(x, y, z, w 네 숫자)이에요. 네 숫자를 직접 다룰 일은 거의 없고, <b>만드는 함수</b>와 <b>섞는 함수</b>만 알면 돼요. 감시 카메라가 작업자를 부드럽게 따라 돌게 만들어 봐요.</p>
+</header>
+<div class="hero" aria-label="LookRotation으로 목표 회전을 만들고 Slerp나 RotateTowards로 조금씩 돌아요">
+  <div class="vs">
+    <div><b>목표 회전 만들기</b><span class="m">Quaternion.LookRotation(target - pos)</span></div>
+    <div><b>조금씩 돌기</b><span class="m">Quaternion.RotateTowards(현재, 목표, 90f * Time.deltaTime)</span><div class="ucon"><div>ⓘ 초당 90도로 작업자를 따라감</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>쿼터니언이란?</a><a href="#s2"><b>2</b>왜 오일러각만으론?</a><a href="#s3"><b>3</b>만드는 함수</a><a href="#s4"><b>4</b>섞고 돌리는 함수</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>쿼터니언이란?</h2>
+  <div class="key">"어느 축을 중심으로 얼마나 돌았나"를 네 숫자로 담은 회전 값이에요.<small>Inspector의 Rotation (x, y, z)는 보기 편하게 오일러각(도)으로 보여 줄 뿐, 저장은 쿼터니언이에요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 오일러각만으로는 부족해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">짐벌 락</span><span class="e">X를 90도로 세우면 Y와 Z 회전이 같은 축이 돼서 한 방향 자유도를 잃어요. 쿼터니언은 이 문제가 없어요.</span></div>
+    <div class="card"><span class="w">보간이 이상해요</span><span class="e">(0, 350, 0)에서 (0, 10, 0)으로 숫자를 섞으면 340도를 빙 돌아요. Slerp는 20도 짧은 길로 가요.</span></div>
+    <div class="card"><span class="w">VR 머리·손 회전</span><span class="e">헤드셋과 컨트롤러가 주는 회전이 쿼터니언이에요. 그대로 받아 써요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>만드는 함수</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>함수</th><th>만드는 회전</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Quaternion.identity</td><td>회전 없음</td></tr>
+      <tr><td class="m">Quaternion.Euler(x, y, z)</td><td>도 단위 오일러각으로</td></tr>
+      <tr><td class="m">Quaternion.AngleAxis(30f, Vector3.up)</td><td>축을 중심으로 각도만큼</td></tr>
+      <tr><td class="m">Quaternion.LookRotation(dir, Vector3.up)</td><td>앞(z)이 dir을 보도록</td></tr>
+      <tr><td class="m">Quaternion.FromToRotation(a, b)</td><td>방향 a를 b로 돌리는 회전</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>계산</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td class="m">q1 * q2</td><td>q2를 먼저 하고 그 위에 q1 (회전 합치기, 순서 중요)</td></tr>
+      <tr><td class="m">q * v</td><td>벡터 v를 q만큼 돌린 벡터 (내적 페이지의 시야 경계선)</td></tr>
+      <tr><td class="m">Quaternion.Inverse(q)</td><td>반대로 돌리기</td></tr>
+      <tr><td class="m">Quaternion.Angle(q1, q2)</td><td>두 회전 사이 각도 (도착 판정)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>섞고 돌리는 함수</h2>
+<pre class="code cs">using UnityEngine;
+
+public class TrackingCamera : MonoBehaviour
+{
+    public Transform target;
+    public float turnSpeed = 90f;         // 초당 최대 회전 각도 (RotateTowards)
+    public float smooth = 5f;             // 클수록 빨리 따라감 (Slerp)
+    public bool useSlerp;
+
+    void Update()
+    {
+        Vector3 dir = target.position - transform.position;
+        if (dir.sqrMagnitude &lt; 0.0001f) return;             // 같은 위치면 방향이 없음
+        Quaternion goal = Quaternion.LookRotation(dir);
+
+        if (useSlerp)   // 처음엔 빠르고 가까워질수록 느려짐 (부드러운 감속)
+            transform.rotation = Quaternion.Slerp(transform.rotation, goal, smooth * Time.deltaTime);
+        else            // 일정한 속도, 정확히 도착
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, turnSpeed * Time.deltaTime);
+    }
+}</pre>
+  <div class="secret">
+    <h3>Slerp(a, b, t)의 원래 뜻</h3>
+    <p>t = 0이면 a, 1이면 b, 0.5면 딱 중간이에요. 위 코드처럼 매 프레임 "현재"를 a에 넣고 작은 t를 주면 목표에 점점 다가가는 효과가 돼요. 정확히 2초 동안 돌리고 싶으면 시작 회전을 저장해 두고 t를 경과시간/2로 키워요(코루틴).</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>작업자 위치를 바꾸면 감시 카메라가 따라 돌아요. 두 방식의 움직임 차이를 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="q-m">방식</label><select id="q-m"><option value="rt">RotateTowards (초당 90°)</option><option value="sl">Slerp (smooth 5)</option><option value="eu">오일러각 숫자 섞기 (잘못된 예)</option></select><button type="button" id="q-jump">작업자 반대편으로 이동</button></div>
+    <div class="lab-row"><label for="q-t">작업자 각도</label><input id="q-t" type="range" min="0" max="359" value="60"><span class="val" id="q-tv">60°</span></div>
+    <svg id="q-svg" viewBox="-5 -5 10 10" style="width:100%;max-width:340px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="감시 카메라 회전"></svg>
+    <div class="ucon" id="q-out" aria-live="polite"></div>
+  </div>
+  <p class="lab-note">작업자를 350° 근처에서 10° 근처로 옮겨 보면 "숫자 섞기"가 반대로 빙 도는 걸 볼 수 있어요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p><code class="i">transform.rotation.y = 90;</code>을 썼더니 에러가 나거나 이상하게 돌아요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>rotation.y는 쿼터니언의 y 성분(각도가 아님)이에요. <code class="i">transform.rotation = Quaternion.Euler(0, 90, 0);</code> 또는 <code class="i">transform.Rotate(0, 90, 0);</code></p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>밸브 핸들을 버튼 한 번에 정확히 90도, 0.5초 동안 돌리려면 Slerp(매 프레임 현재값 사용)와 RotateTowards 중?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>RotateTowards</b>(초당 180도). 정확히 도착하고 시간이 일정해요. Slerp(현재, 목표, 작은 t)는 끝에서 아주 느려져 "거의 도착"에서 오래 머물러요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>경고판이 늘 훈련생 머리(head)를 바라보게(좌우로만) 하세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">Vector3 dir = head.position - transform.position;
+dir.y = 0f;                                    // 좌우로만
+if (dir.sqrMagnitude &gt; 0.0001f)
+    transform.rotation = Quaternion.LookRotation(-dir);   // UI 글자는 뒤집혀 보여서 반대로</pre><p>Canvas 앞면 방향에 따라 dir 또는 -dir. 한 번 찍어 보고 정해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">LookRotation 경고</span><span class="msg">Look rotation viewing vector is zero</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>대상과 내 위치가 같아요. dir.sqrMagnitude가 아주 작으면 건너뛰어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">카메라가 바로 위·아래를 볼 때 홱 뒤집혀요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>dir이 up(위쪽)과 거의 같은 방향이면 "위"를 정할 수 없어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>위아래 각도를 제한하거나(Mathf.Clamp), 그 경우 다른 up 벡터를 써요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">eulerAngles로 읽은 값이 -10이 아니라 350이에요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>정상이에요. 0~360으로 돌려줘요. 비교할 땐 <code class="i">Mathf.DeltaAngle(0, 350)</code> = -10처럼 써요. 각도를 직접 누적하는 변수를 따로 두는 게 안전해요(6주차 마우스 시점처럼).</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w10-task.html"><span class="when">10주차 과제</span><span class="what">감시 카메라·로봇팔 데모</span><span class="why">벡터, 내적, 계층, 쿼터니언을 한 씬에</span></a></div>
+</section>
+<div class="nextprev"><a href="w10-space.html">← 이전: 로컬과 월드 좌표</a><a href="w10-task.html">다음: 10주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 3D 수학 10주차 · 쿼터니언</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+  function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+  let cam=0,last=performance.now();const norm=a=>((a%360)+360)%360,delta=(a,b)=>{let d=norm(b-a);return d>180?d-360:d;};
+  function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const goal=+$('q-t').value,m=$('q-m').value;
+    if(m==='rt'){const d=delta(cam,goal),st=90*dt;cam=Math.abs(d)<=st?goal:cam+Math.sign(d)*st;}
+    else if(m==='sl'){cam=cam+delta(cam,goal)*Math.min(1,5*dt);}
+    else{cam=norm(cam);cam=cam+(goal-cam)*Math.min(1,5*dt);}
+    cam=norm(cam);const s=$('q-svg');s.innerHTML='';
+    s.appendChild(el('circle',{cx:0,cy:0,r:4,fill:'none',stroke:'#d5dae2','stroke-width':0.05}));
+    const r=goal*Math.PI/180;s.appendChild(el('circle',{cx:4*Math.sin(r),cy:-4*Math.cos(r),r:0.4,fill:'#d64545'}));
+    const c=cam*Math.PI/180;s.appendChild(el('path',{d:`M0 0 L${3.2*Math.sin(c-0.3)} ${-3.2*Math.cos(c-0.3)} L${3.2*Math.sin(c+0.3)} ${-3.2*Math.cos(c+0.3)} Z`,fill:'rgba(245,198,74,.35)'}));
+    s.appendChild(el('line',{x1:0,y1:0,x2:2*Math.sin(c),y2:-2*Math.cos(c),stroke:'#2d63a6','stroke-width':0.18}));
+    s.appendChild(el('rect',{x:-0.35,y:-0.35,width:0.7,height:0.7,fill:'#2d63a6'}));
+    $('q-tv').textContent=goal+'°';$('q-out').textContent='ⓘ 카메라 Y '+Math.round(cam)+'° · 목표 '+goal+'° · 남은 각도 '+Math.abs(Math.round(delta(cam,goal)))+'°';
+    requestAnimationFrame(frame);}
+  $('q-jump').addEventListener('click',()=>{$('q-t').value=norm(+$('q-t').value+180);});
+  requestAnimationFrame(frame);
+});
+</script></body>
+</html>

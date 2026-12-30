@@ -1,0 +1,127 @@
+<!--title:파티클 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M4 Unity 3D · 12주차 · 4일차</div>
+  <h1>파티클<span class="sub">Particle System으로 연기·불꽃·누수 만들기</span></h1>
+  <p class="lead">배관에서 증기가 새고, 고장 난 모터에서 불꽃이 튀어요. 훈련생이 "이상"을 눈으로 발견하게 만드는 게 <b>파티클</b>이에요. 작은 그림 수백 개를 뿌리고, 크기·색·속도를 시간에 따라 바꿔 연기나 불꽃처럼 보이게 해요.</p>
+</header>
+<div class="hero" aria-label="연기는 느리고 커지며 흐려지고, 불꽃은 빠르고 작으며 아래로 떨어져요">
+  <div class="vs">
+    <div><b>연기·증기</b><span class="m">느림 · 위로 · 점점 커짐 · 점점 투명</span></div>
+    <div><b>불꽃</b><span class="m">빠름 · 사방으로 · 작음 · 중력으로 떨어짐</span><div class="ucon"><div>ⓘ 같은 Particle System, 설정만 다름</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>파티클이란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>주요 모듈</a><a href="#s4"><b>4</b>코드로 켜고 끄기</a><a href="#s5"><b>5</b>직접 만들어 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>파티클이란?</h2>
+  <div class="key">작은 입자를 계속 만들고(방출), 움직이고, 수명이 끝나면 지우는 효과 시스템이에요.<small>GameObject → Effects → Particle System. 입자 하나하나는 GameObject가 아니라서 수백 개도 가벼워요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">이상 징후 표현</span><span class="e">누수, 과열 연기, 스파크. 점검 훈련에서 훈련생이 찾아야 할 단서예요.</span></div>
+    <div class="card"><span class="w">피드백</span><span class="e">정답일 때 작은 반짝임, 소화기 분사 효과. 행동의 결과를 보여 줘요.</span></div>
+    <div class="card"><span class="w">VR에선 절제</span><span class="e">반투명 입자가 겹치면 GPU가 힘들어요. 눈앞을 가득 채우는 연기는 멀미와 프레임 저하를 같이 불러요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>주요 모듈</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모듈 · 속성</th><th>뜻</th><th>증기</th><th>불꽃</th></tr></thead>
+    <tbody>
+      <tr><td>Main · Start Lifetime</td><td>입자 수명(초)</td><td>2~3</td><td>0.3~0.6</td></tr>
+      <tr><td>Main · Start Speed</td><td>처음 속도</td><td>0.5~1</td><td>3~6</td></tr>
+      <tr><td>Main · Start Size</td><td>처음 크기(m)</td><td>0.1~0.2</td><td>0.02~0.04</td></tr>
+      <tr><td>Main · Gravity Modifier</td><td>중력 배율</td><td>-0.05 (살짝 위로)</td><td>1</td></tr>
+      <tr><td>Main · Simulation Space</td><td>World면 움직여도 입자가 남음</td><td>World</td><td>World</td></tr>
+      <tr><td>Main · Max Particles</td><td>최대 개수 (성능 상한)</td><td>50</td><td>100</td></tr>
+      <tr><td>Emission · Rate over Time / Bursts</td><td>초당 개수 / 한 번에 터뜨리기</td><td>15/초</td><td>Burst 30개를 0.5~2초 간격</td></tr>
+      <tr><td>Shape</td><td>뿜는 모양</td><td>Cone, 각도 10</td><td>Sphere 또는 Hemisphere</td></tr>
+      <tr><td>Size over Lifetime</td><td>수명 동안 크기 곡선</td><td>점점 커짐</td><td>점점 작아짐</td></tr>
+      <tr><td>Color over Lifetime</td><td>수명 동안 색·투명도</td><td>흰색 → 투명</td><td>노랑 → 주황 → 투명</td></tr>
+      <tr><td>Renderer · Material</td><td>입자 그림</td><td colspan="2">URP: Shader <b>Universal Render Pipeline/Particles/Unlit</b> + 부드러운 원 텍스처</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>코드로 켜고 끄기</h2>
+<pre class="code cs">using UnityEngine;
+
+public class LeakEffect : MonoBehaviour
+{
+    public ParticleSystem steam;        // Play On Awake 끄기
+    public ParticleSystem sparks;
+
+    public void SetLeak(bool on)
+    {
+        if (on) steam.Play();
+        else steam.Stop(true, ParticleSystemStopBehavior.StopEmitting);   // 새로 안 뿜고, 있던 건 자연스럽게 사라짐
+    }
+
+    public void SetPressure(float bar)  // 압력이 높을수록 증기 많이
+    {
+        var emission = steam.emission;  // 모듈은 지역 변수로 받아서 고쳐요
+        emission.rateOverTime = Mathf.Lerp(5f, 40f, Mathf.InverseLerp(6f, 12f, bar));
+    }
+
+    public void Spark() { sparks.Emit(30); }    // 상태 패턴의 Fault Enter에서 한 번
+}</pre>
+  <div class="secret">
+    <h3>모듈을 왜 변수로 받아요?</h3>
+    <p><code class="i">steam.emission.rateOverTime = 10;</code>은 컴파일 에러(CS1612)예요. emission이 struct라서 복사본을 고치는 셈이거든요(4주차 struct, 6주차 transform.position과 같은 이유). 다만 이 모듈 struct는 원본과 연결돼 있어서, 변수로 받아 고치면 바로 반영돼요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 만들어 보기</h2>
+  <p>프리셋을 고르고 값을 바꿔 보세요. Unity Particle System의 주요 값만 흉내 냈어요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="pt-p">프리셋</label><select id="pt-p"><option value="steam">증기 누수</option><option value="spark">스파크</option><option value="smoke">과열 연기</option></select><button type="button" id="pt-burst">Emit(30)</button></div>
+    <div class="lab-row"><label for="pt-rate">Rate</label><input id="pt-rate" type="range" min="0" max="80" value="15"><span class="val" id="pt-rv"></span><label for="pt-life">Lifetime</label><input id="pt-life" type="range" min="0.2" max="4" step="0.1" value="2.5"><span class="val" id="pt-lv"></span></div>
+    <div class="lab-row"><label for="pt-spd">Speed</label><input id="pt-spd" type="range" min="0.2" max="8" step="0.1" value="0.8"><span class="val" id="pt-sv"></span><label for="pt-g">Gravity</label><input id="pt-g" type="range" min="-0.5" max="1.5" step="0.05" value="-0.05"><span class="val" id="pt-gv"></span></div>
+    <canvas id="pt-c" width="560" height="260" style="width:100%;background:#1b2230;border-radius:12px" aria-label="파티클 미리 보기"></canvas>
+    <div class="ucon" id="pt-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>증기 파티클이 분홍색 네모로 나와요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>머티리얼 셰이더가 URP용이 아니에요. Universal Render Pipeline/Particles/Unlit으로 바꿔요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>작업자 NPC 손의 연기가 NPC가 걸으면 같이 끌려가요. 연기는 제자리에 남았으면 해요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Simulation Space를 Local → <b>World</b>로.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">개념</span></div><p>Max Particles를 1000으로 올렸는데 화면엔 150개쯤만 보여요. Rate 50, Lifetime 3이에요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>동시에 살아 있는 개수 ≈ Rate × Lifetime = 50 × 3 = 150. Max Particles는 상한일 뿐이에요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">CS1612로 모듈 값을 못 바꿔요</span><span class="msg">error CS1612: Cannot modify the return value of 'ParticleSystem.emission' because it is not a variable</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">var em = ps.emission; em.rateOverTime = 10;</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Stop()했더니 연기가 뚝 사라져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>StopEmitting 옵션을 써요(4번 코드). 즉시 지우는 건 StopEmittingAndClear.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">VR에서 연기가 납작한 카드처럼 보여요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>입자는 카메라를 향한 평면이에요. 가까이서 보면 티가 나요. Soft Particles 켜기, 크기를 작게 여러 개로, 훈련생 머리 근처로 안 오게 배치.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w12-asset3d.html"><span class="when">12주차 5일차</span><span class="what">3D 에셋 가져오기</span><span class="why">Asset Store 공장 소품, URP 변환, 폴더 정리</span></a></div>
+</section>
+<div class="nextprev"><a href="w12-urp.html">← 이전: URP 라이팅·머티리얼</a><a href="w12-asset3d.html">다음: 3D 에셋 가져오기 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 12주차 · 파티클</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),c=$('pt-c'),g=c.getContext('2d');const P={steam:[15,2.5,0.8,-0.05],spark:[20,0.5,5,1],smoke:[10,3.5,0.5,-0.15]};
+  let ps=[],acc=0,last=performance.now();
+  function preset(){const [r,l,s,gr]=P[$('pt-p').value];$('pt-rate').value=r;$('pt-life').value=l;$('pt-spd').value=s;$('pt-g').value=gr;lab();}
+  function lab(){$('pt-rv').textContent=$('pt-rate').value+'/초';$('pt-lv').textContent=(+$('pt-life').value).toFixed(1)+'초';$('pt-sv').textContent=(+$('pt-spd').value).toFixed(1);$('pt-gv').textContent=(+$('pt-g').value).toFixed(2);}
+  function spawn(n){const p=$('pt-p').value,sp=+$('pt-spd').value,l=+$('pt-life').value;for(let i=0;i<n;i++){let a;if(p==='spark'){a=Math.random()*Math.PI*2;}else{a=-Math.PI/2+(Math.random()-0.5)*0.35;}
+    const s=sp*(0.7+Math.random()*0.6);ps.push({x:p==='spark'?280:140,y:p==='spark'?120:220,vx:Math.cos(a)*s,vy:Math.sin(a)*s,age:0,life:l*(0.8+Math.random()*0.4),p});}}
+  function tick(t){const dt=Math.min(0.05,(t-last)/1000);last=t;acc+=(+$('pt-rate').value)*dt;const n=Math.floor(acc);acc-=n;spawn(n);if(ps.length>1000)ps.splice(0,ps.length-1000);
+    const gr=+$('pt-g').value,M=40;g.clearRect(0,0,560,260);g.fillStyle='#5c6779';g.fillRect(100,226,80,12);g.fillRect(268,120,24,60);
+    ps.forEach(q=>{q.age+=dt;q.vy+=9.81*gr*dt;q.x+=q.vx*M*dt;q.y+=q.vy*M*dt;});ps=ps.filter(q=>q.age<q.life);
+    ps.forEach(q=>{const k=q.age/q.life;if(q.p==='spark'){g.fillStyle=`rgba(255,${Math.round(220-140*k)},60,${1-k})`;g.beginPath();g.arc(q.x,q.y,2.5*(1-k)+0.5,0,7);g.fill();}
+      else{const base=q.p==='steam'?235:120;g.fillStyle=`rgba(${base},${base},${base+5},${0.45*(1-k)})`;g.beginPath();g.arc(q.x,q.y,6+22*k,0,7);g.fill();}});
+    $('pt-out').textContent='ⓘ 지금 입자 '+ps.length+'개 · 예상 ≈ Rate × Lifetime = '+Math.round(+$('pt-rate').value*+$('pt-life').value);
+    requestAnimationFrame(tick);}
+  $('pt-p').addEventListener('change',()=>{ps=[];preset();});['pt-rate','pt-life','pt-spd','pt-g'].forEach(i=>$(i).addEventListener('input',lab));
+  $('pt-burst').addEventListener('click',()=>spawn(30));preset();requestAnimationFrame(tick);
+});
+</script><!--/post-->

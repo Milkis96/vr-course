@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animator · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M4 Unity 3D · 12주차 · 1일차</div>
+  <h1>Animator<span class="sub">애니메이션 클립, 상태, 전환, 파라미터</span></h1>
+  <p class="lead">문이 스르륵 열리고, 경고등 덮개가 돌고, 작업자 NPC가 걷다가 멈춰요. 이런 움직임을 코드로 매 프레임 계산하는 대신 <b>애니메이션 클립</b>으로 만들어 두고, <b>Animator</b>가 조건(파라미터)에 따라 어떤 클립을 틀지 정해요.</p>
+</header>
+<div class="hero" aria-label="코드는 파라미터만 바꾸고 Animator가 상태를 전환해요">
+  <div class="vs">
+    <div><b>코드</b><span class="m">animator.SetBool("IsOpen", true);</span></div>
+    <div><b>Animator</b><span class="m">Closed ──IsOpen = true──▶ Opening ──▶ Open</span><div class="ucon"><div>ⓘ 문 열림 클립 1.2초 재생</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Animator란?</a><a href="#s2"><b>2</b>왜 써?</a><a href="#s3"><b>3</b>클립 만들기</a><a href="#s4"><b>4</b>상태와 전환</a><a href="#s5"><b>5</b>상태 머신 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Animator란?</h2>
+  <div class="key">Animator Controller(상태 그래프)를 보고 지금 틀 애니메이션 클립을 고르는 컴포넌트예요.<small>클립(.anim) = 시간에 따른 값 변화 · Controller(.controller) = 상태와 전환 규칙 · Animator = 오브젝트에 붙어 실행</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">움직임은 눈으로 다듬어요</span><span class="e">곡선(Curves)으로 "처음엔 천천히, 끝에서 탁" 같은 느낌을 숫자 대신 그래프로 고쳐요.</span></div>
+    <div class="card"><span class="w">사람 모델 애니메이션</span><span class="e">걷기·손짓 같은 캐릭터 동작은 Mixamo 같은 곳에서 받은 클립을 Animator로 틀어요 (14주차).</span></div>
+    <div class="card"><span class="w">코드는 간단하게</span><span class="e">코드는 "열려라"만 말하고, 어떻게 열리는지는 클립이 맡아요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>클립 만들기 (문 열기)</h2>
+  <ol class="do">
+    <li>문 경첩 위치에 빈 오브젝트 <code class="i">DoorPivot</code>, 그 자식으로 문 Cube (10주차 피벗 이야기)</li>
+    <li>DoorPivot 선택 → <b>Window → Animation → Animation</b> (Ctrl+6) → <b>Create</b> → <code class="i">Door_Open.anim</code> 저장 (Controller도 자동 생성)</li>
+    <li>빨간 녹화 버튼 → 0초에서 Rotation Y = 0 키 → 1.2초로 이동 → Rotation Y = -100 → 녹화 끄기</li>
+    <li>같은 창 왼쪽 위 클립 목록 → <b>Create New Clip</b> → <code class="i">Door_Closed</code> (0초 Y = 0 하나만), <code class="i">Door_Open_Idle</code> (Y = -100 하나만)</li>
+    <li>Door_Open 클립 선택 → Inspector에서 <b>Loop Time 끄기</b> (문은 한 번만 열려요)</li>
+  </ol>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>상태와 전환 (Animator 창)</h2>
+  <ol class="do">
+    <li><b>Window → Animation → Animator</b> → 상태 Door_Closed를 우클릭 Set as Layer Default State (주황색)</li>
+    <li>왼쪽 Parameters 탭 <b>+ → Bool</b> → <code class="i">IsOpen</code></li>
+    <li>Door_Closed 우클릭 → Make Transition → Door_Open · Conditions: IsOpen = true · <b>Has Exit Time 끄기</b></li>
+    <li>Door_Open → Door_Open_Idle: Has Exit Time 켜기(끝까지 재생 후 이동), 조건 없음</li>
+    <li>Door_Open_Idle → Door_Closed: IsOpen = false (닫는 클립을 따로 만들어도 돼요)</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>파라미터</th><th>코드</th><th>쓰임</th></tr></thead>
+    <tbody>
+      <tr><td>Bool</td><td class="m">SetBool("IsOpen", true)</td><td>상태가 유지되는 것 (열림/닫힘, 가동 중)</td></tr>
+      <tr><td>Trigger</td><td class="m">SetTrigger("Alarm")</td><td>한 번 튀는 것 (경보 한 번, 버튼 눌림)</td></tr>
+      <tr><td>Float</td><td class="m">SetFloat("Speed", agent.velocity.magnitude)</td><td>정도 (걷기↔뛰기 Blend Tree)</td></tr>
+      <tr><td>Int</td><td class="m">SetInteger("Step", 2)</td><td>단계 번호</td></tr>
+    </tbody></table></div>
+<pre class="code cs">using UnityEngine;
+
+public class SafetyDoor : MonoBehaviour
+{
+    public Animator animator;
+    static readonly int IsOpen = Animator.StringToHash("IsOpen");   // 문자열을 미리 숫자로 (빠르고 오타 방지)
+
+    public void Open()  { animator.SetBool(IsOpen, true); }
+    public void Close() { animator.SetBool(IsOpen, false); }
+
+    void OnTriggerEnter(Collider other) { if (other.CompareTag("Player")) Open(); }
+    void OnTriggerExit(Collider other)  { if (other.CompareTag("Player")) Close(); }
+}</pre>
+  <div class="secret">
+    <h3>Animator가 잡은 값은 코드로 못 바꿔요</h3>
+    <p>클립이 Rotation을 기록했다면, Animator가 켜져 있는 동안 코드로 그 Rotation을 바꿔도 다음 프레임에 덮어써져요. 코드로도 움직여야 하는 오브젝트는 부모·자식으로 나눠 한쪽만 Animator가 맡게 해요. VR에서 손으로 여는 문은 Animator 대신 Hinge Joint(17주차)를 써요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>상태 머신 해 보기</h2>
+  <p>위 문 Controller를 흉내 냈어요. 파라미터를 바꾸면 전환 조건을 검사해 상태가 바뀌어요.</p>
+  <div class="lab">
+    <div class="lab-row"><label><input type="checkbox" id="an-open"> IsOpen</label><label><input type="checkbox" id="an-exit"> Door_Closed→Door_Open의 Has Exit Time 켜기 (잘못된 설정)</label></div>
+    <div class="branch" id="an-br"></div>
+    <div class="lab-row"><span>문 각도</span><meter id="an-m" min="0" max="100" value="0" style="flex:1"></meter><span class="val" id="an-v">0°</span></div>
+    <div class="ucon" id="an-log" role="log" aria-label="상태 전환 기록"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>IsOpen을 true로 했는데 문이 한참 있다가 열려요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Closed → Open 전환에 Has Exit Time이 켜져 있어서 현재 클립이 끝날 때까지 기다려요. 즉시 반응해야 하면 끄기.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>비상 버튼을 누를 때마다 경광등이 한 바퀴 도는 애니메이션. Bool과 Trigger 중?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>Trigger</b>. 한 번 쓰이면 자동으로 꺼져요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">원인 찾기</span></div><p>문 열림 애니메이션이 계속 반복돼요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>클립의 Loop Time이 켜져 있어요. 끄기.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">파라미터가 없대요</span><span class="msg">Parameter 'isOpen' does not exist.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>대소문자까지 같아야 해요(IsOpen). StringToHash 상수로 한 곳에서 관리하면 오타가 줄어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">문이 엉뚱한 위치로 날아가요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>클립에 Position까지 기록됐어요. 문을 다른 곳에 옮기면 클립의 위치로 돌아가요.</span></div>
+      <div class="row"><b>어떻게?</b><span>Animation 창에서 Position 속성을 지우고 Rotation만 남겨요. 애니메이션은 부모(DoorPivot)를 기준으로 하니 문 전체를 옮길 땐 그 위 부모를 옮겨요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w12-state.html"><span class="when">12주차 2일차</span><span class="what">상태 패턴</span><span class="why">설비의 대기·가동·고장을 코드로</span></a></div>
+</section>
+<div class="nextprev"><a href="w11-task.html">← 이전: 11주차 과제</a><a href="w12-state.html">다음: 상태 패턴 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 12주차 · Animator</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let st='Door_Closed',t=0,ang=0,last=performance.now();const len=1.2;
+  function L(s){const d=document.createElement('div');d.textContent='ⓘ '+s;$('an-log').prepend(d);}
+  function go(n){if(n===st)return;L(st+' → '+n);st=n;t=0;}
+  function draw(){const br=$('an-br');br.innerHTML='';['Door_Closed','Door_Open','Door_Open_Idle'].forEach(n=>{const d=document.createElement('div');d.textContent=n+(n===st?'  ← 지금 ('+t.toFixed(1)+'s)':'');d.className=n===st?'on':'skip';br.appendChild(d);});
+    $('an-m').value=ang;$('an-v').textContent=Math.round(ang)+'°';}
+  function tick(now){const dt=Math.min(0.1,(now-last)/1000);last=now;t+=dt;const open=$('an-open').checked,exitT=$('an-exit').checked;
+    if(st==='Door_Closed'){ang=0;if(open&&(!exitT||(t%2)>=1.95))go('Door_Open');}
+    else if(st==='Door_Open'){ang=Math.min(100,100*t/len);if(t>=len)go('Door_Open_Idle');}
+    else if(st==='Door_Open_Idle'){ang=100;if(!open)go('Door_Closed');}
+    draw();requestAnimationFrame(tick);}
+  $('an-open').addEventListener('change',()=>L('SetBool("IsOpen", '+$('an-open').checked+')'+($('an-exit').checked&&st==='Door_Closed'&&$('an-open').checked?' (Exit Time 때문에 Door_Closed 클립(2초)이 한 바퀴 끝날 때까지 대기)':'')));
+  requestAnimationFrame(tick);
+});
+</script></body>
+</html>

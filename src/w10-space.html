@@ -1,0 +1,136 @@
+<!--title:로컬과 월드 좌표 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M4 3D 수학 · 10주차 · 3일차</div>
+  <h1>로컬과 월드 좌표<span class="sub">Transform 계층, TransformPoint, InverseTransformPoint</span></h1>
+  <p class="lead">로봇팔의 집게는 팔 끝에 붙어 있어요. 팔이 돌면 집게도 같이 돌죠. Inspector에 보이는 집게 Position은 <b>부모(팔) 기준</b>인 로컬 좌표예요. 씬 전체 기준인 <b>월드 좌표</b>와 구분해야 계산이 맞아요.</p>
+</header>
+<div class="hero" aria-label="같은 집게도 로컬 좌표와 월드 좌표가 달라요">
+  <div class="vs">
+    <div><b>로컬 (localPosition)</b><span class="m">팔 기준 (0, 0, 2) · Inspector에 보이는 값</span></div>
+    <div><b>월드 (position)</b><span class="m">씬 기준 (1.41, 0, 1.41) · 팔이 45도 돌았을 때</span><div class="ucon"><div>ⓘ 거리 계산은 월드끼리</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>로컬·월드란?</a><a href="#s2"><b>2</b>왜 구분해?</a><a href="#s3"><b>3</b>속성과 변환 함수</a><a href="#s4"><b>4</b>로봇팔 계층</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>로컬·월드란?</h2>
+  <div class="key">월드 좌표는 씬의 원점 기준, 로컬 좌표는 부모 오브젝트 기준 위치·회전·크기예요.<small>부모가 없으면 둘이 같아요. Inspector의 Transform은 항상 로컬 값을 보여 줘요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 구분해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">VR은 계층 투성이</span><span class="e">XR Origin → Camera Offset → Main Camera, 손 → 잡은 공구. 위치를 섞어 쓰면 엉뚱한 곳에 생겨요.</span></div>
+    <div class="card"><span class="w">"손 기준 앞으로 10cm"</span><span class="e">손 로컬 (0, 0, 0.1)을 월드로 바꿔야 그 자리에 레이저나 안내 화살표를 띄울 수 있어요.</span></div>
+    <div class="card"><span class="w">"밸브가 손의 오른쪽?"</span><span class="e">월드 위치를 손 로컬로 바꾸면 x가 +면 오른쪽, z가 +면 앞이에요. 내적·외적 없이도 판정돼요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>속성과 변환 함수</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>로컬</th><th>월드</th></tr></thead>
+    <tbody>
+      <tr><td class="m">transform.localPosition</td><td class="m">transform.position</td></tr>
+      <tr><td class="m">transform.localRotation / localEulerAngles</td><td class="m">transform.rotation / eulerAngles</td></tr>
+      <tr><td class="m">transform.localScale</td><td class="m">transform.lossyScale (읽기 전용)</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>함수</th><th>바꾸는 방향</th><th>쓰임</th></tr></thead>
+    <tbody>
+      <tr><td class="m">TransformPoint(p)</td><td>로컬 점 → 월드 점</td><td>손 앞 10cm 위치</td></tr>
+      <tr><td class="m">InverseTransformPoint(p)</td><td>월드 점 → 로컬 점</td><td>대상이 내 기준 어디?</td></tr>
+      <tr><td class="m">TransformDirection(d)</td><td>로컬 방향 → 월드 방향 (크기 무시)</td><td>내 앞 = TransformDirection(Vector3.forward) = transform.forward</td></tr>
+      <tr><td class="m">InverseTransformDirection(d)</td><td>월드 방향 → 로컬 방향</td><td>속도를 내 기준 앞/옆 성분으로</td></tr>
+      <tr><td class="m">SetParent(parent, worldPositionStays)</td><td>부모 바꾸기</td><td>true: 화면상 자리 유지 / false: 로컬 값 유지</td></tr>
+    </tbody></table></div>
+<pre class="code cs">// 손 앞 10cm에 안내 화살표 놓기
+arrow.position = hand.TransformPoint(new Vector3(0f, 0f, 0.1f));
+
+// 밸브가 손의 어느 쪽?
+Vector3 local = hand.InverseTransformPoint(valve.position);
+string side = local.x &gt; 0 ? "오른쪽" : "왼쪽";
+string front = local.z &gt; 0 ? "앞" : "뒤";</pre>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>로봇팔 계층</h2>
+<pre class="code">RobotArm            (바닥 고정)
+└─ Base             ← Y축 회전 (좌우)
+   └─ Shoulder      ← X축 회전 (위아래), Base 위 0.5 m
+      └─ Elbow      ← X축 회전, Shoulder에서 1.0 m
+         └─ Gripper ← 집게, Elbow에서 0.8 m
+            └─ GripPoint (빈 오브젝트: 잡는 지점)</pre>
+<pre class="code cs">using UnityEngine;
+
+public class RobotArmControl : MonoBehaviour
+{
+    public Transform baseJoint, shoulder, elbow, gripPoint;
+    public float baseYaw, shoulderPitch = 30f, elbowPitch = 45f;
+
+    void Update()
+    {
+        baseJoint.localRotation = Quaternion.Euler(0f, baseYaw, 0f);
+        shoulder.localRotation  = Quaternion.Euler(shoulderPitch, 0f, 0f);
+        elbow.localRotation     = Quaternion.Euler(elbowPitch, 0f, 0f);
+        // 관절은 부모 기준으로 돌리고(로컬), 집게 끝 위치는 월드로 읽어요
+        Debug.Log($"집게 끝 월드 위치: {gripPoint.position}");
+    }
+}</pre>
+  <div class="secret">
+    <h3>관절 피벗은 빈 부모로</h3>
+    <p>Cube를 그냥 돌리면 가운데를 중심으로 돌아요. 관절처럼 끝을 중심으로 돌리려면 관절 위치에 빈 오브젝트를 두고, 그 자식으로 Cube를 반 길이만큼 옮겨 넣어요. 13~14주차 모델 피벗과 같은 이야기예요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>옆에서 본 2관절 로봇팔이에요. 관절 각도는 로컬 값이고, 집게 끝 월드 좌표가 어떻게 바뀌는지 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="ra-s">Shoulder 각도</label><input id="ra-s" type="range" min="-90" max="90" value="30"><span class="val" id="ra-sv">30°</span></div>
+    <div class="lab-row"><label for="ra-e">Elbow 각도</label><input id="ra-e" type="range" min="-150" max="150" value="45"><span class="val" id="ra-ev">45°</span></div>
+    <svg id="ra-svg" viewBox="-2.2 -2.4 4.4 2.9" style="width:100%;max-width:440px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="로봇팔 옆모습"></svg>
+    <div class="ucon" id="ra-out" aria-live="polite"></div>
+  </div>
+  <p class="lab-note">각도는 세워진 자세(위쪽)에서 앞으로 숙인 정도예요. Elbow는 Shoulder를 기준으로 더 숙여요. 그래서 Elbow의 월드 기울기 = Shoulder + Elbow.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><p>부모가 (5, 0, 0)에 회전 없이 있고 자식 localPosition이 (0, 1, 0)이면 자식 position은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>(5, 1, 0)</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>손에 잡은 공구를 SetParent(hand)했더니 공구가 엉뚱한 곳으로 순간 이동해요. 코드: <code class="i">tool.SetParent(hand, false);</code></p>
+    <details><summary>정답 보기</summary><div class="ans"><p>false는 로컬 값을 그대로 둬서, 원래 월드 좌표 값이 손 기준으로 해석됐어요. 지금 자리를 유지하려면 <code class="i">SetParent(hand, true)</code>(기본값). XRI는 잡기를 Attach Transform으로 처리해요(17주차).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>훈련생 머리(head) 기준 앞 1.5 m, 아래 0.2 m에 안내 패널(panel)을 놓으세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">panel.position = head.TransformPoint(new Vector3(0f, -0.2f, 1.5f));</pre><p>머리가 숙여져 있으면 패널도 기울어진 곳에 가요. 수평만 따르게 하려면 19주차에 다뤄요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">부모 크기가 (2, 1, 1)이라 자식이 찌그러져요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>부모의 크기가 자식에 곱해져요. 부모가 불균일 크기이고 자식이 회전하면 모양이 찌그러져요.</span></div>
+      <div class="row"><b>어떻게?</b><span>부모(관절, 그룹)는 Scale (1, 1, 1)로 두고, 크기는 보이는 자식 메시에만 줘요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Inspector 값과 Debug.Log(position) 값이 달라요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>Inspector는 로컬, position은 월드예요. 정상이에요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w10-quaternion.html"><span class="when">10주차 4일차</span><span class="what">쿼터니언</span><span class="why">부드럽게 돌아보기, 대상 바라보기</span></a></div>
+</section>
+<div class="nextprev"><a href="w10-dot-cross.html">← 이전: 내적과 외적</a><a href="w10-quaternion.html">다음: 쿼터니언 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 3D 수학 10주차 · 로컬과 월드 좌표</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+  function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e;}
+  function run(){const s=+$('ra-s').value,e=+$('ra-e').value;$('ra-sv').textContent=s+'°';$('ra-ev').textContent=e+'°';
+    const L1=1.0,L2=0.8,by=0.5,a1=s*Math.PI/180,a2=(s+e)*Math.PI/180;
+    const ex=L1*Math.sin(a1),ey=by+L1*Math.cos(a1),gx=ex+L2*Math.sin(a2),gy=ey+L2*Math.cos(a2);
+    const g=$('ra-svg');g.innerHTML='';const P=(x,y)=>[x,-y];
+    g.appendChild(el('line',{x1:-2.2,y1:0,x2:2.2,y2:0,stroke:'#999','stroke-width':0.02}));
+    g.appendChild(el('rect',{x:-0.25,y:-0.5,width:0.5,height:0.5,fill:'#5c6779'}));
+    const [x0,y0]=P(0,by),[x1,y1]=P(ex,ey),[x2,y2]=P(gx,gy);
+    g.appendChild(el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:'#2d63a6','stroke-width':0.12,'stroke-linecap':'round'}));
+    g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#f5a623','stroke-width':0.1,'stroke-linecap':'round'}));
+    [[x0,y0],[x1,y1]].forEach(([x,y])=>g.appendChild(el('circle',{cx:x,cy:y,r:0.08,fill:'#fff',stroke:'#333','stroke-width':0.03})));
+    g.appendChild(el('circle',{cx:x2,cy:y2,r:0.07,fill:'#d64545'}));
+    const f=n=>(Math.abs(n)<0.005?0:n).toFixed(2);
+    $('ra-out').textContent='ⓘ Elbow localPosition (0, 1.00, 0) → position ('+f(ex)+', '+f(ey)+') · GripPoint localPosition (0, 0.80, 0) → position ('+f(gx)+', '+f(gy)+') · 집게 월드 기울기 '+(s+e)+'°'+(gy<0?' ⚠ 바닥 아래!':'');}
+  ['ra-s','ra-e'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script><!--/post-->

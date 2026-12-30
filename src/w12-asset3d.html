@@ -1,0 +1,107 @@
+<!--title:3D 에셋 가져오기 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M4 Unity 3D · 12주차 · 5일차</div>
+  <h1>3D 에셋 가져오기<span class="sub">Asset Store 소품, URP 변환, 크기 확인, 폴더 정리</span></h1>
+  <p class="lead">회색 Cube 펌프를 진짜 같은 펌프 모델로 바꿀 차례예요. Asset Store의 공장·산업 소품을 가져와 <b>URP로 변환</b>하고, <b>실제 크기</b>가 맞는지 확인하고, <b>Collider와 Prefab</b>을 정리해 내 시뮬레이터에 넣어요. 8주차 UI 에셋 고르기의 3D 버전이에요.</p>
+</header>
+<div class="hero" aria-label="분홍색 머티리얼을 Render Pipeline Converter로 URP용으로 바꿔요">
+  <div class="vs">
+    <div><b>가져온 직후</b><span class="m">Built-in 셰이더 → 분홍색 · 크기 100배 · Collider 없음</span></div>
+    <div><b>정리 후</b><span class="m">URP Lit · 실제 크기 · Box Collider · Prefab</span><div class="ucon"><div>ⓘ 내 Inspectable 스크립트를 붙여 바로 사용</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>3D 에셋이란?</a><a href="#s2"><b>2</b>왜 정리가 중요해?</a><a href="#s3"><b>3</b>고르고 가져오기</a><a href="#s4"><b>4</b>URP 변환·정리</a><a href="#s5"><b>5</b>크기 확인기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>3D 에셋이란?</h2>
+  <div class="key">모델(FBX 등), 텍스처, 머티리얼, 때로는 Prefab과 애니메이션까지 묶인 3D 자료예요.<small>13~14주차에는 직접 만든(Blender) 모델을 같은 방식으로 가져와요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 정리가 중요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">VR은 크기에 민감해요</span><span class="e">모니터에선 몰랐던 크기 오류가 헤드셋에선 바로 보여요. 밸브가 허리까지 오면 몰입이 깨져요.</span></div>
+    <div class="card"><span class="w">Quest는 가벼워야 해요</span><span class="e">고해상도 텍스처(4K)와 폴리곤 많은 모델은 20주차에 발목을 잡아요. 처음부터 가벼운 걸 골라요.</span></div>
+    <div class="card"><span class="w">협업·포트폴리오</span><span class="e">Assets 바로 아래에 에셋 폴더가 수십 개면 내 파일을 못 찾아요. 라이선스 기록도 필요해요(8주차).</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>고르고 가져오기</h2>
+  <ol class="do">
+    <li>Asset Store 검색어 예: <b>"industrial props"</b>, <b>"factory"</b>, <b>"pipes"</b>, <b>"low poly industrial"</b> · 필터: 3D, Free, <b>Render Pipeline: URP</b> 지원 표시 우선</li>
+    <li>상세 페이지 확인: 폴리곤 수(Tris), 텍스처 크기, 지원 Unity 버전, URP 지원, 라이선스</li>
+    <li>Package Manager → My Assets → Download → Import (Demo 씬과 쓸 일 없는 큰 텍스처는 빼기)</li>
+    <li>가져온 폴더를 <code class="i">Assets/ThirdParty/에셋이름</code>으로 옮기기</li>
+    <li>쓸 모델만 내 Prefab으로 만들어 <code class="i">Assets/Week12/Prefabs</code>에 (원본은 건드리지 않기)</li>
+  </ol>
+<pre class="code">Assets/
+  ThirdParty/          ← 받은 에셋 (원본 그대로, .gitignore 후보)
+    IndustrialPack/
+  Week12/
+    Prefabs/           ← 내가 만든 Prefab (원본 모델 + Collider + 내 스크립트)
+    Materials/         ← 내가 바꾼 머티리얼
+    Scenes/
+  Data/                ← ScriptableObject</pre>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>URP 변환·정리</h2>
+  <ol class="do">
+    <li>분홍색이면 <b>Window → Rendering → Render Pipeline Converter</b> → 위쪽 <b>Built-in to URP</b> → <b>Material Upgrade</b> 체크 → Initialize Converters → Convert Assets</li>
+    <li>그래도 분홍색인 머티리얼(에셋 전용 셰이더)은 직접 Shader를 Universal Render Pipeline/Lit으로 바꾸고 Base Map, Normal Map을 다시 넣기</li>
+    <li>모델 FBX 선택 → Import 설정 <b>Model 탭: Scale Factor</b> 확인 (5번 크기 확인기), <b>Generate Lightmap UVs</b> 켜기(정적 물체)</li>
+    <li>Prefab에 Collider 추가: 큰 몸통은 Box/Capsule 몇 개로, Mesh Collider는 꼭 필요할 때만</li>
+    <li>텍스처 선택 → <b>Max Size</b> 1024~2048로 낮추기 (Quest), Android 탭 압축 형식 확인 (20주차 ASTC)</li>
+    <li>Layer(Inspectable), Tag, 내 스크립트(Inspectable, CheckItem) 붙이고 Prefab 저장</li>
+  </ol>
+  <div class="secret">
+    <h3>원본 Prefab을 고치지 말고 Variant로</h3>
+    <p>에셋의 Prefab을 우클릭 → Create → <b>Prefab Variant</b>로 내 버전을 만들어 고쳐요(6주차). 에셋을 업데이트해도 내 수정이 살아남아요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>크기 확인기</h2>
+  <p>가져온 모델을 씬에 놓고 Renderer 크기를 확인해요. 아래 코드를 붙이면 Console에 크기가 나와요. 그 값과 실제 치수를 넣으면 Scale Factor를 계산해 줘요.</p>
+<pre class="code cs">void Start()
+{
+    Bounds b = GetComponentInChildren&lt;Renderer&gt;().bounds;   // 월드 기준 크기
+    Debug.Log($"{name} 크기 (m): {b.size}");
+}</pre>
+  <div class="lab">
+    <div class="lab-row"><label for="sz-m">모델 높이 (Console 값)</label><input id="sz-m" type="number" value="95" step="0.01" style="width:100px"><label for="sz-r">실제 높이 (m)</label><input id="sz-r" type="number" value="0.95" step="0.01" style="width:100px"><label for="sz-f">지금 Scale Factor</label><input id="sz-f" type="number" value="1" step="0.01" style="width:80px"></div>
+    <div class="verdict" id="sz-out" aria-live="polite"></div>
+  </div>
+  <p class="lab-note">예: 높이 95가 나왔는데 실제 펌프가 0.95 m면 cm 단위로 만든 모델이에요. Scale Factor 0.01. 씬의 Transform Scale 대신 <b>Import 설정</b>에서 고치는 게 원칙이에요(Collider·물리·라이트맵이 정확해져요).</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">고르기</span></div><p>Quest 시뮬레이터용 소품으로 더 좋은 것은? A: 2만 삼각형, 4K 텍스처 4장 / B: 2천 삼각형, 1K 텍스처 1장(아틀라스)</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>B</b>. 소품이 수십 개 놓일 걸 생각하면 가벼운 게 맞아요. 훈련생이 손에 쥐고 가까이 보는 공구만 조금 더 자세해도 돼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>모델에 Rigidbody를 붙였더니 바닥을 뚫고 떨어져요. 모델엔 Mesh Collider(Convex 꺼짐)가 있어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>움직이는(Rigidbody) Mesh Collider는 Convex를 켜야 해요. 또는 Box·Capsule 조합으로 바꿔요(7주차).</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Converter를 돌려도 일부가 분홍색이에요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>에셋이 자체 셰이더(Custom/…)를 써요. 그 머티리얼만 URP/Lit으로 바꾸고 텍스처를 다시 연결해요. 변환이 안 되는 특수 효과(물, 유리)는 쓰지 않거나 URP용 대체를 찾아요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">모델이 누워 있어요 (X축 -90도)</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>Z가 위쪽인 프로그램에서 만든 모델이에요.</span></div>
+      <div class="row"><b>어떻게?</b><span>빈 부모를 만들어 자식 모델만 돌려 세우고, 부모를 Prefab으로. Blender 모델은 내보낼 때 축 설정으로 맞춰요(14주차).</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">프로젝트가 갑자기 수 GB가 됐어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>안 쓰는 Demo·텍스처 폴더 삭제, ThirdParty는 .gitignore, 큰 바이너리는 Git LFS(25주차).</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w12-task.html"><span class="when">12주차 과제</span><span class="what">1인칭 시뮬레이터</span><span class="why">11주차 프로토타입에 Animator·상태·빛·파티클·에셋 더하기</span></a></div>
+</section>
+<div class="nextprev"><a href="w12-particle.html">← 이전: 파티클</a><a href="w12-task.html">다음: 12주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 12주차 · 3D 에셋 가져오기</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const m=+$('sz-m').value,r=+$('sz-r').value,f=+$('sz-f').value||1,o=$('sz-out');if(!(m>0&&r>0)){o.textContent='두 값을 넣어 주세요';o.className='verdict no';return;}
+    const ratio=r/m,nf=f*ratio,ok=Math.abs(ratio-1)<0.05;let unit='';
+    if(Math.abs(ratio-0.01)<0.002)unit=' (cm 단위로 만든 모델)';else if(Math.abs(ratio-0.001)<0.0002)unit=' (mm 단위로 만든 모델)';else if(Math.abs(ratio-0.0254)<0.003)unit=' (inch 단위로 만든 모델)';
+    o.textContent=ok?'크기가 맞아요. Scale Factor '+f+' 그대로':'Scale Factor를 '+(+nf.toPrecision(3))+'(으)로 바꾸세요'+unit+' · 지금은 실제의 '+(m/r).toFixed(2)+'배';o.className='verdict '+(ok?'ok':'no');}
+  ['sz-m','sz-r','sz-f'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script><!--/post-->

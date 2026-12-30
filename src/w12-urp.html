@@ -1,0 +1,110 @@
+<!--title:URP 라이팅·머티리얼 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M4 Unity 3D · 12주차 · 3일차</div>
+  <h1>URP 라이팅·머티리얼<span class="sub">Lit 머티리얼, 라이트 모드, 베이크, 프로브</span></h1>
+  <p class="lead">회색 Cube 작업장을 "진짜 공장 같다"로 바꾸는 건 모델보다 <b>빛과 재질</b>이에요. Unity 6.3의 Universal 3D 템플릿은 <b>URP(Universal Render Pipeline)</b>를 써요. Quest는 휴대폰급 GPU라서 <b>어떤 빛을 미리 구울지(Bake)</b>가 성능을 크게 좌우해요.</p>
+</header>
+<div class="hero" aria-label="움직이지 않는 빛과 물체는 미리 굽고, 움직이는 것만 실시간으로">
+  <div class="vs">
+    <div><b>실시간 (Realtime)</b><span class="m">매 프레임 계산 · 비쌈 · 움직이는 빛</span></div>
+    <div><b>베이크 (Baked)</b><span class="m">미리 텍스처(라이트맵)로 저장 · 거의 공짜 · 고정된 빛</span><div class="ucon"><div>ⓘ Quest 작업장: 천장등은 Baked, 회전 경광등만 Realtime</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>URP란?</a><a href="#s2"><b>2</b>왜 신경 써?</a><a href="#s3"><b>3</b>Lit 머티리얼</a><a href="#s4"><b>4</b>라이트와 베이크</a><a href="#s5"><b>5</b>라이트 모드 고르기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>URP란?</h2>
+  <div class="key">PC부터 모바일·Quest까지 하나의 설정으로 빠르게 그리도록 만든 Unity의 렌더 파이프라인이에요.<small>Project Settings → Graphics의 URP Asset과 Renderer가 화질·성능 설정을 담고 있어요. 품질 단계(Quality)마다 다른 URP Asset을 쓸 수 있어요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 신경 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">VR은 두 번 그려요</span><span class="e">눈마다 한 장씩, 초당 72~90번. 모니터 게임보다 훨씬 빠듯해요 (20주차 최적화).</span></div>
+    <div class="card"><span class="w">분위기 = 몰입</span><span class="e">어두운 기계실, 비상등 붉은빛. 빛이 위험 상황을 실감 나게 해요.</span></div>
+    <div class="card"><span class="w">에셋 호환</span><span class="e">Built-in 셰이더를 쓴 옛 에셋은 URP에서 분홍색으로 나와요. 변환법을 알아야 해요(5일차).</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Lit 머티리얼</h2>
+  <p>Project 창 우클릭 → Create → Material → Shader가 <b>Universal Render Pipeline/Lit</b>인지 확인.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>속성</th><th>뜻</th><th>작업장 예</th></tr></thead>
+    <tbody>
+      <tr><td>Base Map</td><td>색·무늬 텍스처</td><td>페인트 색, 녹슨 철판 사진</td></tr>
+      <tr><td>Metallic</td><td>금속인가 (0 비금속 ~ 1 금속)</td><td>스테인리스 배관 1, 페인트 철판 0</td></tr>
+      <tr><td>Smoothness</td><td>매끈한 정도 (반사의 선명함)</td><td>새 배관 0.8, 콘크리트 바닥 0.2</td></tr>
+      <tr><td>Normal Map</td><td>울퉁불퉁한 느낌 (모양은 그대로)</td><td>격자 철판 바닥, 용접 자국</td></tr>
+      <tr><td>Emission</td><td>스스로 빛나는 색 (주변을 밝히진 않음, 베이크에선 가능)</td><td>계기판 LED, 경고등 렌즈</td></tr>
+      <tr><td>Surface Type: Transparent</td><td>반투명</td><td>보호 커버 유리 (VR에서 비싸니 적게)</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>Emission 깜빡이기를 코드로</h3>
+    <p><code class="i">mat.EnableKeyword("_EMISSION"); mat.SetColor("_EmissionColor", Color.red * 2f);</code> 머티리얼 하나를 여러 오브젝트가 공유하면 같이 깜빡여요. 하나만 바꾸려면 <code class="i">renderer.material</code>(복사본 생성) 대신 MaterialPropertyBlock을 써요(20주차에서 이유를 다뤄요).</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>라이트와 베이크</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Light Mode</th><th>계산</th><th>그림자</th><th>쓰임</th></tr></thead>
+    <tbody>
+      <tr><td>Realtime</td><td>매 프레임</td><td>실시간 (비쌈)</td><td>회전 경광등, 손전등</td></tr>
+      <tr><td>Mixed</td><td>간접광은 베이크, 직접광은 실시간</td><td>설정 따라</td><td>해(Directional), 움직이는 물체에 그림자 필요할 때</td></tr>
+      <tr><td>Baked</td><td>미리 라이트맵에</td><td>베이크된 그림자</td><td>천장등, 벽등 (대부분)</td></tr>
+    </tbody></table></div>
+  <ol class="do">
+    <li>안 움직이는 물체(벽, 바닥, 큰 설비) 선택 → Inspector 오른쪽 위 <b>Static</b> 체크 (Contribute GI 포함)</li>
+    <li>모델 Import 설정에서 <b>Generate Lightmap UVs</b> 켜기 (Unity 기본 도형은 이미 있음)</li>
+    <li>천장등 Light Mode → <b>Baked</b></li>
+    <li><b>Window → Rendering → Lighting</b> → 새 Lighting Settings 만들기 → Lightmapper(GPU 권장), Lightmap Resolution 10~20 texel/m 정도로 시작 → <b>Generate Lighting</b></li>
+    <li>움직이는 물체(작업자, 잡는 공구)도 구운 빛을 받게: <b>Light Probe Group</b>을 바닥 높이·허리 높이에 격자로 배치 (Unity 6은 Adaptive Probe Volumes도 있어요)</li>
+    <li>금속 반사가 이상하면 <b>Reflection Probe</b>를 방 가운데에 놓고 Bake</li>
+  </ol>
+  <p class="lab-note">Quest용 시작 설정(수업 기준): 실시간 라이트 1~2개 이하, 실시간 그림자는 꼭 필요한 것만, 후처리(Bloom 등)는 최소. 구체적 숫자 측정은 20주차에 Profiler로 해요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>라이트 모드 고르기</h2>
+  <p>빛의 상황을 고르면 추천 Light Mode와 이유를 알려 줘요.</p>
+  <div class="lab">
+    <div class="lab-row"><label><input type="checkbox" id="lm-move"> 빛이 움직이거나 켜졌다 꺼져요</label><label><input type="checkbox" id="lm-dyn"> 움직이는 물체에 선명한 그림자가 꼭 필요해요</label></div>
+    <div class="lab-row"><label><input type="checkbox" id="lm-quest" checked> Quest 단독 실행(APK)</label><label for="lm-n">이미 있는 실시간 라이트 수</label><input id="lm-n" type="number" min="0" value="1" style="width:70px"></div>
+    <div class="verdict" id="lm-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>Generate Lighting을 했는데 벽에 그림자가 하나도 안 생겼어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>벽·물체에 Static(Contribute GI)이 꺼져 있거나 라이트가 Realtime이에요. 베이크는 Static 물체와 Baked/Mixed 라이트만 계산해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>베이크한 방에 들어온 작업자 NPC만 혼자 밝아서 붕 떠 보여요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>움직이는 물체는 라이트맵을 못 받아요. Light Probe를 배치해서 주변 밝기를 받게 해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">고르기</span></div><p>스테인리스 탱크: Metallic과 Smoothness를 대략?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Metallic 1, Smoothness 0.6~0.8. 반사할 주변이 있어야 금속처럼 보이니 Reflection Probe도.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">라이트맵에 얼룩·검은 점이 생겨요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>모델의 Lightmap UV가 겹쳐 있어요. Generate Lightmap UVs 켜기, 겹친 면 정리, Lightmap Resolution 올리기.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">베이크가 너무 오래 걸려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>작은 소품은 Static을 끄고 Light Probe로 받게 하고, 해상도를 낮춰 미리 보기용으로 굽고, 마지막에만 올려요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">씬을 바꾸니 어두워요 (7주차와 같은 문제)</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>씬마다 Lighting Settings 에셋과 Generate Lighting이 필요해요. 결과 폴더(씬 이름 폴더)를 Git에 같이 올려요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w12-particle.html"><span class="when">12주차 4일차</span><span class="what">파티클</span><span class="why">연기, 불꽃, 물 새는 효과</span></a></div>
+</section>
+<div class="nextprev"><a href="w12-state.html">← 이전: 상태 패턴</a><a href="w12-particle.html">다음: 파티클 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 12주차 · URP 라이팅·머티리얼</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const mv=$('lm-move').checked,dy=$('lm-dyn').checked,q=$('lm-quest').checked,n=Math.max(0,+$('lm-n').value||0);let mode,why,ok=true;
+    if(mv){mode='Realtime';why='빛 자체가 움직이거나 꺼지면 미리 구울 수 없어요.';}
+    else if(dy){mode='Mixed';why='고정된 빛의 간접광은 굽고, 움직이는 물체 그림자만 실시간으로 그려요.';}
+    else{mode='Baked';why='고정된 빛은 미리 구우면 실행 중 비용이 거의 없어요.';}
+    if(q&&mode!=='Baked'&&n>=2){ok=false;why+=' 다만 Quest에서 실시간 라이트가 이미 '+n+'개라 부담이 커요. 이 빛을 Emission + 베이크로 흉내 낼 수 없는지 먼저 생각해요.';}
+    if(q&&dy)why+=' Quest에서 실시간 그림자는 거리(Shadow Distance)를 짧게 잡아요.';
+    const o=$('lm-out');o.textContent='추천: '+mode+' · '+why;o.className='verdict '+(ok?'ok':'no');}
+  ['lm-move','lm-dyn','lm-quest','lm-n'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script><!--/post-->

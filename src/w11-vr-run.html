@@ -1,0 +1,83 @@
+<!--title:VR 맛보기 2 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M4 Unity 3D · 11주차 · 5일차 (2시간)</div>
+  <h1>VR 맛보기 2<span class="sub">1인칭 점검 프로토타입을 헤드셋으로 실행</span></h1>
+  <p class="lead">이번 주 만든 점검 프로토타입은 <b>카메라 앞으로 Raycast</b>를 쏴요. VR에서는 Main Camera가 내 머리라서, 카메라를 XR Origin으로 바꾸기만 해도 <b>고개를 돌려 바라본 설비</b>가 선택돼요. 점검 키(E)에는 컨트롤러 트리거를 하나 더 연결해요. 6주차처럼 Link로 Play해요.</p>
+</header>
+<div class="hero" aria-label="같은 LookInspector 스크립트가 PC에서는 마우스, VR에서는 머리 방향으로 동작해요">
+  <div class="vs">
+    <div><b>PC</b><span class="m">cam = Player/Camera · Interact = E 키</span></div>
+    <div><b>VR</b><span class="m">cam = XR Origin/Camera Offset/Main Camera · Interact = 오른손 트리거</span><div class="ucon"><div>ⓘ 스크립트 수정 없이 연결만 바꿈</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>오늘 할 일</a><a href="#s2"><b>2</b>왜 그대로 돼?</a><a href="#s3"><b>3</b>따라 하기</a><a href="#s4"><b>4</b>트리거 연결</a><a href="#s5"><b>5</b>관찰 기록</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>오늘 할 일</h2>
+  <div class="key">내 프로토타입 씬을 강사 VR 템플릿에 옮겨, 머리 시선으로 설비를 점검해 봐요.<small>XR Interaction Toolkit의 레이저·잡기는 17주차에 제대로 배워요. 오늘은 내 코드가 VR에서 어떻게 느껴지는지 확인하는 날이에요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 코드 수정 없이 돼요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">카메라는 Transform일 뿐</span><span class="e">LookInspector는 cam.position과 cam.forward만 써요. 누가 그 Transform을 움직이든(마우스든 헤드셋이든) 상관없어요.</span></div>
+    <div class="card"><span class="w">입력은 액션 이름으로</span><span class="e">코드는 "Interact" 액션만 찾아요. 액션에 바인딩을 하나 더 넣으면 트리거로도 눌려요.</span></div>
+    <div class="card"><span class="w">이벤트 구조 덕분</span><span class="e">점검 결과를 듣는 UI·소리·기록도 그대로 동작해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>따라 하기</h2>
+  <ol class="do">
+    <li>내 프로젝트를 Git 커밋 → 강사 템플릿(VRTaste)과 같은 Unity 6.3 버전인지 확인</li>
+    <li>방법 A: 내 프로젝트에 강사가 준 <b>VR 설정 패키지</b>(.unitypackage) Import (OpenXR, XRI 설정 포함) · 방법 B: 내 씬·스크립트를 Export Package로 템플릿에 가져가기</li>
+    <li>Player 오브젝트 끄기 → <b>XR Origin (XR Rig)</b> 끌어 놓기 → 작업장 바닥 위, 시작 위치로</li>
+    <li>LookInspector(또는 내 시선 스크립트)의 <b>cam</b> 칸에 XR Origin 안의 <b>Main Camera</b> 넣기</li>
+    <li>Canvas 조준점(화면 가운데 점)은 Screen Space라 VR에서 안 보여요 → 오늘은 끄고, 바라본 설비 이름을 Console 대신 설비 위 3D 글자(TextMeshPro 3D)로 띄우기</li>
+    <li>Link 연결 → Play → 고개를 돌려 설비를 보고 트리거로 점검</li>
+  </ol>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>트리거 연결 (Interact 액션에 바인딩 추가)</h2>
+  <ol class="do">
+    <li>Project 창 <code class="i">Assets/InputSystem_Actions</code> 더블클릭 (또는 Project Settings → Input System Package)</li>
+    <li>Player 맵 → <b>Interact</b> 액션 선택 → <b>+ → Add Binding</b></li>
+    <li>Path: <b>XR Controller → XR Controller (Right Hand) → Usages → TriggerButton</b> <small>직접 입력하면 <code class="i">&lt;XRController&gt;{RightHand}/{TriggerButton}</code></small></li>
+    <li>저장(Auto-Save) → Play</li>
+  </ol>
+  <p class="lab-note">E 키 바인딩은 그대로 두세요. 같은 액션에 바인딩이 여러 개면 어느 것으로도 눌려요. PC 테스트와 VR 테스트를 한 빌드로 할 수 있어요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>관찰 기록 (학습 일지)</h2>
+  <div class="journal">
+    <div><b>① 시선 선택</b><span>머리로 고르는 건 편했나? 작은 밸브는 고르기 어려웠나? (→ Collider 크기, SphereCast)</span></div>
+    <div><b>② 거리</b><span>reach 3 m가 VR에서 적당했나? 실제로 손이 닿는 거리는?</span></div>
+    <div><b>③ 글자</b><span>설비 위 3D 글자는 몇 m에서 읽혔나? 글자 크기(높이 cm)를 적어 두기</span></div>
+    <div><b>④ NPC</b><span>NavMesh 작업자가 내 옆을 지나갈 때 느낌은? 너무 가깝거나 빠르진 않았나?</span></div>
+    <div><b>⑤ 바꿀 점</b><span>12주차 1인칭 시뮬레이터에서 VR을 생각해 미리 바꿀 것 하나</span></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>VR에서 Raycast가 내 발밑 쪽으로만 쏴져요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>cam 칸에 XR Origin(바닥 기준점)을 넣었어요. 머리인 <b>Main Camera</b>를 넣어야 해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">개념</span></div><p>화면 가운데 조준점 Canvas(Screen Space - Overlay)가 헤드셋에서 안 보이는 이유는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>VR은 두 눈에 각각 3D 장면을 그려요. 화면에 덮어 그리는 Overlay UI는 VR 화면에 나오지 않아요. VR UI는 World Space Canvas로 만들어요(18주차).</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">트리거를 당겨도 Interact가 안 눌려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>바인딩 Path가 RightHand인지, 액션 에셋이 저장됐는지, Project Settings → Input System Package의 Project-wide Actions가 이 에셋인지 확인. 왼손으로 당기고 있지는 않은지도요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">헤드셋에서 보니 작업장이 너무 커요/작아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>XR Origin의 Scale을 바꾸지 말고 작업장 물건을 실제 치수로 고쳐요(6주차 치수표). 관찰 기록에 적어 두고 12주차에 반영.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">CharacterController가 XR Origin을 밀어내요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Player를 끈 게 맞는지 확인해요. 오늘은 걸어 다니기 대신 실제로 걸어요(공간 안전 확인). VR 이동은 16주차.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w11-task.html"><span class="when">11주차 과제</span><span class="what">1인칭 설비 점검 프로토타입</span><span class="why">Raycast + NavMesh + SO + 이벤트</span></a>
+    <div class="lk"><span class="when">18주차</span><span class="what">월드 스페이스 UI</span><span class="why">VR에서 보이는 패널과 버튼</span></div>
+  </div>
+</section>
+<div class="nextprev"><a href="w11-event-arch.html">← 이전: 이벤트 구조</a><a href="w11-task.html">다음: 11주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 11주차 · VR 맛보기 2</footer>

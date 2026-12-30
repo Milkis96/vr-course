@@ -1,0 +1,142 @@
+<!--title:이벤트 구조 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M4 Unity 3D · 11주차 · 3~4일차</div>
+  <h1>이벤트 구조<span class="sub">C# event와 UnityEvent, 누가 누구를 알아야 하나</span></h1>
+  <p class="lead">점검 하나가 끝나면 <b>UI</b>는 체크 표시, <b>소리</b>는 효과음, <b>기록</b>은 시간 저장, <b>진행 관리자</b>는 다음 항목 안내를 해야 해요. 점검 스크립트가 이 넷을 전부 직접 부르면 서로 얽혀요. 점검 스크립트는 "끝났어"라고 <b>알리기만</b> 하고, 필요한 쪽이 <b>듣게</b> 만들어요. 4주차 이벤트를 프로젝트 구조로 키우는 시간이에요.</p>
+</header>
+<div class="hero" aria-label="점검 완료 이벤트 하나를 UI, 소리, 기록, 진행 관리자가 듣고 있어요">
+  <div class="vs">
+    <div><b>알리는 쪽 (1개)</b><span class="m">InspectionStation.OnChecked(item, ok)</span></div>
+    <div><b>듣는 쪽 (여러 개)</b><span class="m">ChecklistUI · SoundFeedback · TrainingLog · ProcedureManager</span><div class="ucon"><div>ⓘ 듣는 쪽을 빼거나 더해도 알리는 쪽은 그대로</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>이벤트 구조란?</a><a href="#s2"><b>2</b>왜 이렇게?</a><a href="#s3"><b>3</b>두 가지 이벤트</a><a href="#s4"><b>4</b>점검 예제</a><a href="#s5"><b>5</b>듣는 쪽 바꿔 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>이벤트 구조란?</h2>
+  <div class="key">일이 일어난 쪽은 이벤트를 발생시키기만 하고, 반응은 구독한 쪽이 각자 하는 설계예요.<small>알리는 쪽은 누가 듣는지 몰라도 돼요. 이걸 "결합도가 낮다"고 해요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 이렇게 나눠요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">바꾸기 쉬워요</span><span class="e">화면 UI를 18주차 VR 손 메뉴로 바꿔도 점검 스크립트는 안 고쳐요.</span></div>
+    <div class="card"><span class="w">빼고 테스트</span><span class="e">소리 담당이 아직 없어도 점검 기능은 돌아가요. 팀 작업(25주차)에서 각자 맡기 좋아요.</span></div>
+    <div class="card"><span class="w">면접 단골 질문</span><span class="e">"스크립트끼리 어떻게 통신하나요?" 이벤트 구조를 설명할 수 있으면 강해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>두 가지 이벤트</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>C# event (Action)</th><th>UnityEvent</th></tr></thead>
+    <tbody>
+      <tr><td>선언</td><td class="m">public event Action&lt;CheckItem, bool&gt; OnChecked;</td><td class="m">public UnityEvent&lt;bool&gt; onChecked;</td></tr>
+      <tr><td>연결</td><td>코드: <code class="i">+=</code> / <code class="i">-=</code></td><td>Inspector에서 끌어 넣기 (+ AddListener)</td></tr>
+      <tr><td>장점</td><td>빠름, 코드에서 추적 쉬움, 외부에서 Invoke 못 함</td><td>비개발자도 연결, 버튼 OnClick과 같은 방식</td></tr>
+      <tr><td>단점</td><td>해제(-=)를 잊으면 오류·누수</td><td>어디서 연결됐는지 코드 검색이 안 됨</td></tr>
+      <tr><td>추천</td><td>시스템끼리 (진행 관리자, 기록)</td><td>연출 (효과음, 파티클, 문 열기) 연결</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>점검 예제</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">알리는 쪽</span><h3>InspectionStation</h3></div>
+<pre class="code cs">using System;
+using UnityEngine;
+using UnityEngine.Events;
+
+public class InspectionStation : MonoBehaviour
+{
+    public Inspectable target;                              // ScriptableObject 데이터를 가진 설비
+
+    public static event Action&lt;CheckItem, bool&gt; OnChecked;  // 시스템용 (static: 모든 스테이션 공통)
+    public UnityEvent onPass, onFail;                       // 연출용 (Inspector 연결)
+
+    public void Check()                                     // Raycast + E 키에서 부름
+    {
+        bool ok = target.item.IsOk(target.currentValue);
+        OnChecked?.Invoke(target.item, ok);
+        (ok ? onPass : onFail).Invoke();
+    }
+}</pre>
+  </div>
+  <div class="way">
+    <div class="way-head"><span class="badge">듣는 쪽</span><h3>TrainingLog, ProcedureManager</h3></div>
+<pre class="code cs">public class TrainingLog : MonoBehaviour
+{
+    void OnEnable()  { InspectionStation.OnChecked += Write; }
+    void OnDisable() { InspectionStation.OnChecked -= Write; }
+
+    void Write(CheckItem item, bool ok)
+    {
+        Debug.Log($"[{Time.time:F1}s] {item.title} {(ok ? "정상" : "이상")}");
+    }
+}
+
+public class ProcedureManager : MonoBehaviour
+{
+    public Checklist checklist;
+    int done, correct;
+
+    void OnEnable()  { InspectionStation.OnChecked += Count; }
+    void OnDisable() { InspectionStation.OnChecked -= Count; }
+
+    void Count(CheckItem item, bool ok)
+    {
+        done++;
+        if (ok) correct++;
+        if (done == checklist.items.Length)
+            Debug.Log($"절차 완료: {correct}/{done}");
+    }
+}</pre>
+  </div>
+  <div class="secret">
+    <h3>static event는 편하지만 조심</h3>
+    <p>static event는 어디서나 구독할 수 있어 편해요. 대신 씬을 바꿔도 구독이 남을 수 있어서, OnDisable에서 꼭 빼야 해요. 규모가 커지면 ScriptableObject로 "이벤트 채널" 에셋을 만들어 Inspector로 연결하는 방식도 써요 (Unity 공식 오픈 프로젝트에서 쓰는 패턴).</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>듣는 쪽 바꿔 보기</h2>
+  <p>구독자를 켜고 끈 뒤 점검 버튼을 눌러 보세요. 알리는 코드는 그대로인데 반응만 바뀌어요.</p>
+  <div class="lab">
+    <div class="lab-row"><label><input type="checkbox" id="ev-ui" checked> ChecklistUI</label><label><input type="checkbox" id="ev-snd" checked> SoundFeedback</label><label><input type="checkbox" id="ev-log" checked> TrainingLog</label><label><input type="checkbox" id="ev-pm" checked> ProcedureManager</label></div>
+    <div class="lab-row"><button type="button" id="ev-ok">밸브 실링 점검 (정상)</button><button type="button" id="ev-ng">압력 점검 (이상)</button><button type="button" id="ev-clr">지우기</button></div>
+    <div class="ucon" id="ev-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>씬을 다시 불러왔더니 점검 한 번에 로그가 두 줄 찍히고 MissingReferenceException도 나요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>static event에 구독만 하고 OnDisable에서 빼지 않았어요. 이전 씬의 지워진 오브젝트가 아직 구독 중이에요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">설계</span></div><p>점검이 이상이면 빨간 경광등 파티클을 켜고 싶어요. 어느 이벤트에, 어떻게?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>연출이라 UnityEvent <code class="i">onFail</code>에 Inspector로 파티클의 Play()를 연결해요. 코드 수정 없음.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">개념</span></div><p>event 키워드 없이 <code class="i">public static Action&lt;CheckItem,bool&gt; OnChecked;</code>로 쓰면 무엇이 위험할까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>다른 스크립트가 <code class="i">OnChecked = null;</code>로 모든 구독을 지우거나, 아무 데서나 Invoke할 수 있어요. event를 붙이면 밖에서는 += / -=만 돼요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">구독했는데 반응이 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>듣는 오브젝트가 켜져 있나(OnEnable 실행), Invoke가 구독보다 먼저 일어나지 않았나(Start 순서) 확인해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">UnityEvent 목록에 내 메서드가 안 보여요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>public이고 매개변수가 0~1개(기본 형식)여야 해요. UnityEvent&lt;bool&gt;이면 위쪽 Dynamic bool 칸에서 고르면 값이 그대로 넘어가요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w11-vr-run.html"><span class="when">11주차 5일차</span><span class="what">VR 맛보기 2: 프로토타입을 헤드셋으로</span><span class="why">시선 Raycast가 VR에서도 그대로 동작</span></a></div>
+</section>
+<div class="nextprev"><a href="w11-so.html">← 이전: ScriptableObject</a><a href="w11-vr-run.html">다음: VR 맛보기 2 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 11주차 · 이벤트 구조</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let t=0,done=0,correct=0;
+  function L(s,k){const d=document.createElement('div');if(k)d.className=k;d.textContent=s;$('ev-con').appendChild(d);}
+  function check(title,ok){t+=3.2;L('ⓘ InspectionStation: OnChecked?.Invoke("'+title+'", '+ok+')');let n=0;
+    if($('ev-ui').checked){n++;L('ⓘ   ChecklistUI: "'+title+'" 칸에 '+(ok?'✔ 초록':'✖ 빨강')+' 표시');}
+    if($('ev-snd').checked){n++;L('ⓘ   SoundFeedback: PlayOneShot('+(ok?'ding':'buzz')+')');}
+    if($('ev-log').checked){n++;L('ⓘ   TrainingLog: ['+t.toFixed(1)+'s] '+title+' '+(ok?'정상':'이상'));}
+    if($('ev-pm').checked){n++;done++;if(ok)correct++;L('ⓘ   ProcedureManager: '+done+'/3 완료'+(done>=3?' → 절차 완료 '+correct+'/'+done:''));if(done>=3){done=0;correct=0;}}
+    if(!n)L('⚠   (구독자가 없어도 에러 없음: ?.Invoke 덕분)','w');}
+  $('ev-ok').addEventListener('click',()=>check('밸브 실링',true));$('ev-ng').addEventListener('click',()=>check('펌프 출구 압력',false));
+  $('ev-clr').addEventListener('click',()=>{$('ev-con').innerHTML='';});
+});
+</script><!--/post-->

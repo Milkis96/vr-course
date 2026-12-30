@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raycast와 레이어 마스크 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M4 Unity 3D · 11주차 · 1일차</div>
+  <h1>Raycast와 레이어 마스크<span class="sub">보이지 않는 광선으로 "무엇을 보고 있나" 알아내기</span></h1>
+  <p class="lead">1인칭 점검 프로토타입에서 훈련생이 화면 가운데로 바라본 설비를 알아내야 해요. <b>Raycast</b>는 한 점에서 한 방향으로 광선을 쏴서 처음 맞은 Collider를 알려 줘요. VR 컨트롤러의 레이저 포인터도 같은 원리예요.</p>
+</header>
+<div class="hero" aria-label="카메라 앞으로 쏜 광선이 처음 맞은 밸브를 알려 줘요">
+  <div class="vs">
+    <div><b>광선</b><span class="m">Physics.Raycast(cam.position, cam.forward, out hit, 3f, inspectMask)</span></div>
+    <div><b>결과</b><span class="m">hit.collider.name = "Valve_02" · hit.distance = 1.8</span><div class="ucon"><div>ⓘ 바라보는 설비: Valve_02 (E로 점검)</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Raycast란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>쓰는 법</a><a href="#s4"><b>4</b>레이어 마스크</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Raycast란?</h2>
+  <div class="key">시작점과 방향, 최대 거리로 광선을 쏴서 처음 부딪힌 Collider의 정보를 받는 물리 검사예요.<small>Collider가 있어야 맞아요. 보이는 모양(Mesh Renderer)만 있으면 그냥 지나가요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">바라보기 선택</span><span class="e">화면 가운데 조준점으로 설비를 골라 점검해요. VR에서는 시선(머리) 또는 컨트롤러 광선.</span></div>
+    <div class="card"><span class="w">가림 확인</span><span class="e">10주차 감시 카메라: 시야 안이어도 벽에 막혔는지 Raycast로 확인해요.</span></div>
+    <div class="card"><span class="w">바닥 찾기</span><span class="e">아래로 쏴서 바닥 높이를 알아내 물체를 정확히 바닥에 놓아요. 텔레포트 지점 표시도 같아요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>쓰는 법</h2>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class LookInspector : MonoBehaviour
+{
+    public Transform cam;                 // Main Camera
+    public float reach = 3f;              // 손 닿는 거리 (m)
+    public LayerMask inspectMask;         // Inspector에서 Inspectable 레이어만 체크
+    InputAction interact;
+    string lastName;
+
+    void Awake() { interact = InputSystem.actions.FindAction("Interact"); }
+
+    void Update()
+    {
+        if (Physics.Raycast(cam.position, cam.forward, out RaycastHit hit, reach, inspectMask))
+        {
+            if (hit.collider.name != lastName)
+            {
+                lastName = hit.collider.name;
+                Debug.Log($"바라보는 설비: {lastName} ({hit.distance:F1} m)");
+            }
+            if (interact.WasPressedThisFrame())
+                Debug.Log($"{lastName} 점검 시작, 맞은 지점 {hit.point}");
+        }
+        else lastName = null;
+
+        Debug.DrawRay(cam.position, cam.forward * reach, Color.green);   // Scene 창에 광선 표시
+    }
+}</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>RaycastHit</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td class="m">hit.collider / hit.transform</td><td>맞은 Collider, 그 Transform</td></tr>
+      <tr><td class="m">hit.point</td><td>맞은 월드 위치</td></tr>
+      <tr><td class="m">hit.normal</td><td>맞은 면이 바라보는 방향 (스티커·자국 붙이기)</td></tr>
+      <tr><td class="m">hit.distance</td><td>시작점에서 거리</td></tr>
+      <tr><td class="m">hit.collider.GetComponent&lt;T&gt;()</td><td>맞은 물체의 스크립트 (점검 항목 정보)</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>비슷한 검사</th><th>쓰임</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Physics.RaycastAll</td><td>광선이 지나간 모든 물체 (순서 보장 안 됨)</td></tr>
+      <tr><td class="m">Physics.SphereCast</td><td>굵은 광선. 작은 물체도 잘 잡힘 (VR 손 떨림 대응)</td></tr>
+      <tr><td class="m">Physics.OverlapSphere</td><td>구 안에 있는 Collider 전부 (주변 위험물 찾기)</td></tr>
+      <tr><td class="m">Camera.main.ScreenPointToRay(마우스 위치)</td><td>마우스 클릭한 곳으로 광선</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>레이어 마스크</h2>
+  <ol class="do">
+    <li>Inspector 맨 위 <b>Layer ▾ → Add Layer</b> → 빈 칸(8번 이후)에 <code class="i">Inspectable</code>, <code class="i">Wall</code> 추가</li>
+    <li>점검할 설비는 Inspectable, 벽은 Wall로 지정 (자식까지 바꿀지 물으면 Yes)</li>
+    <li>스크립트의 <code class="i">LayerMask inspectMask</code> 칸에서 Inspectable과 Wall 체크 → 벽 뒤 설비는 벽에 막혀 안 잡혀요</li>
+  </ol>
+<pre class="code cs">// 코드로 만들기
+int mask = LayerMask.GetMask("Inspectable", "Wall");
+// "Player 레이어만 빼고 전부"
+int notPlayer = ~LayerMask.GetMask("Player");</pre>
+  <div class="secret">
+    <h3>마스크는 비트 묶음이에요 (2주차 2진법)</h3>
+    <p>레이어 번호 n은 n번째 비트예요. Inspectable이 8번, Wall이 9번이면 마스크는 2⁸ + 2⁹ = 256 + 512 = 768 = 2진수 11_0000_0000이에요. <code class="i">1 &lt;&lt; 8</code>이 Inspectable 하나만 켠 값이에요. 레이어 번호(8)를 마스크 칸에 그대로 넣으면 0, 3번 레이어가 켜지는 엉뚱한 결과가 나와요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>위에서 본 작업장이에요. 바라보는 방향과 마스크를 바꿔 보세요. 광선은 마스크에 켜진 레이어 중 처음 맞은 것에서 멈춰요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="rc-a">바라보는 각도</label><input id="rc-a" type="range" min="-60" max="60" value="0"><span class="val" id="rc-av">0°</span><label for="rc-r">reach</label><input id="rc-r" type="range" min="1" max="10" step="0.5" value="6"><span class="val" id="rc-rv">6</span></div>
+    <div class="lab-row"><label><input type="checkbox" id="rc-m8" checked> 8 Inspectable</label><label><input type="checkbox" id="rc-m9" checked> 9 Wall</label><span class="val" id="rc-mv"></span></div>
+    <svg id="rc-svg" viewBox="-5 -9.5 10 10" style="width:100%;max-width:380px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="Raycast 광선"></svg>
+    <div class="ucon" id="rc-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>바라보는데도 Raycast가 false예요. 설비는 Blender에서 가져온 모델이고 Mesh Renderer만 있어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Collider가 없어요. Box Collider 등을 붙여요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>Raycast가 늘 내 몸(CharacterController)에 맞아요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>카메라가 내 Collider 안에서 쏘고 있어요. 플레이어를 Player 레이어로 두고 마스크에서 빼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">계산</span></div><p>레이어 6번과 10번만 켠 마스크 값은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>2⁶ + 2¹⁰ = 64 + 1024 = <b>1088</b>. 코드: <code class="i">(1 &lt;&lt; 6) | (1 &lt;&lt; 10)</code></p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">트리거에도 맞아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>마지막 인자로 <code class="i">QueryTriggerInteraction.Ignore</code>를 주거나 Project Settings → Physics → Queries Hit Triggers를 꺼요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Debug.DrawRay가 안 보여요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Scene 창에서만 보여요. Game 창에서 보려면 Gizmos 버튼을 켜요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">작은 버튼이 잘 안 잡혀요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Collider를 보이는 것보다 조금 크게 하거나 SphereCast(반지름 0.05 정도)를 써요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w11-navmesh.html"><span class="when">11주차 2일차</span><span class="what">NavMesh 작업자 NPC</span><span class="why">장애물을 피해 걸어가는 작업자</span></a></div>
+</section>
+<div class="nextprev"><a href="w10-task.html">← 이전: 10주차 과제</a><a href="w11-navmesh.html">다음: NavMesh 작업자 NPC →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 11주차 · Raycast와 레이어 마스크</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+  function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e;}
+  const objs=[{n:'Wall_A',l:9,x:-1.5,y:3,w:2,h:0.4},{n:'Valve_01',l:8,x:-1.3,y:5,w:0.6,h:0.6},{n:'Valve_02',l:8,x:0.9,y:2.5,w:0.6,h:0.6},{n:'Pump',l:8,x:-0.5,y:7.5,w:1.2,h:0.9},{n:'Wall_B',l:9,x:1.6,y:5.5,w:0.4,h:2.5},{n:'Panel',l:8,x:3.2,y:6.5,w:0.8,h:0.5},{n:'Lamp (Default)',l:0,x:-3.8,y:4,w:0.5,h:0.5}];
+  function hitBox(ox,oy,dx,dy,b){let tmin=0,tmax=1e9;for(const [o,d,lo,hi] of [[ox,dx,b.x,b.x+b.w],[oy,dy,b.y,b.y+b.h]]){if(Math.abs(d)<1e-9){if(o<lo||o>hi)return null;}else{let t1=(lo-o)/d,t2=(hi-o)/d;if(t1>t2)[t1,t2]=[t2,t1];tmin=Math.max(tmin,t1);tmax=Math.min(tmax,t2);if(tmin>tmax)return null;}}return tmin;}
+  function run(){const a=+$('rc-a').value*Math.PI/180,R=+$('rc-r').value,m8=$('rc-m8').checked,m9=$('rc-m9').checked,mask=(m8?256:0)+(m9?512:0);
+    $('rc-av').textContent=$('rc-a').value+'°';$('rc-rv').textContent=R;$('rc-mv').textContent='mask = '+mask+' (2진수 '+mask.toString(2)+')';
+    const dx=Math.sin(a),dy=Math.cos(a);let best=null;
+    objs.forEach(b=>{if(!((b.l===8&&m8)||(b.l===9&&m9)))return;const t=hitBox(0,0,dx,dy,b);if(t!=null&&t<=R&&(!best||t<best.t))best={b,t};});
+    const s=$('rc-svg');s.innerHTML='';
+    objs.forEach(b=>{const on=(b.l===8&&m8)||(b.l===9&&m9);s.appendChild(el('rect',{x:b.x,y:-(b.y+b.h),width:b.w,height:b.h,fill:b.l===9?'#8a94a6':b.l===8?'#2d63a6':'#c7ccd4',opacity:on?1:0.35,stroke:best&&best.b===b?'#d64545':'none','stroke-width':0.12}));
+      s.appendChild(el('text',{x:b.x,y:-(b.y+b.h)-0.12,'font-size':0.38,fill:'#333'},b.n));});
+    const L=best?best.t:R;s.appendChild(el('line',{x1:0,y1:0,x2:dx*L,y2:-dy*L,stroke:best?'#d64545':'#2bb673','stroke-width':0.07}));
+    if(best)s.appendChild(el('circle',{cx:dx*L,cy:-dy*L,r:0.15,fill:'#d64545'}));
+    s.appendChild(el('circle',{cx:0,cy:0,r:0.3,fill:'#333'}));
+    $('rc-out').textContent=best?'ⓘ Raycast true → hit.collider.name = "'+best.b.n+'" · distance '+best.t.toFixed(2)+(best.b.l===9?' (벽에 막혀 뒤의 설비는 안 잡혀요)':''):'ⓘ Raycast false (reach '+R+' m 안에 마스크 레이어가 없음)';}
+  ['rc-a','rc-r','rc-m8','rc-m9'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script></body>
+</html>

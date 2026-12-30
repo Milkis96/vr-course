@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상태 패턴 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M4 Unity 3D · 12주차 · 2일차</div>
+  <h1>상태 패턴<span class="sub">설비의 대기·가동·고장·정비를 깔끔하게</span></h1>
+  <p class="lead">펌프는 <b>대기 → 가동 → 고장 → 정비 → 대기</b>로 바뀌고, 상태마다 할 일이 달라요. if문과 bool 여러 개로 짜면 "고장인데 가동 중" 같은 불가능한 조합이 생겨요. 9주차 화면 흐름처럼 <b>지금 상태 하나</b>만 두고, 상태마다 들어갈 때·있는 동안·나갈 때 할 일을 나눠 써요.</p>
+</header>
+<div class="hero" aria-label="상태마다 Enter, Tick, Exit가 있고 전환 규칙에 따라 다음 상태로 가요">
+  <div class="vs">
+    <div><b>상태</b><span class="m">Idle · Running · Fault · Maintenance</span></div>
+    <div><b>전환</b><span class="m">Running ──과열 90℃──▶ Fault ──정비 시작──▶ Maintenance</span><div class="ucon"><div>ⓘ Fault 들어갈 때 경보 ON, 나갈 때 경보 OFF</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>상태 패턴이란?</a><a href="#s2"><b>2</b>왜 써?</a><a href="#s3"><b>3</b>1단계: enum + switch</a><a href="#s4"><b>4</b>2단계: 상태 클래스</a><a href="#s5"><b>5</b>설비 돌려 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>상태 패턴이란?</h2>
+  <div class="key">객체가 지금 어떤 상태인지 하나로 정하고, 상태마다 동작을 따로 두는 설계예요.<small>상태 머신(FSM): 상태 목록 + 전환 조건. Animator도 상태 머신이에요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">불가능한 조합이 없어요</span><span class="e">상태 변수가 하나라서 "고장 + 가동"이 동시에 될 수 없어요.</span></div>
+    <div class="card"><span class="w">훈련 시나리오와 딱 맞아요</span><span class="e">절차 훈련은 "1단계 → 2단계 → 완료"의 상태 머신이에요. 기획서의 흐름도를 그대로 코드로 옮겨요.</span></div>
+    <div class="card"><span class="w">들어갈 때·나갈 때</span><span class="e">경보 켜고 끄기, 소리 시작·정지를 한 곳에서 짝 맞춰 관리해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>1단계: enum + switch (작은 설비에 충분)</h2>
+<pre class="code cs">using UnityEngine;
+
+public enum PumpState { Idle, Running, Fault, Maintenance }
+
+public class PumpMachine : MonoBehaviour
+{
+    public PumpState State { get; private set; }
+    public float temperature = 25f;
+    public GameObject alarmLight;
+
+    void Update()
+    {
+        switch (State)
+        {
+            case PumpState.Running:
+                temperature += 4f * Time.deltaTime;             // 가동하면 온도 상승
+                if (temperature &gt;= 90f) ChangeState(PumpState.Fault);
+                break;
+            case PumpState.Idle:
+            case PumpState.Maintenance:
+                temperature = Mathf.MoveTowards(temperature, 25f, 6f * Time.deltaTime);
+                break;
+        }
+    }
+
+    public void ChangeState(PumpState next)
+    {
+        if (next == State) return;
+        Exit(State);
+        State = next;
+        Enter(next);
+        Debug.Log($"펌프 상태: {next}");
+    }
+
+    void Enter(PumpState s)
+    {
+        if (s == PumpState.Fault) alarmLight.SetActive(true);
+    }
+    void Exit(PumpState s)
+    {
+        if (s == PumpState.Fault) alarmLight.SetActive(false);
+    }
+
+    // 버튼·레버가 부르는 메서드: 지금 상태에서 허용될 때만
+    public void PressStart()    { if (State == PumpState.Idle) ChangeState(PumpState.Running); }
+    public void PressStop()     { if (State == PumpState.Running) ChangeState(PumpState.Idle); }
+    public void BeginRepair()   { if (State == PumpState.Fault) ChangeState(PumpState.Maintenance); }
+    public void FinishRepair()  { if (State == PumpState.Maintenance &amp;&amp; temperature &lt; 40f) ChangeState(PumpState.Idle); }
+}</pre>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>2단계: 상태 클래스 (상태가 많아질 때)</h2>
+<pre class="code cs">public interface IState
+{
+    void Enter();
+    void Tick();      // 매 프레임
+    void Exit();
+}
+
+public class FaultState : IState
+{
+    readonly PumpMachine2 pump;
+    public FaultState(PumpMachine2 pump) { this.pump = pump; }
+
+    public void Enter() { pump.alarmLight.SetActive(true); pump.audioSrc.Play(); }
+    public void Tick()  { /* 고장 중에는 아무 입력도 안 받음 */ }
+    public void Exit()  { pump.alarmLight.SetActive(false); pump.audioSrc.Stop(); }
+}
+
+public class StateMachine
+{
+    public IState Current { get; private set; }
+    public void Change(IState next)
+    {
+        Current?.Exit();
+        Current = next;
+        Current?.Enter();
+    }
+    public void Tick() =&gt; Current?.Tick();
+}</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>enum + switch</th><th>상태 클래스</th></tr></thead>
+    <tbody>
+      <tr><td>상태 수</td><td>3~5개</td><td>6개 이상, 상태마다 코드가 길 때</td></tr>
+      <tr><td>장점</td><td>한 파일에 다 보여요, 빠르게 작성</td><td>상태 하나 추가가 파일 하나 추가, 3주차 인터페이스 활용</td></tr>
+      <tr><td>단점</td><td>switch가 길어져요</td><td>파일이 많아요</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>Animator와 같이 쓰기</h3>
+    <p>논리 상태는 코드(상태 패턴)가, 보이는 움직임은 Animator가 맡아요. Enter에서 <code class="i">animator.SetTrigger("Fault")</code>처럼 알려 주기만 해요. Animator의 상태로 게임 논리를 판단하지 않아요(전환 중 애매한 시간이 있어요).</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>설비 돌려 보기</h2>
+  <p>3번의 PumpMachine을 흉내 냈어요. 지금 상태에서 허용되지 않는 버튼은 무시돼요.</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" data-a="start">PressStart</button><button type="button" data-a="stop">PressStop</button><button type="button" data-a="repair">BeginRepair</button><button type="button" data-a="finish">FinishRepair</button><label for="st-sp">시간 배속</label><select id="st-sp"><option>1</option><option selected>4</option><option>8</option></select></div>
+    <div class="branch" id="st-br"></div>
+    <div class="lab-row"><span>온도</span><meter id="st-m" min="0" max="100" low="60" high="85" optimum="25" value="25" style="flex:1"></meter><span class="val" id="st-t">25℃</span></div>
+    <div class="ucon" id="st-log" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>고장 상태에서 정비로 넘어갔는데 경보등이 계속 켜져 있어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>ChangeState에서 Exit를 안 불렀거나, State를 직접 대입(<code class="i">State = ...</code>)했어요. 상태 변경은 항상 ChangeState 하나로.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">설계</span></div><p>"비상 정지" 버튼은 어느 상태에서든 Idle로 가야 해요. 어떻게?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><code class="i">public void EmergencyStop() { ChangeState(PumpState.Idle); }</code> 상태 검사 없이. 단 Fault 중이면 정비 전에 다시 가동할 수 없게, Idle Enter에서 "점검 필요" 플래그를 확인하는 식으로 규칙을 추가해요. 규칙은 기획서 흐름도에 먼저 적어요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">상태가 매 프레임 바뀌었다 돌아와요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>두 상태의 전환 조건이 동시에 참이에요(예: 90℃ 이상 Fault, 90℃ 이하 Running).</span></div>
+      <div class="row"><b>어떻게?</b><span>조건에 틈을 둬요(90℃에 고장, 40℃ 아래에서만 복구). 이걸 히스테리시스라고 해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">시작할 때 Enter가 안 불려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>State의 기본값이 이미 Idle이라 ChangeState(Idle)이 무시돼요. Start에서 <code class="i">Enter(State)</code>를 한 번 직접 부르거나 시작 상태를 별도로 정해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w12-urp.html"><span class="when">12주차 3일차</span><span class="what">URP 라이팅·머티리얼</span><span class="why">작업장을 그럴듯하게, Quest에서도 빠르게</span></a></div>
+</section>
+<div class="nextprev"><a href="w12-animator.html">← 이전: Animator</a><a href="w12-urp.html">다음: URP 라이팅·머티리얼 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M4 Unity 3D 12주차 · 상태 패턴</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let st='Idle',temp=25,last=performance.now();
+  function L(s,k){const d=document.createElement('div');if(k)d.className=k;d.textContent=s;$('st-log').prepend(d);}
+  function change(n){if(n===st)return;if(st==='Fault')L('ⓘ Exit(Fault): 경보등 OFF');st=n;if(n==='Fault')L('⚠ Enter(Fault): 경보등 ON','w');L('ⓘ 펌프 상태: '+n);}
+  const act={start:()=>st==='Idle'?change('Running'):L('ⓘ (PressStart 무시: 지금 '+st+')'),stop:()=>st==='Running'?change('Idle'):L('ⓘ (PressStop 무시: 지금 '+st+')'),
+    repair:()=>st==='Fault'?change('Maintenance'):L('ⓘ (BeginRepair 무시: 지금 '+st+')'),finish:()=>st==='Maintenance'&&temp<40?change('Idle'):L('ⓘ (FinishRepair 무시: '+(st==='Maintenance'?'온도 '+Math.round(temp)+'℃, 40℃ 미만이어야 함':'지금 '+st)+')')};
+  document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act[b.dataset.a]()));
+  function tick(t){const dt=Math.min(0.1,(t-last)/1000)*(+$('st-sp').value);last=t;
+    if(st==='Running'){temp+=4*dt;if(temp>=90)change('Fault');}else if(st!=='Fault'){temp=temp>25?Math.max(25,temp-6*dt):temp;}
+    const br=$('st-br');br.innerHTML='';['Idle','Running','Fault','Maintenance'].forEach(n=>{const d=document.createElement('div');d.textContent=n+(n===st?'  ← State':'');d.className=n===st?'on':'skip';br.appendChild(d);});
+    $('st-m').value=temp;$('st-t').textContent=Math.round(temp)+'℃';requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+});
+</script></body>
+</html>
