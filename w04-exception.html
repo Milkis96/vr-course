@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예외 처리 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 04주차 · 2일차</div>
+  <h1>예외 처리<span class="sub">try · catch · finally · throw</span></h1>
+  <p class="lead">파일이 없거나, 숫자 자리에 글자가 오거나, 0으로 나누면 프로그램은 <b>예외</b>를 던지고 그 자리에서 멈춰요. 훈련 중인 앱이 멈추면 안 되겠죠. 예외 처리는 "문제가 생기면 이렇게 대처해"를 미리 써 두는 방법이에요.</p>
+</header>
+<div class="hero" aria-label="try 안에서 예외가 나면 catch로 넘어가 안내를 찍고 계속 실행돼요">
+  <div class="vs">
+    <div><b>처리 안 하면</b><div class="ucon"><div class="e">⛔ FormatException … (아래 코드 실행 안 됨)</div></div></div>
+    <div><b>try · catch</b><div class="ucon"><div class="w">⚠ 숫자로 입력하세요. 기본값 0을 씁니다</div><div>ⓘ 다음 단계 진행</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>예외란?</a><a href="#s2"><b>2</b>왜 잡아?</a><a href="#s3"><b>3</b>try · catch</a><a href="#s4"><b>4</b>throw · 언제 쓰나</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>예외란?</h2>
+  <div class="key">실행 중에 생긴, 코드가 계속 진행할 수 없는 문제 상황이에요.<small>지금까지 본 빨간 실행 에러들(NullReference, IndexOutOfRange, DivideByZero, KeyNotFound, Format)이 모두 예외예요</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>예외</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td class="m">NullReferenceException</td><td>null인 것의 멤버를 썼을 때</td></tr>
+      <tr><td class="m">IndexOutOfRangeException</td><td>배열 범위 밖</td></tr>
+      <tr><td class="m">ArgumentOutOfRangeException</td><td>List·Substring 범위 밖</td></tr>
+      <tr><td class="m">FormatException</td><td>int.Parse("abc")</td></tr>
+      <tr><td class="m">DivideByZeroException</td><td>정수를 0으로 나눔</td></tr>
+      <tr><td class="m">KeyNotFoundException</td><td>Dictionary에 없는 키</td></tr>
+      <tr><td class="m">FileNotFoundException</td><td>없는 파일 열기 (21주차 JSON 저장)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 잡아요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">멈추지 않게</span><span class="e">예외가 난 메서드는 그 자리에서 끝나요. Unity는 다른 스크립트를 계속 돌리지만 그 기능은 빠져 버려요.</span></div>
+    <div class="card"><span class="w">사람에게 알리기</span><span class="e">"저장 파일이 손상됐어요. 새로 시작합니다"처럼 무슨 일인지 알려 줘요.</span></div>
+    <div class="card"><span class="w">정리하기</span><span class="e">finally로 파일 닫기, 장비 원위치 같은 정리를 꼭 하게 해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>try · catch · finally</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>입력값 읽기</h3></div>
+<pre class="code cs">public string limitText = "7.5";   // Inspector에 사람이 입력
+
+void Start()
+{
+    float limit;
+    try
+    {
+        limit = float.Parse(limitText);           // 실패하면 여기서 catch로 점프
+        Debug.Log($"기준 압력 {limit} bar");
+    }
+    catch (System.FormatException)
+    {
+        limit = 5f;
+        Debug.LogWarning($"'{limitText}'는 숫자가 아니에요. 기본값 {limit}을 씁니다");
+    }
+    finally
+    {
+        Debug.Log("입력 확인 끝");                   // 성공이든 실패든 항상
+    }
+}</pre>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>부분</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td class="m">try { }</td><td>예외가 날 수 있는 코드</td></tr>
+      <tr><td class="m">catch (종류 e) { }</td><td>그 종류 예외가 나면 실행. <code class="i">e.Message</code>로 내용 확인. 여러 개 쓸 수 있고 위부터 검사</td></tr>
+      <tr><td class="m">catch (System.Exception e)</td><td>모든 예외. 맨 마지막에만</td></tr>
+      <tr><td class="m">finally { }</td><td>항상 마지막에 실행</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>throw, 그리고 언제 쓰나</h2>
+<pre class="code cs">public void SetOpenRate(int rate)
+{
+    if (rate &lt; 0 || rate &gt; 100)
+        throw new System.ArgumentOutOfRangeException(nameof(rate), "0~100만 가능해요");
+    openRate = rate;
+}</pre>
+  <p><code class="i">throw</code>는 내가 예외를 던지는 거예요. "이런 값으로 부르면 안 돼"를 부르는 쪽에 강하게 알려요.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>상황</th><th>try-catch?</th><th>대신</th></tr></thead>
+    <tbody>
+      <tr><td>사람이 입력한 숫자</td><td>안 써도 돼요</td><td><code class="i">float.TryParse</code>가 더 간단</td></tr>
+      <tr><td>배열 범위, null</td><td>쓰지 마세요</td><td>if로 미리 검사. 예외는 <b>버그</b>라서 고쳐야 해요</td></tr>
+      <tr><td>파일 읽기·쓰기, 네트워크</td><td><b>써요</b></td><td>내 코드가 막을 수 없는 바깥 문제라서</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>catch로 숨기지 마세요</h3>
+    <p><code class="i">catch { }</code>처럼 아무것도 안 하면 버그가 조용히 숨어서 나중에 더 찾기 어려워요. 잡았으면 최소한 <code class="i">Debug.LogException(e)</code>나 LogWarning으로 남겨요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>Limit Text에 <code class="i">7.5</code>, <code class="i">abc</code>, 빈 칸을 넣고 Play해 보세요. try-catch를 끄면 어떻게 되는지도 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="ex-in">Limit Text</label><input id="ex-in" type="text" value="abc" style="width:8em"><label><input type="checkbox" id="ex-try" checked> try-catch 사용</label><button type="button" id="ex-play">▶ Play</button></div>
+    <div class="ucon" id="ex-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">try
+{
+    Debug.Log("A");
+    int[] a = new int[2];
+    a[5] = 1;
+    Debug.Log("B");
+}
+catch (System.IndexOutOfRangeException) { Debug.Log("C"); }
+finally { Debug.Log("D"); }
+Debug.Log("E");</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>A, C, D, E</b>. 예외가 난 뒤의 B는 건너뛰어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>try-catch보다 if 검사가 맞는 것은? ① 저장 파일 읽기 ② 배열 번호가 범위 안인지 ③ Inspector 글자를 숫자로</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>② (if), ③ (TryParse). ①은 try-catch.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type hard">도전</span></div><p>Dictionary에서 설비를 찾다가 없으면 KeyNotFoundException을 catch해서 경고를 찍는 코드와, TryGetValue로 쓴 코드를 비교해 보세요. 어느 쪽이 나을까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>TryGetValue 쪽이 나아요. "없을 수도 있다"는 예상 가능한 상황이라 예외(비싸고 읽기 어려움)보다 if로 처리하는 게 맞아요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">catch 순서 에러</span><span class="msg">error CS0160: A previous catch clause already catches all exceptions of this or of a super type ('Exception')</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">catch (Exception)</code>은 맨 마지막에. 구체적인 예외가 위로.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">try 안에서 만든 변수를 밖에서 못 써요</span><span class="msg">error CS0103 / CS0165</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>변수는 try 위에서 만들고, catch에서도 값을 넣어 줘요 (예제의 limit처럼).</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w04-event.html"><span class="when">04주차 3일차</span><span class="what">델리게이트·이벤트·람다</span><span class="why">경보 하나에 여러 설비가 반응하게</span></a></div>
+</section>
+<div class="nextprev"><a href="w04-enum-struct.html">← 이전: enum과 struct</a><a href="w04-event.html">다음: 델리게이트·이벤트·람다 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 04주차 · 예외 처리</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  $('ex-play').addEventListener('click',()=>{const c=$('ex-con');c.innerHTML='';const L=(t,k)=>{const d=document.createElement('div');if(k)d.className=k;d.textContent=t;c.appendChild(d);};
+    const s=$('ex-in').value,ok=/^\s*[+-]?(\d+\.?\d*|\.\d+)\s*$/.test(s),useTry=$('ex-try').checked;
+    if(ok){L('ⓘ 기준 압력 '+parseFloat(s)+' bar');if(useTry)L('ⓘ 입력 확인 끝');return;}
+    if(useTry){L("⚠ '"+s+"'는 숫자가 아니에요. 기본값 5을 씁니다",'w');L('ⓘ 입력 확인 끝');}
+    else L('⛔ FormatException: The input string \''+s+'\' was not in a correct format.  (Start가 여기서 끝나서 아래 줄은 실행 안 됨)','e');});
+});
+</script></body>
+</html>

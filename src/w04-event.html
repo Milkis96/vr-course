@@ -1,0 +1,140 @@
+<!--title:델리게이트·이벤트·람다 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 04주차 · 3일차</div>
+  <h1>델리게이트·이벤트·람다<span class="sub">경보 하나에 여러 설비가 반응하게</span></h1>
+  <p class="lead">경보가 울리면 경고등이 켜지고, 사이렌이 울리고, 밸브가 잠겨야 해요. 경보기가 이 셋을 다 알고 직접 부르면 설비가 늘 때마다 경보기 코드를 고쳐야 해요. <b>이벤트</b>를 쓰면 경보기는 "울렸다!"고 <b>알리기만</b> 하고, 관심 있는 설비들이 <b>스스로 구독</b>해요.</p>
+</header>
+<div class="hero" aria-label="경보 이벤트가 울리면 구독한 경고등, 사이렌, 밸브가 각자 반응해요">
+  <div class="vs">
+    <div><b>Alarm</b><span class="m">OnAlarm?.Invoke("과압");</span></div>
+    <div><b>구독자들</b><div class="ucon"><div>ⓘ 경고등 빨강 점등</div><div>ⓘ 사이렌 작동</div><div>ⓘ 주 밸브 차단</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>델리게이트란?</a><a href="#s2"><b>2</b>왜 이벤트?</a><a href="#s3"><b>3</b>event 만들기</a><a href="#s4"><b>4</b>람다</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>델리게이트란?</h2>
+  <div class="key">메서드를 담는 변수예요. 담아 둔 메서드를 나중에 불러요.<small>Action = 반환값 없는 메서드, Action&lt;string&gt; = string 하나 받는 메서드, Func&lt;float, bool&gt; = float 받아 bool 돌려주는 메서드</small></div>
+<pre class="code cs">using System;
+
+void TurnOnLight(string reason) { Debug.Log($"경고등 점등 ({reason})"); }
+void StartSiren(string reason)  { Debug.Log("사이렌 작동"); }
+
+Action&lt;string&gt; onAlarm = TurnOnLight;   // 메서드를 변수에 담기 (괄호 없음!)
+onAlarm += StartSiren;                   // 하나 더 담기
+onAlarm("과압");                          // 담긴 메서드 둘 다 실행</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 이벤트로 나눠요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">경보기는 몰라도 돼요</span><span class="e">누가 듣는지 몰라도 알리기만 하면 돼요. 새 설비가 생겨도 경보기 코드는 그대로예요.</span></div>
+    <div class="card"><span class="w">버튼 클릭도 이벤트</span><span class="e">오늘 배울 Canvas Button의 onClick이 바로 이벤트예요. "눌렸다"를 알리면 연결된 메서드가 실행돼요.</span></div>
+    <div class="card"><span class="w">VR 조작의 기본</span><span class="e">XR Interaction Toolkit의 "잡았다(selectEntered)", "놓았다"가 전부 이벤트예요. 17주차에 그대로 써요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>event 만들기</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">Alarm.cs</span><h3>알리는 쪽</h3></div>
+<pre class="code cs">using System;
+
+public class Alarm
+{
+    public event Action&lt;string&gt; OnAlarm;      // event: 밖에서는 += / -= 만 가능
+
+    public void Check(float bar, float limit)
+    {
+        if (bar &gt; limit)
+            OnAlarm?.Invoke($"과압 {bar} bar");   // ?. = 구독자가 없으면(null) 그냥 넘어가기
+    }
+}</pre>
+  </div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">Runner.cs</span><h3>듣는 쪽 연결하기</h3></div>
+<pre class="code cs">Alarm alarm = new Alarm();
+WarningLight light = new WarningLight();
+Siren siren = new Siren();
+
+alarm.OnAlarm += light.TurnOn;     // 구독 (+=)
+alarm.OnAlarm += siren.Play;
+
+alarm.Check(9.2f, 8f);             // 경고등과 사이렌이 반응
+alarm.OnAlarm -= siren.Play;       // 구독 취소 (-=)
+alarm.Check(9.5f, 8f);             // 이번엔 경고등만</pre>
+  </div>
+  <div class="secret">
+    <h3>event를 붙이는 이유</h3>
+    <p>event 없이 그냥 Action 필드면 밖에서 <code class="i">alarm.OnAlarm = null;</code>로 다른 구독자를 다 지우거나 <code class="i">alarm.OnAlarm("가짜");</code>로 경보를 마음대로 울릴 수 있어요. event를 붙이면 밖에서는 <b>+= 와 -= 만</b> 돼요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>람다</h2>
+  <div class="key">이름 없이 그 자리에서 만드는 짧은 메서드예요.<small>(매개변수) =&gt; 실행할 코드 — "=&gt;"는 "이걸 받아서 이렇게 해"로 읽어요</small></div>
+<pre class="code cs">alarm.OnAlarm += reason =&gt; Debug.Log($"기록: {reason}");   // 메서드를 따로 안 만들고 바로
+
+List&lt;float&gt; temps = new List&lt;float&gt; { 62f, 85f, 71f, 93f };
+int hot = temps.FindAll(t =&gt; t &gt;= 80f).Count;              // 조건을 람다로 넘기기
+temps.RemoveAll(t =&gt; t &lt; 0f);                              // 센서 오류값 지우기</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모양</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td class="m">() =&gt; Debug.Log("눌림")</td><td>받는 것 없음</td></tr>
+      <tr><td class="m">x =&gt; x * 2</td><td>하나 받아서 두 배를 돌려줌</td></tr>
+      <tr><td class="m">(a, b) =&gt; a + b</td><td>둘 받아서 합을 돌려줌</td></tr>
+      <tr><td class="m">x =&gt; { … 여러 줄 … }</td><td>여러 줄이면 중괄호</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>구독할 설비를 체크하고 경보를 울려 보세요. 경보기 코드는 그대로인데 반응하는 설비가 바뀌어요.</p>
+  <div class="lab">
+    <div class="lab-row"><label><input type="checkbox" class="sub" value="light" checked> 경고등</label><label><input type="checkbox" class="sub" value="siren" checked> 사이렌</label><label><input type="checkbox" class="sub" value="valve"> 주 밸브</label><label><input type="checkbox" class="sub" value="log"> 람다 기록</label></div>
+    <div class="lab-row"><label for="ev-p">압력</label><input id="ev-p" type="range" min="0" max="12" step="0.1" value="9.2"><span class="val" id="ev-v">9.2</span><button type="button" id="ev-check">alarm.Check(압력, 8f)</button></div>
+    <pre class="code cs" id="ev-code"></pre>
+    <div class="ucon" id="ev-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">Action a = () =&gt; Debug.Log("1");
+a += () =&gt; Debug.Log("2");
+a += () =&gt; Debug.Log("3");
+a();</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>1, 2, 3</b> 순서대로 세 줄.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고쳐 보기</span></div><pre class="code cs">alarm.OnAlarm += light.TurnOn("과압");</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p>괄호를 쓰면 메서드를 <b>지금 실행</b>한 결과를 넣으려는 거예요. 메서드 자체를 넘기려면 <code class="i">+= light.TurnOn;</code> (괄호 없이).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>List&lt;int&gt; scores에서 60점 미만만 골라 개수를 찍으세요 (람다 사용).</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">int fail = scores.FindAll(s =&gt; s &lt; 60).Count;
+Debug.Log($"재교육 대상 {fail}명");</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">구독자 없이 Invoke</span><span class="msg">NullReferenceException</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">OnAlarm("…")</code> 대신 <code class="i">OnAlarm?.Invoke("…")</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">밖에서 event를 = 로 넣었어요</span><span class="msg">error CS0070: The event 'Alarm.OnAlarm' can only appear on the left hand side of += or -=</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">+=</code>로 구독해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">반응이 두 번씩 나와요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>같은 메서드를 두 번 += 했어요. 6주차 이후 OnEnable에서 구독하고 OnDisable에서 -= 하지 않으면 자주 생겨요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">람다를 -= 했는데 안 빠져요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>람다는 쓸 때마다 새로 만들어져서 다른 것으로 취급돼요. 나중에 빼야 하면 이름 있는 메서드로 구독해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w04-canvas.html"><span class="when">04주차 4일차</span><span class="what">Canvas 기초</span><span class="why">버튼 클릭 이벤트로 화면에 결과 띄우기</span></a></div>
+</section>
+<div class="nextprev"><a href="w04-exception.html">← 이전: 예외 처리</a><a href="w04-canvas.html">다음: Canvas 기초 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 04주차 · 델리게이트·이벤트·람다</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const M={light:['alarm.OnAlarm += light.TurnOn;',r=>'ⓘ 경고등 빨강 점등 ('+r+')'],siren:['alarm.OnAlarm += siren.Play;',r=>'ⓘ 사이렌 작동'],valve:['alarm.OnAlarm += mainValve.Close;',r=>'ⓘ 주 밸브 차단'],log:['alarm.OnAlarm += reason => Debug.Log($"기록: {reason}");',r=>'ⓘ 기록: '+r]};
+  const subs=()=>[...document.querySelectorAll('.sub')].filter(x=>x.checked).map(x=>x.value);
+  function code(){$('ev-code').innerHTML=window.hlC(subs().map(k=>M[k][0]).join('\n')||'// 구독자 없음',true);}
+  document.querySelectorAll('.sub').forEach(x=>x.addEventListener('change',code));
+  $('ev-p').addEventListener('input',()=>{$('ev-v').textContent=(+$('ev-p').value).toFixed(1);});
+  $('ev-check').addEventListener('click',()=>{const c=$('ev-con');c.innerHTML='';const p=+$('ev-p').value;const L=t=>{const d=document.createElement('div');d.textContent=t;c.appendChild(d);};
+    if(p<=8){L('ⓘ (압력 '+p.toFixed(1)+' ≤ 8: 경보 없음, Invoke 안 함)');return;}const r='과압 '+p.toFixed(1)+' bar';const s=subs();if(!s.length){L('ⓘ (OnAlarm이 null → ?.Invoke가 그냥 넘어가요)');return;}s.forEach(k=>L(M[k][1](r)));});
+  code();
+});
+</script><!--/post-->

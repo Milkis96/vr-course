@@ -1,0 +1,186 @@
+<!--title:5주차 미니 프로젝트 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 05주차 · 미니 프로젝트 · 1차 평가</div>
+  <h1>설비 점검 절차 미니 시뮬레이터<span class="sub">Canvas로 만드는 첫 훈련 앱</span></h1>
+  <p class="lead">지금까지 배운 문법만으로 <b>절차를 따라 하는 훈련 앱</b>을 만들어요. 단계마다 패널을 바꾸고(SetActive), 버튼으로 작업을 고르고(Button), 안내와 결과를 보여 줘요(Text). 순서를 틀리면 경고하고 실수를 기록해요. 이 구조가 VR 훈련 시뮬레이터의 뼈대 그대로예요.</p>
+</header>
+<nav class="steps" aria-label="이번 주 순서">
+  <a href="#s1"><b>1</b>이번 주 일정</a><a href="#s2"><b>2</b>완성 예시</a><a href="#s3"><b>3</b>월: 기획서</a><a href="#s4"><b>4</b>요구사항</a><a href="#s5"><b>5</b>뼈대 코드</a><a href="#s6"><b>6</b>금: 발표</a><a href="#s7"><b>7</b>1차 평가</a><a href="#s8"><b>8</b>채점 기준</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>이번 주 일정</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>요일</th><th>할 일</th><th>끝날 때 있어야 하는 것</th></tr></thead>
+    <tbody>
+      <tr><td>월 (반나절)</td><td>주제 고르기, 기획서 쓰기, 강사 확인</td><td>기획서 1장 (3번 양식)</td></tr>
+      <tr><td>월 오후 ~ 화</td><td>패널 만들기, 단계 전환 뼈대</td><td>버튼으로 모든 단계를 넘어가 볼 수 있음</td></tr>
+      <tr><td>수</td><td>정답 순서 판정, 실수 기록, 결과 화면</td><td>처음부터 끝까지 한 번 훈련 가능</td></tr>
+      <tr><td>목</td><td>다듬기, 버그 수정, ★도전, 친구에게 시켜 보기</td><td>다른 사람이 설명 없이 끝낼 수 있음</td></tr>
+      <tr><td>금</td><td>오전 1차 코드 읽기 시험(30분), 5분 발표·코드 리뷰</td><td>GitHub 푸시, 발표</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>완성 예시: 밸브 정비 전 안전 조치</h2>
+  <p>강사 예시 주제예요. 정답 순서는 <b>보호구 → 전원 차단 → 입구 밸브 → 출구 밸브 → 잔압 배출 → 잠금 표지</b>. 일부러 틀려 보세요.</p>
+  <div class="lab">
+    <div style="background:#2c3e50;border-radius:12px;padding:18px;display:grid;gap:12px;color:#fff" aria-label="미니 시뮬레이터 예시">
+      <div id="mp-head" style="font:700 18px var(--font-body)" aria-live="polite"></div>
+      <div id="mp-guide" style="color:#cfd8dc"></div>
+      <div id="mp-btns" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <div id="mp-warn" hidden style="background:#c0392b;border-radius:10px;padding:10px 14px;font-weight:700"></div>
+    </div>
+    <div class="lab-row"><button type="button" id="mp-reset">처음부터</button></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>월요일: 기획서 (1장)</h2>
+  <div class="journal">
+    <div><b>제목</b><span>예) 밸브 정비 전 안전 조치 훈련</span></div>
+    <div><b>누가, 무엇을 배우나 (학습 목표 1줄)</b><span>예) 신입 정비원이 밸브 분해 전 안전 조치 6단계를 순서대로 할 수 있다</span></div>
+    <div><b>절차 (단계 4~8개)</b><span>단계마다: 화면 안내 문구 / 고를 수 있는 버튼들 / 정답 버튼</span></div>
+    <div><b>성공 조건 · 실패 조건</b><span>예) 실수 2회 이하로 끝까지 → 합격 / 전원 차단 전에 밸브를 만지면 → 즉시 실패(위험 행동)</span></div>
+    <div><b>화면 흐름</b><span>시작 화면 → 단계 1~N → 결과 화면 (상자와 화살표로 그리기)</span></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>주제 후보</th><th>단계 예</th></tr></thead>
+    <tbody>
+      <tr><td>소화기 사용</td><td>화재 알림 → 소화기 선택 → 안전핀 뽑기 → 바람 등지기 → 노즐 조준 → 분사</td></tr>
+      <tr><td>지게차 운행 전 점검</td><td>외관 → 타이어 → 오일 → 경적·등 → 브레이크 → 안전벨트</td></tr>
+      <tr><td>배전반 차단 작업</td><td>보호구 → 작업 허가 → 차단기 내림 → 검전 → 접지 → 표지 부착</td></tr>
+      <tr><td>심폐소생술 (CPR)</td><td>의식 확인 → 119 신고·AED 요청 → 호흡 확인 → 가슴 압박 → AED</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">다른 주제도 같은 규모면 강사 승인 후 바꿀 수 있어요. 실제 절차는 공식 매뉴얼이나 안전보건공단 자료를 찾아 출처를 적어요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>단계</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td><b>기본</b></td><td>시작·단계·결과 패널을 SetActive로 전환 / 단계마다 Text 안내 / 버튼 2~4개 중 정답 고르기 / 틀리면 경고 패널과 문구, 실수 횟수 +1 / 결과 화면에 실수 횟수·걸린 시간·합격 여부 / [다시 하기]</td></tr>
+      <tr><td><b>★도전</b></td><td>위험 행동은 즉시 실패 / 이벤트로 알리는 위험 경보(경보 이벤트에 경고 패널·Text·로그가 구독) / 결과를 JSON 파일로 저장하고 시작 화면에 최근 기록 표시 (JsonUtility, 21주차 예습)</td></tr>
+      <tr><td><b>규칙</b></td><td>GameObject·Transform 조작은 쓰지 않아요 (SetActive만) / 단계 데이터(문구, 정답)는 배열이나 List에 담고, 단계마다 메서드를 복사하지 않아요</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>뼈대 코드</h2>
+<pre class="code cs">using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+[System.Serializable]                 // Inspector에서 단계 목록을 채울 수 있게
+public class StepData
+{
+    public string guide;              // 안내 문구
+    public string[] choices;          // 버튼 글자들
+    public int answer;                // 정답 버튼 번호
+}
+
+public class ProcedureTrainer : MonoBehaviour
+{
+    public GameObject startPanel, stepPanel, resultPanel, warningPanel;
+    public TMP_Text guideText, warningText, resultText;
+    public Button[] choiceButtons;    // 버튼 4개 미리 만들어 두기
+    public List&lt;StepData&gt; steps;      // Inspector에서 단계 입력
+
+    int current, mistakes;
+    float startTime;
+
+    void Start()
+    {
+        for (int i = 0; i &lt; choiceButtons.Length; i++)
+        {
+            int index = i;                                   // 람다가 i를 잡을 때 꼭 복사!
+            choiceButtons[i].onClick.AddListener(() =&gt; OnChoice(index));
+        }
+        ShowOnly(startPanel);
+    }
+
+    public void OnStart() { current = 0; mistakes = 0; startTime = Time.time; ShowOnly(stepPanel); ShowStep(); }
+
+    void ShowStep()
+    {
+        StepData s = steps[current];
+        guideText.text = $"{current + 1}/{steps.Count}  {s.guide}";
+        for (int i = 0; i &lt; choiceButtons.Length; i++)
+        {
+            bool used = i &lt; s.choices.Length;
+            choiceButtons[i].gameObject.SetActive(used);
+            if (used) choiceButtons[i].GetComponentInChildren&lt;TMP_Text&gt;().text = s.choices[i];
+        }
+        warningPanel.SetActive(false);
+    }
+
+    void OnChoice(int index)
+    {
+        // TODO: 정답이면 다음 단계(마지막이면 결과), 틀리면 mistakes++ 와 경고
+    }
+
+    void ShowOnly(GameObject panel)
+    {
+        startPanel.SetActive(panel == startPanel);
+        stepPanel.SetActive(panel == stepPanel);
+        resultPanel.SetActive(panel == resultPanel);
+    }
+}</pre>
+  <p class="lab-note"><code class="i">[System.Serializable]</code>을 붙인 클래스는 Inspector에 펼쳐져서, 단계 문구를 코드 대신 Inspector에서 입력할 수 있어요. 11주차 ScriptableObject로 이어져요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>금요일: 5분 발표</h2>
+  <ol class="do">
+    <li>무엇을 훈련하나 (30초): 학습 목표 한 줄</li>
+    <li>시연 (2분): 한 번은 정답으로, 한 번은 일부러 틀려서</li>
+    <li>코드 한 군데 (1분 30초): 가장 고민한 부분 (예: 단계 데이터 구조, 실수 판정)</li>
+    <li>질문 (1분): 친구들의 질문과 강사 코드 리뷰</li>
+  </ol>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>1차 평가</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>평가</th><th>비중</th><th>방식</th></tr></thead>
+    <tbody>
+      <tr><td>코드 읽기 시험</td><td>40%</td><td>30분, 종이. 짧은 코드의 Console 결과 쓰기, 틀린 곳 찾기, 빈칸 채우기 (1~4주차 문법: 조건·반복·배열·메서드·클래스·컬렉션·이벤트)</td></tr>
+      <tr><td>미니 시뮬레이터</td><td>50%</td><td>8번 채점 기준</td></tr>
+      <tr><td>발표·코드 리뷰</td><td>10%</td><td>시연이 끊기지 않음, 질문에 자기 코드로 설명</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">시험 대비: 각 페이지 6번 "문제 풀기"의 결과 맞히기 문제를 다시 풀어 보세요. 디버거로 확인하면 더 좋아요.</p>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>미니 시뮬레이터 채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>기획</td><td class="m">15</td><td>학습 목표·절차·성공/실패 조건이 분명하고 구현과 일치</td></tr>
+      <tr><td>절차 진행</td><td class="m">25</td><td>모든 단계가 순서대로, 화면 전환 오류 없음</td></tr>
+      <tr><td>실수 판정·피드백</td><td class="m">20</td><td>틀린 선택에 이유가 담긴 경고, 실수 기록, 결과 화면</td></tr>
+      <tr><td>코드 구조</td><td class="m">20</td><td>단계 데이터를 배열·List로, 중복 없는 메서드, 이름이 읽힘</td></tr>
+      <tr><td>완성도</td><td class="m">10</td><td>처음 보는 사람이 설명 없이 끝까지 가능, 다시 하기</td></tr>
+      <tr><td>★도전</td><td class="m">10</td><td>위험 행동 즉시 실패 / 경보 이벤트 / JSON 저장 중 하나 이상</td></tr>
+    </tbody></table></div>
+</section>
+<div class="nextprev"><a href="w04-task.html">← 이전: 4주차 과제</a><a href="w06-gameobject.html">다음: 6주차 GameObject와 Transform →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 05주차 · 미니 프로젝트</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const S=[{g:'작업 전 무엇부터 할까요?',c:['보호구 착용','입구 밸브 잠금','전원 차단'],a:0,why:['','전원과 보호구 없이 밸브를 만지면 위험해요','보호구부터 착용해요']},
+           {g:'펌프 전원을 어떻게 할까요?',c:['전원 차단','그대로 둠'],a:0,why:['','운전 중인 펌프 배관을 열면 내용물이 터져 나와요'],danger:[1]},
+           {g:'밸브를 어느 쪽부터 잠글까요?',c:['출구 밸브','입구 밸브'],a:1,why:['입구를 먼저 막아야 새 유체가 들어오지 않아요','']},
+           {g:'다음 밸브는?',c:['출구 밸브 잠금','잔압 배출'],a:0,why:['','양쪽을 다 막은 뒤에 배출해요']},
+           {g:'배관 안에 남은 압력은?',c:['바로 분해','잔압 배출 밸브 열기'],a:1,why:['남은 압력으로 부품이 튀어나올 수 있어요',''],danger:[0]},
+           {g:'마지막으로 할 일은?',c:['잠금 장치·표지 부착','작업 시작'],a:0,why:['','다른 사람이 실수로 전원을 켜지 못하게 잠금 표지를 붙여요']}];
+  let cur=0,mis=0,t0=0,done=false;
+  function render(){const h=$('mp-head'),g=$('mp-guide'),b=$('mp-btns');b.innerHTML='';
+    if(done){const ok=mis<=2;h.textContent=ok?'훈련 완료: 합격':'훈련 완료: 재교육';g.textContent='실수 '+mis+'회 · 걸린 시간 '+((performance.now()-t0)/1000).toFixed(1)+'초';return;}
+    if(cur<0){h.textContent='밸브 정비 전 안전 조치 훈련';g.textContent='6단계를 순서대로 진행하세요. 실수 2회 이하 합격, 위험 행동은 즉시 실패.';const s=document.createElement('button');s.type='button';s.textContent='훈련 시작';btn(s);s.addEventListener('click',()=>{cur=0;mis=0;t0=performance.now();render();});b.appendChild(s);return;}
+    const st=S[cur];h.textContent=(cur+1)+'/'+S.length+'  '+st.g;g.textContent='실수 '+mis+'회';
+    st.c.forEach((txt,i)=>{const x=document.createElement('button');x.type='button';x.textContent=txt;btn(x);x.addEventListener('click',()=>choose(i));b.appendChild(x);});}
+  function btn(x){x.style.cssText='background:#ecf0f1;color:#2c3e50;border:0;border-radius:8px;padding:9px 16px;font:700 15px var(--font-body);cursor:pointer';}
+  function choose(i){const st=S[cur],w=$('mp-warn');
+    if(i===st.a){w.hidden=true;cur++;if(cur>=S.length)done=true;render();return;}
+    if(st.danger&&st.danger.includes(i)){w.hidden=false;w.textContent='⛔ 위험 행동: '+st.why[i]+' → 훈련 즉시 실패';mis=99;done=true;render();$('mp-head').textContent='훈련 실패 (위험 행동)';return;}
+    mis++;w.hidden=false;w.textContent='⚠ '+st.why[i];render();}
+  $('mp-reset').addEventListener('click',()=>{cur=-1;mis=0;done=false;$('mp-warn').hidden=true;render();});
+  cur=-1;render();
+});
+</script><!--/post-->

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 04주차 · 과제</div>
+  <h1>4주차 과제<span class="sub">장비 목록 관리 + 버튼으로 울리는 경보 데모</span></h1>
+  <p class="lead">이번 주 배운 List·Dictionary, enum, 예외 처리, 이벤트를 모두 써서 프로그램 두 개를 만들고, 결과를 <b>Canvas Text</b>에 보여 줘요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>① 장비 목록</a><a href="#s3"><b>3</b>② 경보 데모</a><a href="#s4"><b>4</b>화면 구성</a><a href="#s5"><b>5</b>뼈대 코드</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>Week04 씬 1개</td><td>Canvas에 두 화면(장비 목록 패널, 경보 패널)과 전환 버튼</td></tr>
+      <tr><td class="m">EquipmentInventory.cs</td><td>① 장비 목록 관리</td></tr>
+      <tr><td class="m">AlarmSystem.cs + 반응 설비 스크립트</td><td>② 경보 이벤트</td></tr>
+      <tr><td>30초 화면 녹화 (선택)</td><td>Windows: Win+Alt+R (Xbox Game Bar)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>① 장비 목록 관리</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>요구사항</th><th>쓰는 문법</th></tr></thead>
+    <tbody>
+      <tr><td>장비는 코드(키) → 장비 정보. 처음 5개를 코드로 넣어 둠</td><td>Dictionary&lt;string, Equipment&gt;</td></tr>
+      <tr><td>장비 정보: 이름, 수량, 상태(Normal / Repair / Discarded)</td><td>class + enum</td></tr>
+      <tr><td>Inspector의 <code class="i">inputCode</code>, <code class="i">inputQty</code>(string)로 [입고] [출고] [조회] 버튼</td><td>Button, int.TryParse</td></tr>
+      <tr><td>수량 글자가 숫자가 아니거나 재고보다 많이 출고하면 안내 문구 (앱은 멈추지 않음)</td><td>TryParse / 검사, 필요하면 try-catch</td></tr>
+      <tr><td>[수리 필요 목록] 버튼: 상태가 Repair인 장비만 List로 모아 표시</td><td>List, 람다(FindAll 또는 Where 없이 반복문도 OK)</td></tr>
+      <tr><td>모든 결과는 Canvas의 결과 Text에 표시 (Console은 확인용)</td><td>TMP_Text</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>② 버튼으로 울리는 경보 데모</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>요구사항</th><th>쓰는 문법</th></tr></thead>
+    <tbody>
+      <tr><td>AlarmSystem에 <code class="i">event Action&lt;string&gt; OnAlarm</code>과 <code class="i">event Action OnReset</code></td><td>event, Action</td></tr>
+      <tr><td>[경보 울리기] 버튼 → OnAlarm("과압")</td><td>Invoke</td></tr>
+      <tr><td>반응 설비 3개 이상: 경고 Text 빨강 표시, 경고 패널 켜기, 로그 List에 시간과 함께 기록</td><td>+= 구독, SetActive</td></tr>
+      <tr><td>체크 박스(Toggle) 대신 버튼 [사이렌 구독 끄기/켜기]로 -= / += 해 보기</td><td>-=</td></tr>
+      <tr><td>[초기화] 버튼 → OnReset으로 모두 원래대로</td><td>event 두 개</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">시간은 <code class="i">Time.time</code>(Play 후 지난 초)로 충분해요. "[12.4초] 과압 경보".</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>화면 구성 (예시)</h2>
+<pre class="code">┌ 장비 목록 패널 ─────────────────┐  ┌ 경보 패널 ──────────────────────┐
+│ [입고] [출고] [조회] [수리 필요]  │  │ [경보 울리기] [초기화] [사이렌 ON] │
+│                                 │  │ 상태: 정상                       │
+│ 결과: PMP-01 냉각 펌프 3대 (정상) │  │ 기록: [12.4초] 과압 경보          │
+│            [경보 화면으로 →]      │  │ ┌ 경고 패널 (꺼짐/켜짐) ┐         │
+└─────────────────────────────────┘  │ └──────────────────────┘ [← 목록] │
+                                     └──────────────────────────────────┘</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>뼈대 코드</h2>
+<pre class="code cs">using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public enum ItemState { Normal, Repair, Discarded }
+
+public class Item
+{
+    public string Name { get; private set; }
+    public int Qty { get; set; }
+    public ItemState State { get; set; }
+    public Item(string name, int qty, ItemState state) { Name = name; Qty = qty; State = state; }
+}
+
+public class EquipmentInventory : MonoBehaviour
+{
+    public TMP_Text resultText;
+    public Button inButton, outButton, findButton, repairButton;
+    public string inputCode = "PMP-01";
+    public string inputQty = "1";
+
+    Dictionary&lt;string, Item&gt; items = new Dictionary&lt;string, Item&gt;();
+
+    void Start()
+    {
+        items["PMP-01"] = new Item("냉각 펌프", 3, ItemState.Normal);
+        // TODO: 4개 더
+        inButton.onClick.AddListener(OnIn);
+        // TODO: 나머지 버튼
+    }
+
+    void OnIn()
+    {
+        // TODO: TryParse → 키 확인(TryGetValue) → 수량 증가 → resultText 갱신
+    }
+}</pre>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 없는 코드, 글자 수량, 음수, 재고 초과 출고를 모두 넣어 봤고 앱이 멈추지 않아요</label></li>
+    <li><label><input type="checkbox"> 결과가 Canvas Text에 한글로 잘 보여요</label></li>
+    <li><label><input type="checkbox"> AlarmSystem은 반응 설비의 이름을 하나도 몰라요 (설비들이 구독)</label></li>
+    <li><label><input type="checkbox"> 사이렌 구독을 끄고 경보를 울리면 사이렌만 반응하지 않아요</label></li>
+    <li><label><input type="checkbox"> 버튼을 한 번 누르면 한 번만 실행돼요 (중복 연결 없음)</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>컬렉션</td><td class="m">20</td><td>Dictionary 조회·추가, List로 골라 모으기</td></tr>
+      <tr><td>enum·class</td><td class="m">10</td><td>상태를 enum으로, 장비를 class로</td></tr>
+      <tr><td>잘못된 입력 처리</td><td class="m">20</td><td>모든 잘못된 입력에 안내, 앱 멈춤 없음</td></tr>
+      <tr><td>이벤트</td><td class="m">25</td><td>event 선언, 3개 이상 구독, -= 동작, 초기화 이벤트</td></tr>
+      <tr><td>Canvas</td><td class="m">15</td><td>Text·Button·SetActive로 두 화면 전환과 결과 표시</td></tr>
+      <tr><td>코드 정리·커밋</td><td class="m">10</td><td>스크립트 역할 분리, 커밋 메시지</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>경보 단계를 enum(Caution, Warning, Emergency)으로 만들고 <code class="i">event Action&lt;AlarmLevel, string&gt;</code>로 단계별 다른 반응</li>
+    <li>장비 목록 전체를 이름순으로 정렬해 표시 (List&lt;Item&gt;.Sort와 람다)</li>
+    <li>경보 기록이 10개를 넘으면 오래된 것부터 지우기</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w04-canvas.html">← 이전: Canvas 기초</a><a href="w05-project.html">다음: 5주차 미니 시뮬레이터 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 04주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w04-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

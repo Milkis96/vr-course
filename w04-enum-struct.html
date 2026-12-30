@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>enum과 struct · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 04주차 · 1일차</div>
+  <h1>enum과 struct<span class="sub">정해진 상태 이름, 작은 값 묶음</span></h1>
+  <p class="lead">설비 상태를 <code class="i">"정상"</code>, <code class="i">"졍상"</code>처럼 글자로 쓰면 오타를 컴퓨터가 못 잡아요. <b>enum</b>은 가능한 상태를 이름으로 정해 두는 자료형이고, <b>struct</b>는 몇 개의 값을 한 덩어리로 묶는 가벼운 값 형식이에요.</p>
+</header>
+<div class="hero" aria-label="EquipState enum은 Normal, Warning, Danger, Broken 네 가지예요">
+  <div class="vs">
+    <div><b>enum EquipState</b><span class="m">Normal · Warning · Danger · Broken</span></div>
+    <div><b>Inspector</b><div class="insp"><div class="f"><span>State</span><span style="background:#1d2129;border:1px solid #4a5260;border-radius:5px;padding:3px 8px">Warning ▾</span></div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>enum이란?</a><a href="#s2"><b>2</b>왜 글자 말고?</a><a href="#s3"><b>3</b>enum 쓰기</a><a href="#s4"><b>4</b>struct</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>enum이란?</h2>
+  <div class="key">이름 붙은 정수 몇 개로 이루어진 "선택지" 자료형이에요.<small>enum 이름 { 값1, 값2, … } — 속으로는 0, 1, 2 …로 저장돼요</small></div>
+<pre class="code cs">public enum EquipState { Normal, Warning, Danger, Broken }
+
+public EquipState state = EquipState.Normal;   // Inspector에 드롭다운으로 보여요</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 글자 말고 enum?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">오타를 컴퓨터가 잡아요</span><span class="e"><code class="i">EquipState.Nomal</code>은 빨간 에러. 글자 "Nomal"은 아무 말 없이 틀려요.</span></div>
+    <div class="card"><span class="w">자동 완성</span><span class="e"><code class="i">EquipState.</code>까지 치면 가능한 값이 다 떠요.</span></div>
+    <div class="card"><span class="w">상태 머신의 기초</span><span class="e">12주차 설비 상태 머신, 5주차 절차 단계가 모두 enum으로 시작해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>enum 쓰기 (switch와 짝꿍)</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>압력으로 상태 정하고 상태별 안내</h3></div>
+<pre class="code cs">public enum EquipState { Normal, Warning, Danger, Broken }
+
+EquipState GetState(float bar)
+{
+    if (bar &lt; 0f) return EquipState.Broken;      // 센서 이상
+    if (bar &gt;= 9f) return EquipState.Danger;
+    if (bar &gt;= 7f) return EquipState.Warning;
+    return EquipState.Normal;
+}
+
+void Report(EquipState s)
+{
+    switch (s)
+    {
+        case EquipState.Normal:  Debug.Log("정상 운전"); break;
+        case EquipState.Warning: Debug.LogWarning("압력 주의: 밸브 조정"); break;
+        case EquipState.Danger:  Debug.LogError("위험: 즉시 차단"); break;
+        case EquipState.Broken:  Debug.LogError("센서 고장: 점검 요청"); break;
+    }
+}</pre>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td class="m">EquipState.Danger.ToString()</td><td class="m">"Danger"</td></tr>
+      <tr><td class="m">(int)EquipState.Danger</td><td class="m">2</td></tr>
+      <tr><td class="m">(EquipState)1</td><td class="m">EquipState.Warning</td></tr>
+      <tr><td class="m">System.Enum.GetValues(typeof(EquipState))</td><td>모든 값 (반복문으로 돌 때)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>struct</h2>
+  <div class="key">몇 개의 값을 묶은 <b>값 형식</b>이에요. 대입하면 통째로 복사돼요.<small>Unity의 Vector3(x, y, z), Color(r, g, b, a)가 struct예요</small></div>
+<pre class="code cs">public struct Reading                 // 센서 측정값 한 건
+{
+    public string sensor;
+    public float value;
+    public float time;
+    public Reading(string s, float v, float t) { sensor = s; value = v; time = t; }
+}
+
+Reading a = new Reading("P-01", 4.2f, 12.5f);
+Reading b = a;          // 값 전체 복사
+b.value = 9f;
+Debug.Log(a.value);     // 4.2 (a는 그대로. class였다면 9)</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>struct</th><th>class</th></tr></thead>
+    <tbody>
+      <tr><td>형식</td><td>값 (복사)</td><td>참조 (같이 가리킴)</td></tr>
+      <tr><td>상속</td><td>안 돼요 (인터페이스는 돼요)</td><td>돼요</td></tr>
+      <tr><td>언제</td><td>작고 바뀔 일 적은 값 묶음 (측정값, 좌표)</td><td>상태와 기능을 가진 것 (설비, 훈련생)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>압력을 움직이면 GetState가 돌려주는 enum과 switch가 고르는 줄이 바뀌어요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="en-p">압력 (bar)</label><input id="en-p" type="range" min="-1" max="12" step="0.1" value="5"><span class="val" id="en-v">5.0</span></div>
+    <div class="branch" id="en-br"></div>
+    <div class="ucon" id="en-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">enum Step { PowerOff, LockValve, CheckGauge, Done }
+Step s = Step.LockValve;
+s = s + 1;
+Debug.Log(s + " " + (int)s);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>CheckGauge 2</b>. enum은 정수라 +1로 다음 단계로 갈 수 있어요. 5주차 절차 진행에 써먹어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>struct와 class 중 무엇? ① 측정 시각과 값 ② 훈련생(이름, 점수 목록, 합격 판정 기능)</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>① struct ② class</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type hard">도전</span></div><p>Step enum으로 모든 단계를 "1. PowerOff"처럼 찍어 보세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">foreach (Step st in System.Enum.GetValues(typeof(Step)))
+    Debug.Log($"{(int)st + 1}. {st}");</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">enum 이름만 썼어요</span><span class="msg">error CS0103: The name 'Danger' does not exist in the current context</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">EquipState.Danger</code>처럼 enum 이름을 앞에 붙여요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">enum을 int에 바로 넣었어요</span><span class="msg">error CS0266: Cannot implicitly convert type 'EquipState' to 'int'</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">(int)state</code>로 바꿔요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">enum 순서를 바꿨더니 Inspector 값이 바뀌었어요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>Inspector는 이름이 아니라 숫자(0, 1, 2…)를 저장해요. 중간에 값을 끼우면 숫자가 밀려요.</span></div>
+      <div class="row"><b>어떻게?</b><span>새 값은 맨 뒤에 추가하거나 <code class="i">Danger = 2</code>처럼 숫자를 직접 정해 둬요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w04-exception.html"><span class="when">04주차 2일차</span><span class="what">예외 처리</span><span class="why">잘못된 입력에도 멈추지 않게</span></a></div>
+</section>
+<div class="nextprev"><a href="w04-collection.html">← 이전: List와 Dictionary</a><a href="w04-exception.html">다음: 예외 처리 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 04주차 · enum과 struct</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const R=[['if (bar < 0f) return EquipState.Broken;',b=>b<0,'Broken','⛔ 센서 고장: 점검 요청','e'],['if (bar >= 9f) return EquipState.Danger;',b=>b>=9,'Danger','⛔ 위험: 즉시 차단','e'],['if (bar >= 7f) return EquipState.Warning;',b=>b>=7,'Warning','⚠ 압력 주의: 밸브 조정','w'],['return EquipState.Normal;',b=>true,'Normal','ⓘ 정상 운전','']];
+  function run(){const b=+$('en-p').value;$('en-v').textContent=b.toFixed(1);const br=$('en-br');br.innerHTML='';let hit=-1;
+    R.forEach((r,i)=>{const d=document.createElement('div');d.textContent=r[0];if(hit<0&&r[1](b)){hit=i;d.className='on';d.textContent+='   ← '+r[2];}else d.className='skip';br.appendChild(d);});
+    const c=$('en-con');c.innerHTML='';const d=document.createElement('div');d.textContent='ⓘ state = EquipState.'+R[hit][2]+' ('+({Normal:0,Warning:1,Danger:2,Broken:3})[R[hit][2]]+')';c.appendChild(d);const e=document.createElement('div');e.className=R[hit][4];e.textContent=R[hit][3];c.appendChild(e);}
+  $('en-p').addEventListener('input',run);run();
+});
+</script></body>
+</html>

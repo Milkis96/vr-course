@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>List와 Dictionary · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 04주차 · 1일차</div>
+  <h1>List와 Dictionary<span class="sub">늘었다 줄었다 하는 목록, 이름표로 찾는 목록</span></h1>
+  <p class="lead">배열은 칸 수가 정해져 있어요. 훈련 중 발견한 <b>불량 목록</b>처럼 개수가 계속 바뀌면 <b>List</b>, 설비 코드로 설비를 바로 <b>찾으려면</b> <b>Dictionary</b>를 써요.</p>
+</header>
+<div class="hero" aria-label="List는 번호로, Dictionary는 이름표(키)로 꺼내요">
+  <div class="vs">
+    <div><b>List&lt;string&gt;</b><span class="m">defects.Add("V-03 누수");</span><div class="ucon"><div>ⓘ [0] V-01 녹 · [1] V-03 누수</div></div></div>
+    <div><b>Dictionary&lt;string, float&gt;</b><span class="m">pressure["P-01"]</span><div class="ucon"><div>ⓘ 4.2</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>컬렉션이란?</a><a href="#s2"><b>2</b>왜 배열 말고?</a><a href="#s3"><b>3</b>List</a><a href="#s4"><b>4</b>Dictionary</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>컬렉션이란?</h2>
+  <div class="key">여러 값을 담고 넣고 빼는 기능까지 갖춘 클래스예요.<small>using System.Collections.Generic; 을 맨 위에 넣어야 써요. &lt;&gt; 안에는 담을 자료형</small></div>
+<pre class="code cs">using System.Collections.Generic;
+
+List&lt;string&gt; defects = new List&lt;string&gt;();
+defects.Add("V-01 녹");
+defects.Add("V-03 누수");
+Debug.Log(defects.Count);    // 2 (배열의 Length 대신 Count)
+Debug.Log(defects[1]);       // V-03 누수</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 배열 말고?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>배열</th><th>List</th><th>Dictionary</th></tr></thead>
+    <tbody>
+      <tr><td>개수</td><td>고정</td><td>자유롭게 늘고 줄어요</td><td>자유롭게</td></tr>
+      <tr><td>꺼내는 법</td><td>번호 a[0]</td><td>번호 list[0]</td><td>키 dict["P-01"]</td></tr>
+      <tr><td>잘 맞는 곳</td><td>점검 항목 5개처럼 정해진 것</td><td>불량 기록, 지나간 단계 기록</td><td>설비 코드 → 설비, 이름 → 점수</td></tr>
+      <tr><td>Inspector</td><td>보여요</td><td>보여요</td><td>안 보여요</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>List</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>메서드</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Add(x)</td><td>맨 뒤에 추가</td></tr>
+      <tr><td class="m">Insert(i, x)</td><td>i번 자리에 끼워 넣기</td></tr>
+      <tr><td class="m">Remove(x)</td><td>처음 찾은 x 하나 지우기 (지웠으면 true)</td></tr>
+      <tr><td class="m">RemoveAt(i)</td><td>i번 칸 지우기 (뒤가 당겨져요)</td></tr>
+      <tr><td class="m">Contains(x)</td><td>들어 있나?</td></tr>
+      <tr><td class="m">IndexOf(x)</td><td>몇 번 칸? (없으면 -1)</td></tr>
+      <tr><td class="m">Count · Clear() · Sort()</td><td>개수 · 모두 지우기 · 정렬</td></tr>
+    </tbody></table></div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>점검하며 불량 모으기</h3></div>
+<pre class="code cs">public float[] temps = { 62f, 85f, 71f, 93f };   // 설비 4대 온도
+List&lt;int&gt; hotIndexes = new List&lt;int&gt;();
+
+void Start()
+{
+    for (int i = 0; i &lt; temps.Length; i++)
+        if (temps[i] &gt;= 80f) hotIndexes.Add(i);
+
+    Debug.Log($"과열 {hotIndexes.Count}대: {string.Join(", ", hotIndexes)}번");
+    // 과열 2대: 1, 3번
+}</pre>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Dictionary</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td class="m">d["P-01"] = 4.2f;</td><td>넣기 (있으면 덮어쓰기)</td></tr>
+      <tr><td class="m">d.Add("P-02", 3f);</td><td>넣기 (이미 있으면 에러)</td></tr>
+      <tr><td class="m">d.ContainsKey("P-01")</td><td>키가 있나?</td></tr>
+      <tr><td class="m">d.TryGetValue("P-09", out float v)</td><td>있으면 true와 값, 없으면 false (가장 안전)</td></tr>
+      <tr><td class="m">d.Remove("P-01")</td><td>지우기</td></tr>
+      <tr><td class="m">foreach (var pair in d) pair.Key / pair.Value</td><td>전부 돌기 (순서는 보장 안 돼요)</td></tr>
+    </tbody></table></div>
+<pre class="code cs">Dictionary&lt;string, Valve&gt; valves = new Dictionary&lt;string, Valve&gt;();
+valves["V-01"] = new Valve("V-01");
+valves["V-02"] = new Valve("V-02");
+
+string target = "V-02";                       // 훈련생이 고른 설비 코드
+if (valves.TryGetValue(target, out Valve v))
+    v.Open();
+else
+    Debug.LogWarning($"{target} 설비가 없어요");</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>불량 List에 넣고 빼 보세요. 중간 칸을 지우면 뒤 번호가 당겨지는 걸 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="cl-in">불량 내용</label><input id="cl-in" type="text" value="V-02 누수" style="width:10em"><button type="button" id="cl-add">Add</button><label for="cl-i" style="min-width:auto">번호</label><input id="cl-i" type="number" value="0" style="width:4em"><button type="button" id="cl-rm">RemoveAt</button><button type="button" id="cl-clr">Clear</button></div>
+    <div class="arr" id="cl-arr" aria-live="polite"></div>
+    <div class="ucon" id="cl-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">var l = new List&lt;int&gt; { 5, 8, 3 };
+l.Add(9);
+l.RemoveAt(1);
+l.Insert(0, 7);
+Debug.Log(string.Join(",", l));</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p>{5,8,3} → {5,8,3,9} → {5,3,9} → <b>7,5,3,9</b></p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>훈련생 이름으로 최고 점수를 바로 찾고 싶어요. 무엇을 쓸까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><code class="i">Dictionary&lt;string, int&gt;</code>. 이름(키) → 점수(값).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">고쳐 보기</span></div><pre class="code cs">foreach (string d in defects)
+    if (d.Contains("녹")) defects.Remove(d);</pre><p>Play하면 에러가 나요. 왜일까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>foreach로 도는 중에 목록을 바꾸면 <b>InvalidOperationException</b>. 뒤에서부터 for로 지우거나 <code class="i">defects.RemoveAll(d =&gt; d.Contains("녹"));</code>를 써요 (=&gt; 람다는 4일차).</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">List를 모른대요</span><span class="msg">error CS0246: The type or namespace name 'List&lt;&gt;' could not be found</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>맨 위에 <code class="i">using System.Collections.Generic;</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">없는 키를 읽었어요</span><span class="msg">KeyNotFoundException: The given key 'P-09' was not present in the dictionary.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">TryGetValue</code>로 읽어요. 사용자 입력이 키면 항상요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">같은 키를 두 번 Add</span><span class="msg">ArgumentException: An item with the same key has already been added.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>덮어써도 되면 <code class="i">d[key] = 값;</code>, 아니면 ContainsKey로 먼저 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">new를 안 했어요</span><span class="msg">NullReferenceException</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">List&lt;int&gt; l;</code>만 쓰면 비어 있는 게 아니라 <b>없는</b> 거예요. <code class="i">= new List&lt;int&gt;();</code>까지.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w04-enum-struct.html"><span class="when">04주차 1일차</span><span class="what">enum과 struct</span><span class="why">설비 상태를 글자 대신 정해진 이름으로</span></a></div>
+</section>
+<div class="nextprev"><a href="w03-task.html">← 이전: 3주차 과제</a><a href="w04-enum-struct.html">다음: enum과 struct →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 04주차 · List와 Dictionary</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let l=['V-01 녹','V-03 누수'];
+  function log(t,k){const c=$('cl-con');const d=document.createElement('div');if(k)d.className=k;d.textContent=t;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+  function draw(){const a=$('cl-arr');a.innerHTML='';if(!l.length){const s=document.createElement('span');s.className='empty';s.textContent='비어 있어요 (Count 0)';a.appendChild(s);}
+    l.forEach((x,i)=>{const d=document.createElement('div');d.className='ac';const c=document.createElement('span');c.className='cell';c.textContent=x;const s=document.createElement('small');s.textContent='['+i+']';d.append(c,s);a.appendChild(d);});}
+  $('cl-add').addEventListener('click',()=>{const v=$('cl-in').value.trim()||'(빈 글자)';l.push(v);log('ⓘ Add("'+v+'") → Count '+l.length);draw();});
+  $('cl-rm').addEventListener('click',()=>{const i=Math.trunc(+$('cl-i').value);if(i<0||i>=l.length){log('⛔ ArgumentOutOfRangeException: Index was out of range. (0~'+(l.length-1)+'만 가능)','e');return;}const x=l.splice(i,1)[0];log('ⓘ RemoveAt('+i+') "'+x+'" 삭제 → 뒤 칸이 한 칸씩 당겨져요');draw();});
+  $('cl-clr').addEventListener('click',()=>{l=[];log('ⓘ Clear() → Count 0');draw();});
+  draw();
+});
+</script></body>
+</html>

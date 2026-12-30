@@ -1,0 +1,147 @@
+<!--title:Canvas 기초 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 04주차 · 4~5일차</div>
+  <h1>Canvas 기초<span class="sub">Text로 보여 주고, Button으로 받고, SetActive로 바꾸기</span></h1>
+  <p class="lead">지금까지 결과는 개발자만 보는 Console에 찍었어요. 이제 <b>훈련생이 보는 화면</b>에 띄워요. 이번 주에는 딱 세 가지만 써요: 글자(<b>Text</b>), 버튼(<b>Button</b>), 패널 켜고 끄기(<b>SetActive</b>). 5주차 미니 시뮬레이터가 이 셋으로 만들어져요.</p>
+</header>
+<div class="hero" aria-label="점검 버튼을 누르면 결과 글자가 바뀌고 경고 패널이 켜져요">
+  <div class="vs">
+    <div><b>Button 누르면</b><span class="m">checkButton.onClick → OnCheck()</span></div>
+    <div><b>화면</b><div class="ucon"><div>압력 9.2 bar</div><div class="w">⚠ 경고 패널 켜짐</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Canvas란?</a><a href="#s2"><b>2</b>왜 이 셋만?</a><a href="#s3"><b>3</b>만들기</a><a href="#s4"><b>4</b>코드로 연결</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Canvas란?</h2>
+  <div class="key">화면에 그려지는 UI(글자, 버튼, 패널)를 담는 판이에요.<small>UI 요소는 꼭 Canvas 안(자식)에 있어야 보여요. 처음 UI를 만들면 Canvas와 EventSystem이 같이 생겨요</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hierarchy에 생기는 것</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>Canvas</td><td>UI를 그리는 판</td></tr>
+      <tr><td>EventSystem</td><td>마우스 클릭·터치를 UI에 전달. <b>지우면 버튼이 안 눌려요</b></td></tr>
+      <tr><td>Panel</td><td>배경이 있는 묶음 상자. 단계 화면 하나 = 패널 하나</td></tr>
+      <tr><td>Text (TMP)</td><td>글자</td></tr>
+      <tr><td>Button</td><td>누를 수 있는 버튼 (안에 Text가 들어 있어요)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 이 셋만?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">문법에 집중</span><span class="e">UI 배치·디자인은 8~9주차에 제대로 배워요. 지금은 C# 코드로 화면을 바꾸는 게 목표예요.</span></div>
+    <div class="card"><span class="w">절차 시뮬레이터에 충분</span><span class="e">단계마다 패널을 바꾸고, 버튼으로 작업을 고르고, 글자로 결과를 보여 주면 점검 절차 훈련이 돼요.</span></div>
+    <div class="card"><span class="w">VR로 이어져요</span><span class="e">18주차에 같은 Canvas를 공중에 띄워 손가락으로 눌러요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>만들기</h2>
+  <ol class="do">
+    <li>Hierarchy 우클릭 → UI → <b>Text - TextMeshPro</b> <small>처음이면 TMP Importer 창이 떠요 → <b>Import TMP Essentials</b> 누르기</small></li>
+    <li>한글이 □□로 나오면: Text 고르고 Inspector → Font Asset에 강사 템플릿의 <b>한글 폰트 에셋</b>(Fonts 폴더) 넣기 <small>폰트 에셋 만드는 법은 8주차</small></li>
+    <li>Hierarchy 우클릭 → UI → <b>Button - TextMeshPro</b> → 이름 <code class="i">CheckButton</code>, 안의 Text를 "점검"으로</li>
+    <li>Hierarchy 우클릭 → UI → <b>Panel</b> → 이름 <code class="i">WarningPanel</code>, 안에 Text 하나 더 ("압력 기준 초과!")</li>
+    <li>Game 창에서 위치 확인. 지금은 Scene 창에서 대충 끌어 배치해도 돼요</li>
+  </ol>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>코드로 연결하기</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">PressureUI.cs</span><h3>빈 오브젝트에 붙이고 Inspector에서 칸 채우기</h3></div>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.UI;     // Button
+using TMPro;              // TMP_Text
+
+public class PressureUI : MonoBehaviour
+{
+    public TMP_Text resultText;       // Inspector로 Text를 끌어다 넣어요
+    public Button checkButton;
+    public GameObject warningPanel;
+    public float pressure = 9.2f;
+    public float limit = 8f;
+
+    void Start()
+    {
+        warningPanel.SetActive(false);              // 처음엔 꺼 두기
+        checkButton.onClick.AddListener(OnCheck);   // 클릭 이벤트 구독 (어제 배운 +=와 같아요)
+        resultText.text = "점검 버튼을 누르세요";
+    }
+
+    void OnCheck()
+    {
+        resultText.text = $"압력 {pressure:F1} bar";
+        warningPanel.SetActive(pressure &gt; limit);   // 넘으면 켜고 아니면 끄기
+    }
+}</pre>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>연결 방법</th><th>어떻게</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td>코드에서 AddListener</td><td>위 예제처럼</td><td>추천. 연결이 코드에 보여요</td></tr>
+      <tr><td>Inspector의 On Click ()</td><td>Button의 On Click 목록 + → 스크립트 붙은 오브젝트 끌어 넣기 → 함수 고르기 (public 메서드만 보여요)</td><td>빠르게 테스트할 때</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">두 방법을 동시에 쓰면 한 번 눌러도 두 번 실행돼요. 하나만 골라요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>오른쪽은 Game 창이라고 생각해요. 압력을 바꾸고 점검 버튼을 눌러 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="cv-p">pressure</label><input id="cv-p" type="range" min="0" max="12" step="0.1" value="9.2"><span class="val" id="cv-pv">9.2</span><label for="cv-l">limit</label><input id="cv-l" type="number" value="8" step="0.5" style="width:5em"></div>
+    <div style="background:#2c3e50;border-radius:12px;padding:18px;display:grid;gap:10px;justify-items:center;color:#fff;min-height:200px;position:relative" aria-label="Game 창 미리보기">
+      <div id="cv-txt" style="font:600 20px var(--font-body)" aria-live="polite">점검 버튼을 누르세요</div>
+      <button type="button" id="cv-btn" style="background:#ecf0f1;color:#2c3e50;border:0;border-radius:8px;padding:10px 26px;font:700 16px var(--font-body);cursor:pointer">점검</button>
+      <div id="cv-panel" hidden style="background:#c0392b;border-radius:10px;padding:12px 20px;font-weight:700">⚠ 압력 기준 초과! 배출 밸브를 여세요</div>
+    </div>
+    <div class="ucon" id="cv-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>버튼을 눌러도 아무 반응이 없고 에러도 없어요. 의심할 것은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>① Hierarchy에 <b>EventSystem</b>이 없어요 ② 다른 UI(투명 패널)가 버튼을 <b>덮고</b> 있어요 ③ AddListener를 안 했거나 스크립트를 안 붙였어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">코드 쓰기</span></div><p>"다음" 버튼을 누르면 Step1Panel은 끄고 Step2Panel은 켜는 메서드를 쓰세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">void OnNext()
+{
+    step1Panel.SetActive(false);
+    step2Panel.SetActive(true);
+}</pre></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type hard">도전</span></div><p>패널이 5개(단계 1~5)일 때 "지금 단계만 켜기"를 배열과 반복문으로 써 보세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">public GameObject[] stepPanels;
+int current = 0;
+
+void ShowStep(int index)
+{
+    for (int i = 0; i &lt; stepPanels.Length; i++)
+        stepPanels[i].SetActive(i == index);
+    current = index;
+}</pre><p>5주차 미니 시뮬레이터의 뼈대예요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">TMP_Text를 모른대요</span><span class="msg">error CS0246: The type or namespace name 'TMP_Text' could not be found</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>맨 위에 <code class="i">using TMPro;</code>. Button은 <code class="i">using UnityEngine.UI;</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Inspector 칸을 안 채웠어요</span><span class="msg">UnassignedReferenceException: The variable resultText of PressureUI has not been assigned.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>스크립트가 붙은 오브젝트를 골라 Inspector의 빈 칸(None)에 Hierarchy의 Text를 끌어다 놓아요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">한글이 네모(□)로 나와요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>TMP 기본 폰트에는 한글이 없어요. 한글 폰트 에셋을 Font Asset에 넣어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">꺼 둔 패널을 찾으려다 null</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>꺼진 오브젝트는 GameObject.Find로 못 찾아요.</span></div>
+      <div class="row"><b>어떻게?</b><span>Find 대신 public 칸으로 Inspector에서 연결해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w04-task.html"><span class="when">04주차 과제</span><span class="what">장비 목록 + 경보 데모</span><span class="why">List·Dictionary와 이벤트를 Canvas에 보여 주기</span></a>
+    <a class="lk" href="w05-project.html"><span class="when">05주차</span><span class="what">미니 시뮬레이터</span><span class="why">Text·Button·SetActive로 점검 절차 만들기</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w04-event.html">← 이전: 델리게이트·이벤트·람다</a><a href="w04-task.html">다음: 4주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 04주차 · Canvas 기초</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  $('cv-p').addEventListener('input',()=>{$('cv-pv').textContent=(+$('cv-p').value).toFixed(1);});
+  $('cv-btn').addEventListener('click',()=>{const p=+$('cv-p').value,l=+$('cv-l').value;$('cv-txt').textContent='압력 '+p.toFixed(1)+' bar';$('cv-panel').hidden=!(p>l);
+    const c=$('cv-con');c.innerHTML='';const d=document.createElement('div');d.textContent='ⓘ OnCheck() 실행 → warningPanel.SetActive('+(p>l)+')';c.appendChild(d);});
+});
+</script><!--/post-->
