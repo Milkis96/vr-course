@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화면 흐름과 UI 상태 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M3 UI · 09주차 · 1일차</div>
+  <h1>화면 흐름과 UI 상태<span class="sub">시작 → 조작 → 결과, 패널 켜고 끄기</span></h1>
+  <p class="lead">훈련 앱은 "지금 어느 화면인가"가 분명해야 해요. 한 씬 안에서 <b>패널을 켜고 끄는 방식</b>으로 시작 → 조작 → 결과 흐름을 만들고, 현재 화면을 <b>enum</b> 하나로 관리해요.</p>
+</header>
+<div class="hero" aria-label="화면 상태 enum이 바뀌면 그 패널만 켜져요">
+  <div class="vs">
+    <div><b>상태</b><span class="m">Screen.Start → Screen.Operate → Screen.Result</span></div>
+    <div><b>패널</b><span class="m">StartPanel ON · OperatePanel OFF · ResultPanel OFF</span><div class="ucon"><div>ⓘ 한 번에 하나만 켜져요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>화면 흐름이란?</a><a href="#s2"><b>2</b>왜 enum으로?</a><a href="#s3"><b>3</b>쓰는 법</a><a href="#s4"><b>4</b>흐름도 그리기</a><a href="#s5"><b>5</b>흐름 따라가기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>화면 흐름이란?</h2>
+  <div class="key">사용자가 거치는 화면 순서와, 화면이 바뀌는 조건을 정한 것이에요.<small>씬 전환(7주차)은 큰 단위, 패널 전환은 같은 씬 안의 작은 단위예요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 enum 하나로 관리해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">패널이 겹치지 않아요</span><span class="e">bool 변수 여러 개로 하면 "시작 화면과 결과 화면이 같이 켜짐" 같은 버그가 나요.</span></div>
+    <div class="card"><span class="w">흐름도와 코드가 같아요</span><span class="e">흐름도의 네모 하나 = enum 값 하나. 기획서를 보고 코드를 바로 짤 수 있어요.</span></div>
+    <div class="card"><span class="w">12주차 상태 패턴으로</span><span class="e">설비 상태(대기·가동·고장)도 같은 생각으로 관리해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>쓰는 법</h2>
+<pre class="code cs">using UnityEngine;
+
+public enum UIScreen { Start, Operate, Result }
+
+public class UIFlow : MonoBehaviour
+{
+    public GameObject startPanel, operatePanel, resultPanel;
+    public UIScreen Current { get; private set; }
+
+    void Start() { Show(UIScreen.Start); }
+
+    public void Show(UIScreen next)
+    {
+        Current = next;
+        startPanel.SetActive(next == UIScreen.Start);
+        operatePanel.SetActive(next == UIScreen.Operate);
+        resultPanel.SetActive(next == UIScreen.Result);
+        Debug.Log($"화면: {next}");
+    }
+
+    // 버튼 OnClick에 연결하는 용도 (Inspector에는 enum 매개변수가 안 보여서 따로 만들어요)
+    public void GoOperate() { Show(UIScreen.Operate); }
+    public void GoResult()  { Show(UIScreen.Result); }
+    public void GoStart()   { Show(UIScreen.Start); }
+}</pre>
+  <div class="secret">
+    <h3>SetActive 대신 CanvasGroup</h3>
+    <p>패널을 서서히 나타나게 하려면 CanvasGroup의 <code class="i">alpha</code>를 코루틴으로 0→1 바꾸고, 안 보일 때는 <code class="i">interactable = false; blocksRaycasts = false;</code>로 클릭을 막아요. SetActive는 켤 때마다 OnEnable이 불리고 Layout을 다시 계산해서 큰 패널은 살짝 끊길 수 있어요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>흐름도 그리기</h2>
+<pre class="code">[Start 화면] ──시작 버튼──▶ [Operate 화면] ──압력 정상 3초 유지──▶ [Result 화면: 성공]
+     ▲                         │                                       │
+     │                         └──압력 10 bar 초과──▶ [경고 팝업] ──확인──┘ (Result: 실패)
+     └──────────────────── 처음으로 버튼 ◀─────────────────────────────────┘</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>흐름도에 꼭 적을 것</th><th>예</th></tr></thead>
+    <tbody>
+      <tr><td>화면 (네모)</td><td>Start, Operate, Result, 경고 팝업</td></tr>
+      <tr><td>바뀌는 조건 (화살표 글자)</td><td>버튼, 값 조건, 시간</td></tr>
+      <tr><td>되돌아가는 길</td><td>처음으로, 다시 하기, 취소</td></tr>
+      <tr><td>예외</td><td>경고, 시간 초과, 잘못된 순서</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>흐름 따라가기</h2>
+  <p>아래 버튼으로 흐름을 진행해 보세요. 지금 화면이 아닌 곳의 버튼은 눌러도 소용없어요(패널이 꺼져 있으니까요).</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" data-a="start">시작 버튼</button><button type="button" data-a="ok">압력 정상 3초</button><button type="button" data-a="over">압력 10 bar 초과</button><button type="button" data-a="confirm">팝업 확인</button><button type="button" data-a="home">처음으로</button></div>
+    <div class="branch" id="fl-br"></div>
+    <div class="ucon" id="fl-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>버튼 OnClick 목록에서 Show(UIScreen)를 찾을 수 없어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Inspector OnClick은 매개변수가 없거나 int·float·string·bool·Object 하나인 public 메서드만 보여요. GoOperate()처럼 매개변수 없는 메서드를 만들어요. 코드에서 연결하면 <code class="i">btn.onClick.AddListener(() =&gt; Show(UIScreen.Operate));</code>도 돼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">설계</span></div><p>경고 팝업은 Operate 화면 위에 겹쳐 보여야 해요. enum에 넣을까요, 따로 둘까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>따로 두는 게 좋아요. 화면(한 번에 하나)과 팝업(위에 겹침)은 성격이 달라요. 팝업이 떠 있는 동안 아래 버튼은 반투명 배경(Raycast Target)으로 막아요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">시작하자마자 NullReferenceException</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Inspector에서 startPanel 등 세 칸에 패널을 끌어 넣었는지 확인해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">패널이 꺼지자 그 안의 코루틴이 멈췄어요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>꺼진 오브젝트의 코루틴은 멈춰요 (7주차).</span></div>
+      <div class="row"><b>어떻게?</b><span>타이머 같은 건 늘 켜져 있는 UIFlow나 관리자 오브젝트에서 돌려요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w09-ui-events.html"><span class="when">09주차 2일차</span><span class="what">버튼·슬라이더·토글 이벤트</span><span class="why">조작하면 값과 경고가 바뀌게</span></a></div>
+</section>
+<div class="nextprev"><a href="w08-task.html">← 이전: 8주차 과제</a><a href="w09-ui-events.html">다음: 버튼·슬라이더·토글 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M3 UI 09주차 · 화면 흐름과 UI 상태</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let cur='Start',popup=false,result='';
+  function L(t){const d=document.createElement('div');d.textContent=t;$('fl-con').appendChild(d);}
+  function draw(){const br=$('fl-br');br.innerHTML='';[['Start','StartPanel'],['Operate','OperatePanel'],['Result','ResultPanel'+(result?' ('+result+')':'')]].forEach(([k,n])=>{const d=document.createElement('div');d.textContent=n+(cur===k?'  ON':'  OFF');d.className=cur===k?'on':'skip';br.appendChild(d);});
+    const p=document.createElement('div');p.textContent='AlertPopup'+(popup?'  ON (위에 겹침)':'  OFF');p.className=popup?'on':'skip';br.appendChild(p);}
+  function act(a){
+    if(a==='start'){if(cur!=='Start'||popup)return L('ⓘ (시작 버튼이 꺼진 패널에 있어 반응 없음)');cur='Operate';L('ⓘ 화면: Operate');}
+    else if(a==='ok'){if(cur!=='Operate'||popup)return L('ⓘ (조작 화면이 아니라서 조건 확인 안 함)');cur='Result';result='성공';L('ⓘ 화면: Result (성공)');}
+    else if(a==='over'){if(cur!=='Operate'||popup)return L('ⓘ (조작 화면이 아니라서 조건 확인 안 함)');popup=true;L('⚠ 경고 팝업: 압력 초과');}
+    else if(a==='confirm'){if(!popup)return L('ⓘ (팝업이 없음)');popup=false;cur='Result';result='실패';L('ⓘ 화면: Result (실패)');}
+    else if(a==='home'){if(cur!=='Result')return L('ⓘ (처음으로 버튼은 결과 화면에만 있음)');cur='Start';result='';L('ⓘ 화면: Start');}
+    draw();}
+  document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));L('ⓘ 화면: Start');draw();
+});
+</script></body>
+</html>

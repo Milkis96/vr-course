@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI 에셋 고르기 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M3 UI · 08주차 · 1일차</div>
+  <h1>UI 에셋 고르기<span class="sub">Asset Store 검색, Package Manager, 라이선스, 9-slice</span></h1>
+  <p class="lead">제어 패널 화면을 그림부터 직접 그릴 필요는 없어요. Asset Store에서 버튼·패널·아이콘 에셋을 찾아 쓰면 돼요. 다만 <b>상업용으로 써도 되는지(라이선스)</b>와 <b>늘려도 깨지지 않는지(9-slice)</b>는 꼭 확인해요.</p>
+</header>
+<div class="hero" aria-label="9-slice는 모서리는 그대로 두고 가운데만 늘려요">
+  <div class="vs">
+    <div><b>그냥 늘림 (Simple)</b><span class="m">모서리 둥근 부분까지 늘어나 찌그러짐</span></div>
+    <div><b>9-slice (Sliced)</b><span class="m">모서리 4개는 그대로, 가장자리·가운데만 늘어남</span><div class="ucon"><div>ⓘ 버튼 크기가 달라도 같은 그림 하나로</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>에셋이란?</a><a href="#s2"><b>2</b>왜 확인해?</a><a href="#s3"><b>3</b>찾고 가져오기</a><a href="#s4"><b>4</b>9-slice 설정</a><a href="#s5"><b>5</b>9-slice 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>에셋이란?</h2>
+  <div class="key">프로젝트에 넣어 쓰는 그림, 모델, 소리, 스크립트 묶음이에요.<small>Asset Store(assetstore.unity.com)에서 받아 Package Manager의 My Assets로 가져와요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 꼼꼼히 확인해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">포트폴리오 공개</span><span class="e">GitHub에 에셋 원본 파일을 올리면 라이선스 위반일 수 있어요. 대부분의 유료·무료 Asset Store 에셋은 "프로젝트에 넣어 쓰기"는 되지만 "원본 재배포"는 안 돼요.</span></div>
+    <div class="card"><span class="w">버전 호환</span><span class="e">오래된 에셋은 Unity 6.3에서 오류가 나거나 Built-in 셰이더라 분홍색으로 나와요 (12주차 URP 변환).</span></div>
+    <div class="card"><span class="w">용량</span><span class="e">데모 씬과 고해상도 텍스처까지 다 들여오면 프로젝트가 수 GB가 돼요. 필요한 것만 골라 Import 해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>찾고 가져오기</h2>
+  <ol class="do">
+    <li>assetstore.unity.com 로그인 → 검색어 예: <b>"sci-fi UI"</b>, <b>"control panel UI"</b>, <b>"icons"</b> → 왼쪽 필터 <b>Pricing: Free</b>, <b>Category: 2D/GUI</b></li>
+    <li>상세 페이지에서 확인: <b>Supported Unity versions</b>, <b>Render pipeline compatibility</b>, 최근 업데이트 날짜, 리뷰, <b>License agreement</b></li>
+    <li>Add to My Assets → Unity에서 <b>Window → Package Manager → 왼쪽 My Assets</b> → Download → Import</li>
+    <li>Import 창에서 Demo, Scenes 폴더는 빼고 필요한 Sprites만 체크</li>
+    <li>가져온 에셋은 <code class="i">Assets/ThirdParty/에셋이름</code>으로 옮겨 내 파일과 섞이지 않게</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>라이선스 표시</th><th>뜻 (요약)</th><th>포트폴리오</th></tr></thead>
+    <tbody>
+      <tr><td>Standard Unity Asset Store EULA</td><td>내 프로젝트에 넣어 상업용으로도 사용 가능, 원본 재배포 금지</td><td>빌드·영상 OK, 원본 파일은 GitHub에 올리지 않기</td></tr>
+      <tr><td>CC0 / Public Domain</td><td>출처 표기 없이 자유</td><td>OK</td></tr>
+      <tr><td>CC BY</td><td>출처 표기하면 자유</td><td>README에 출처 적기</td></tr>
+      <tr><td>Non-commercial</td><td>비상업용만</td><td>취업용 공개는 애매, 피하기</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">요약은 수업용 안내예요. 실제 회사 프로젝트에서는 각 에셋의 라이선스 원문을 확인해요. GitHub에 안 올릴 폴더는 .gitignore에 <code class="i">Assets/ThirdParty/</code>를 추가하고 README에 "받아야 할 에셋 목록"을 적어요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>9-slice 설정</h2>
+  <ol class="do">
+    <li>Project 창에서 버튼 그림(png) 선택 → Inspector <b>Texture Type: Sprite (2D and UI)</b>, Mesh Type: Full Rect</li>
+    <li><b>Open Sprite Editor</b> → 초록 테두리(Border) L·R·T·B를 모서리 둥근 부분 바로 안쪽까지 끌기 → Apply <small>Sprite Editor가 없다고 나오면 Package Manager에서 2D Sprite 패키지 설치</small></li>
+    <li>Canvas의 Image 컴포넌트에 그 Sprite 넣고 <b>Image Type: Sliced</b></li>
+    <li>모서리가 너무 크거나 작으면 Image의 <b>Pixels Per Unit Multiplier</b>로 조절</li>
+  </ol>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>9-slice 해 보기</h2>
+  <p>패널 크기를 바꿔 보세요. Simple은 모서리가 찌그러지고 Sliced는 모서리가 그대로예요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="ns-w">Width</label><input id="ns-w" type="range" min="60" max="320" value="240"><span class="val" id="ns-wv">240</span><label for="ns-h">Height</label><input id="ns-h" type="range" min="40" max="160" value="70"><span class="val" id="ns-hv">70</span></div>
+    <div class="lab-row"><label for="ns-b">Border</label><input id="ns-b" type="range" min="0" max="30" value="16"><span class="val" id="ns-bv">16</span></div>
+    <div class="two">
+      <div><h4>Image Type: Simple</h4><div style="height:180px;display:flex;align-items:center;justify-content:center"><canvas id="ns-a" width="330" height="170" aria-label="Simple로 늘린 패널"></canvas></div></div>
+      <div><h4>Image Type: Sliced</h4><div style="height:180px;display:flex;align-items:center;justify-content:center"><canvas id="ns-c" width="330" height="170" aria-label="Sliced로 늘린 패널"></canvas></div></div>
+    </div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">판단</span></div><p>Standard EULA 무료 UI 팩을 썼어요. 포트폴리오 GitHub 저장소에 그 에셋 폴더를 같이 올려도 될까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>원본 재배포가 돼서 <b>올리지 않는 게</b> 맞아요. .gitignore로 빼고 README에 에셋 이름과 링크를 적어요. 빌드 결과(APK, 영상)는 괜찮아요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>Image Type에 Sliced를 골랐는데 "This Image doesn't have a border" 경고가 떠요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Sprite Editor에서 Border를 안 정했어요. Border를 끌고 Apply.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">고르기</span></div><p>에셋 상세 페이지에서 Unity 6.3 프로젝트에 넣기 전에 가장 먼저 볼 두 가지는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>지원 Unity 버전과 렌더 파이프라인(URP 지원). 그다음 라이선스, 최근 업데이트, 리뷰.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">My Assets에 안 보여요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Unity Hub와 웹에서 같은 Unity 계정인지 확인. Package Manager 오른쪽 위 새로고침.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">가져오자 Console이 빨간 에러로 가득해요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>오래된 에셋의 예제 스크립트가 옛날 API를 써요.</span></div>
+      <div class="row"><b>어떻게?</b><span>Demo·Scripts 폴더를 지우고 그림만 남겨요. 그래도 많으면 Ctrl+Z가 안 되니 Git으로 되돌려요 (Import 전 커밋!).</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">UI 그림이 흐릿해요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Texture의 Max Size가 원본보다 작은지, Compression이 너무 강한지 확인. 아이콘은 Filter Mode Bilinear, 원본 크기대로.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w08-layout.html"><span class="when">08주차 2일차</span><span class="what">Canvas 구조와 앵커</span><span class="why">화면 크기가 달라도 제자리에</span></a></div>
+</section>
+<div class="nextprev"><a href="w07-task.html">← 이전: 7주차 과제</a><a href="w08-layout.html">다음: Canvas 구조와 앵커 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M3 UI 08주차 · UI 에셋 고르기</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);const SRC=64,R=18;
+  const src=document.createElement('canvas');src.width=SRC;src.height=SRC;const g=src.getContext('2d');
+  g.fillStyle='#1f4f8f';g.beginPath();g.roundRect(2,2,60,60,R);g.fill();g.lineWidth=4;g.strokeStyle='#f5c64a';g.beginPath();g.roundRect(4,4,56,56,R-2);g.stroke();
+  function draw(){const w=+$('ns-w').value,h=+$('ns-h').value,b=+$('ns-b').value;$('ns-wv').textContent=w;$('ns-hv').textContent=h;$('ns-bv').textContent=b;
+    const ox=(330-w)/2,oy=(170-h)/2;
+    const a=$('ns-a').getContext('2d');a.clearRect(0,0,330,170);a.drawImage(src,ox,oy,w,h);
+    const c=$('ns-c').getContext('2d');c.clearRect(0,0,330,170);
+    if(b===0){c.drawImage(src,ox,oy,w,h);return;}
+    const bb=Math.min(b,w/2,h/2),sx=[0,b,SRC-b,SRC],dx=[ox,ox+bb,ox+w-bb,ox+w],sy=[0,b,SRC-b,SRC],dy=[oy,oy+bb,oy+h-bb,oy+h];
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){const sw=sx[i+1]-sx[i],sh=sy[j+1]-sy[j],dw=dx[i+1]-dx[i],dh=dy[j+1]-dy[j];if(sw>0&&sh>0&&dw>0&&dh>0)c.drawImage(src,sx[i],sy[j],sw,sh,dx[i],dy[j],dw,dh);}}
+  ['ns-w','ns-h','ns-b'].forEach(i=>$(i).addEventListener('input',draw));draw();
+});
+</script></body>
+</html>

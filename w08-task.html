@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M3 UI · 08주차 · 과제</div>
+  <h1>8주차 과제<span class="sub">설비 제어 패널 화면 레이아웃</span></h1>
+  <p class="lead">펌프 설비를 조작하는 <b>제어 패널 화면</b>을 배치해요. 이번 주는 <b>보이는 것만</b> 만들고, 버튼이 실제로 동작하게 하는 건 9주차에 해요. 이 화면은 18주차에 VR 안의 제어판(월드 스페이스)으로 다시 써요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>화면 배치도</a><a href="#s3"><b>3</b>요구사항</a><a href="#s4"><b>4</b>Hierarchy 예시</a><a href="#s5"><b>5</b>해상도 점검</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>Week08 프로젝트 (GitHub)</td><td>ControlPanel 씬, Prefabs/UI, Fonts (에셋 원본은 .gitignore)</td></tr>
+      <tr><td>스크린샷 3장</td><td>1920×1080, 1366×768, 2560×1080에서 Game 창</td></tr>
+      <tr><td>README 에셋 목록</td><td>쓴 에셋 이름, 링크, 라이선스</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>화면 배치도</h2>
+<pre class="code">┌──────────────────────────────────────────────────────────┐
+│ [로고] 1번 펌프 제어 패널            정상 ●   14:32:05      │ ← TopBar (위쪽 가로 늘림)
+├───────────────┬──────────────────────────────┬───────────┤
+│ 계기           │                              │ 경고 로그  │
+│ 압력  6.2 bar  │      [ 시작 ]   [ 정지 ]       │ 14:31 정상 │
+│ 온도  48 ℃     │                              │ 14:20 점검 │
+│ 유량  120 L/m  │   밸브  V1 V2 V3 V4          │ ...       │
+│ 진동  0.8 mm/s │         V5 V6 V7 V8          │           │
+│               │   출력 [━━━━━━○──] 70%         │           │
+│ (세로 Layout)  │   자동 모드 [■]               │ (스크롤)   │
+├───────────────┴──────────────────────────────┴───────────┤
+│ [비상 정지]                    안내: 시작 버튼을 누르세요      │ ← BottomBar
+└──────────────────────────────────────────────────────────┘</pre>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>영역</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td>Canvas</td><td>Scale With Screen Size, 1920×1080, Match 0.5</td></tr>
+      <tr><td>TopBar / BottomBar</td><td>가로 늘림 앵커, 높이 고정. 비상 정지 버튼은 빨간색·가장 큼</td></tr>
+      <tr><td>계기 목록</td><td>Vertical Layout Group, 항목은 Prefab(이름 + 값 + 단위)</td></tr>
+      <tr><td>밸브 버튼</td><td>Grid Layout Group 4×2, 9-slice 버튼 Prefab</td></tr>
+      <tr><td>슬라이더·토글</td><td>Unity 기본 Slider, Toggle에 에셋 그림 입히기</td></tr>
+      <tr><td>경고 로그</td><td>Scroll View + Vertical Layout + Content Size Fitter, 샘플 줄 6개 이상</td></tr>
+      <tr><td>글자</td><td>모두 TMP + 한글 Font Asset, 제목 36 이상, 본문 24 이상</td></tr>
+      <tr><td>경고 팝업</td><td>가운데 팝업 패널(평소 비활성), 반투명 배경이 뒤를 가림</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Hierarchy 예시</h2>
+<pre class="code">Canvas
+├─ Background
+├─ TopBar          (Horizontal Layout)
+├─ Body
+│  ├─ GaugeList    (Vertical Layout)  → GaugeRow ×4 (Prefab)
+│  ├─ ControlArea
+│  │  ├─ StartStop (Horizontal Layout)
+│  │  ├─ ValveGrid (Grid Layout)       → ValveButton ×8 (Prefab)
+│  │  ├─ PowerSlider
+│  │  └─ AutoToggle
+│  └─ AlertLog     (Scroll View)
+├─ BottomBar
+└─ AlertPopup      (비활성, 맨 아래)
+EventSystem        (InputSystemUIInputModule)</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>해상도 점검 방법</h2>
+  <ol class="do">
+    <li>Game 창 위쪽 해상도 드롭다운 → <b>+</b> → 1366×768, 2560×1080 추가</li>
+    <li>하나씩 바꿔 가며 겹치거나 화면 밖으로 나간 것 찾기</li>
+    <li>Game 창 오른쪽 위 ⋮ 메뉴 또는 Windows 캡처로 스크린샷</li>
+  </ol>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 세 해상도 모두에서 겹치거나 잘린 요소가 없어요</label></li>
+    <li><label><input type="checkbox"> □ 글자가 하나도 없어요 (Console 경고도 없음)</label></li>
+    <li><label><input type="checkbox"> 반복되는 줄·버튼은 Prefab이에요</label></li>
+    <li><label><input type="checkbox"> RectTransform 위치를 숫자로 억지로 맞춘 곳이 없어요 (앵커·Layout 사용)</label></li>
+    <li><label><input type="checkbox"> 비상 정지 버튼이 한눈에 보여요 (색, 크기, 위치)</label></li>
+    <li><label><input type="checkbox"> 에셋 원본이 GitHub에 올라가지 않았어요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>앵커·해상도 대응</td><td class="m">30</td><td>세 해상도에서 배치 유지</td></tr>
+      <tr><td>Layout·Prefab</td><td class="m">25</td><td>Layout Group, 9-slice, 반복 요소 Prefab</td></tr>
+      <tr><td>글자</td><td class="m">15</td><td>한글 Font Asset, 크기 기준, 넘침 처리</td></tr>
+      <tr><td>정보 설계</td><td class="m">20</td><td>상태·경고가 잘 보임, 비상 정지 강조, 색 의미 일관</td></tr>
+      <tr><td>정리·제출</td><td class="m">10</td><td>폴더, 스크린샷, README 에셋·라이선스</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>세로 화면(1080×1920)에서도 쓸 수 있는 배치 (Match 값, 영역 재배치)</li>
+    <li>밝은 테마·어두운 테마 두 가지 색 세트</li>
+    <li>색만으로 상태를 알리지 않기: 경고에 아이콘·글자 같이 표시 (색약 사용자 고려)</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w08-tmp.html">← 이전: TextMeshPro와 한글 폰트</a><a href="w09-flow.html">다음: 9주차 화면 흐름 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M3 UI 08주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w08-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

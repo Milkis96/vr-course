@@ -1,0 +1,115 @@
+<!--title:TextMeshPro와 한글 폰트 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M3 UI · 08주차 · 4일차</div>
+  <h1>TextMeshPro와 한글 폰트<span class="sub">Font Asset, Dynamic 모드, Fallback</span></h1>
+  <p class="lead">Unity UI 글자는 <b>TextMeshPro(TMP)</b>로 써요. VR에서 가까이 봐도 테두리가 선명해요. 그런데 기본 폰트에는 한글이 없어서 그대로 쓰면 <b>□□□</b>로 나와요. 한글 폰트로 <b>Font Asset</b>을 만들어 줘야 해요.</p>
+</header>
+<div class="hero" aria-label="기본 폰트는 한글이 네모로, 한글 Font Asset은 제대로 나와요">
+  <div class="vs">
+    <div><b>LiberationSans SDF (기본)</b><span class="m">압력 경고 → □□ □□</span></div>
+    <div><b>NotoSansKR SDF (내가 만든)</b><span class="m">압력 경고</span><div class="ucon"><div>ⓘ 한글 정상 표시</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Font Asset이란?</a><a href="#s2"><b>2</b>왜 TMP?</a><a href="#s3"><b>3</b>한글 폰트 만들기</a><a href="#s4"><b>4</b>코드로 글자 바꾸기</a><a href="#s5"><b>5</b>서식 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Font Asset이란?</h2>
+  <div class="key">폰트 파일(.ttf, .otf)의 글자들을 그림(아틀라스)으로 미리 구워 둔 TMP 전용 폰트예요.<small>SDF 방식이라 크게 키워도 깨지지 않아요. 한글은 글자 수가 많아서 아틀라스가 커요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 TMP를 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">선명함</span><span class="e">VR에서는 글자에 가까이 다가가요. 일반 Text는 흐릿해지고 TMP는 선명해요.</span></div>
+    <div class="card"><span class="w">서식 태그</span><span class="e"><code class="i">&lt;color=red&gt;위험&lt;/color&gt;</code>처럼 한 줄 안에서 색·굵기를 바꿔요.</span></div>
+    <div class="card"><span class="w">Unity 6 기본</span><span class="e">Unity 6부터 TMP가 uGUI 패키지에 들어 있어서 따로 설치하지 않아요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>한글 폰트 만들기 (Dynamic, 가장 쉬운 방법)</h2>
+  <ol class="do">
+    <li>폰트 준비: <b>Noto Sans KR</b> 또는 <b>Pretendard</b> (둘 다 OFL 라이선스, 상업용 무료) .ttf/.otf를 <code class="i">Assets/Fonts/</code>에</li>
+    <li>처음 TMP 오브젝트를 만들면 뜨는 <b>Import TMP Essentials</b> 누르기 (한 번만)</li>
+    <li>Project 창에서 폰트 파일 우클릭 → <b>Create → TextMeshPro → Font Asset → SDF</b> → <code class="i">NotoSansKR SDF</code> 생성</li>
+    <li>만든 Font Asset 선택 → Inspector <b>Atlas Population Mode: Dynamic</b> 확인, Atlas Width/Height 2048 정도</li>
+    <li>TMP 글자 오브젝트의 Font Asset에 넣기. 모든 글자에 쓰려면 <b>Project Settings → TextMesh Pro → Settings</b>의 Default Font Asset에 지정</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>방식</th><th>장점</th><th>단점</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td>Dynamic</td><td>쓰는 글자가 실행 중 자동 추가</td><td>원본 폰트 파일이 빌드에 들어가요, 처음 그릴 때 살짝 느림</td><td>수업·프로토타입</td></tr>
+      <tr><td>Static (Font Asset Creator)</td><td>빌드가 가볍고 빠름</td><td>미리 넣은 글자만 나와요 (빠진 글자 □)</td><td>출시 직전, 쓰는 글자가 정해졌을 때</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>Static으로 만들 때 (Window → TextMeshPro → Font Asset Creator)</h3>
+    <p>Character Set: <b>Characters from File</b>에 자주 쓰는 한글 2,350자(KS X 1001 완성형) + 영문·숫자·기호가 담긴 txt를 넣고, Atlas Resolution 4096×4096, Render Mode SDFAA, Padding 5 정도로 Generate. 2,350자에 없는 글자(예: 똠, 햏)는 □로 나오니 시나리오 대사에 쓰는 글자를 txt에 추가해요. 이때 Dynamic Font Asset을 <b>Fallback</b>으로 연결해 두면 빠진 글자도 보여요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>코드로 글자 바꾸기</h2>
+<pre class="code cs">using TMPro;                      // TMP 쓰려면 꼭
+using UnityEngine;
+
+public class PressureLabel : MonoBehaviour
+{
+    public TMP_Text label;        // TextMeshPro - Text (UI) 를 끌어다 넣기
+    public float warnAt = 8f;
+
+    public void Show(float bar)
+    {
+        string color = bar &gt;= warnAt ? "#E04444" : "#2BB673";
+        label.text = $"압력 &lt;b&gt;&lt;color={color}&gt;{bar:F1}&lt;/color&gt;&lt;/b&gt; bar";
+    }
+}</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>태그</th><th>효과</th></tr></thead>
+    <tbody>
+      <tr><td class="m">&lt;b&gt; &lt;/b&gt;</td><td>굵게</td></tr>
+      <tr><td class="m">&lt;color=#E04444&gt; &lt;/color&gt;</td><td>색</td></tr>
+      <tr><td class="m">&lt;size=120%&gt; &lt;/size&gt;</td><td>크기</td></tr>
+      <tr><td class="m">&lt;mark=#FFFF0066&gt; &lt;/mark&gt;</td><td>형광펜</td></tr>
+      <tr><td class="m">&lt;br&gt;</td><td>줄바꿈 (코드에서는 \n도 돼요)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>서식 해 보기</h2>
+  <p>압력 값을 바꾸면 위 코드가 만드는 문자열과 화면 결과가 보여요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="tm-v">bar</label><input id="tm-v" type="range" min="0" max="12" step="0.1" value="8.6"><span class="val" id="tm-vv">8.6</span><label for="tm-w">warnAt</label><input id="tm-w" type="number" value="8" step="0.5" style="width:70px"></div>
+    <pre class="code" id="tm-src" aria-label="만들어진 문자열"></pre>
+    <div id="tm-view" style="font-size:28px;padding:14px 18px;background:#0e1726;color:#f2f4f8;border-radius:12px" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>TMP_Text를 썼더니 CS0246 에러가 나요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>맨 위에 <code class="i">using TMPro;</code>가 없어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>Static Font Asset으로 바꾼 뒤 "꿻"이 □로 나와요. Console에 경고도 있어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>그 글자가 아틀라스에 없어요. 글자를 txt에 넣어 다시 만들거나, Dynamic Font Asset을 Fallback Font Assets 목록에 넣어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">판단</span></div><p>회사에서 받은 유료 폰트를 Font Asset으로 만들어 포트폴리오 GitHub에 올려도 될까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>폰트 라이선스에 따라 달라요. 대부분 재배포 금지라 안전하게 OFL 폰트(Noto Sans KR, Pretendard)를 써요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">한글이 □로 나와요</span><span class="msg">The character with Unicode value \uC555 was not found in the [LiberationSans SDF] font asset or any potential fallbacks. It was replaced by Unicode character \u25A1</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>글자 오브젝트의 Font Asset을 한글 Font Asset으로. 여러 개면 Default Font Asset을 바꾸거나 LiberationSans SDF의 Fallback에 한글 폰트를 넣어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Create → TextMeshPro 메뉴가 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Window → TextMeshPro → Import TMP Essential Resources를 먼저 해요. 그래도 없으면 Package Manager에서 Unity UI(uGUI) 패키지 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">글자가 칸 밖으로 넘쳐요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Wrapping 켜기, Overflow를 Ellipsis(…)로, 또는 Auto Size(최소·최대 크기 지정). 단 Auto Size는 계산이 많아 자주 바뀌는 글자에는 피해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w08-task.html"><span class="when">08주차 과제</span><span class="what">제어 패널 화면 레이아웃</span><span class="why">에셋 + 앵커 + Layout + 한글 글자</span></a></div>
+</section>
+<div class="nextprev"><a href="w08-layout.html">← 이전: Canvas 구조와 앵커</a><a href="w08-task.html">다음: 8주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M3 UI 08주차 · TextMeshPro와 한글 폰트</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const v=+$('tm-v').value,w=+$('tm-w').value,c=v>=w?'#E04444':'#2BB673';$('tm-vv').textContent=v.toFixed(1);
+    $('tm-src').textContent='label.text = "압력 <b><color='+c+'>'+v.toFixed(1)+'</color></b> bar"';
+    const d=$('tm-view');d.textContent='';d.append('압력 ');const b=document.createElement('b');b.style.color=c;b.textContent=v.toFixed(1);d.append(b,' bar');}
+  ['tm-v','tm-w'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script><!--/post-->

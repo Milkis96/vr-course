@@ -1,0 +1,123 @@
+<!--title:Canvas 구조와 앵커 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M3 UI · 08주차 · 2~3일차</div>
+  <h1>Canvas 구조와 앵커<span class="sub">Canvas Scaler, RectTransform, 앵커·피벗, Layout Group</span></h1>
+  <p class="lead">교실 모니터(1920×1080)에서 예쁘던 제어 패널이 노트북(1366×768)에서는 버튼이 화면 밖으로 나가요. <b>앵커</b>는 "화면의 어디에 붙어 있을지", <b>Layout Group</b>은 "여러 개를 자동으로 줄 세우기"예요.</p>
+</header>
+<div class="hero" aria-label="앵커를 오른쪽 위에 두면 화면이 커져도 오른쪽 위에 붙어 있어요">
+  <div class="vs">
+    <div><b>앵커 가운데 (기본)</b><span class="m">화면이 넓어지면 경고등이 가운데 쪽으로 밀려 보임</span></div>
+    <div><b>앵커 오른쪽 위</b><span class="m">화면 크기와 상관없이 오른쪽 위 모서리에서 20px</span><div class="ucon"><div>ⓘ 경고등은 늘 같은 자리</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Canvas 구조</a><a href="#s2"><b>2</b>왜 앵커?</a><a href="#s3"><b>3</b>앵커·피벗</a><a href="#s4"><b>4</b>Layout Group</a><a href="#s5"><b>5</b>앵커 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Canvas 구조</h2>
+  <div class="key">UI는 모두 Canvas 아래 자식이고, 위치는 Transform 대신 RectTransform이 정해요.<small>Hierarchy에서 아래에 있는 것이 화면 위에 그려져요 (나중에 그린 게 덮음)</small></div>
+<pre class="code">Canvas  (Canvas, Canvas Scaler, Graphic Raycaster)
+├─ TopBar        상단 상태 표시줄 (앵커: 위쪽 가로로 늘림)
+│   ├─ Title
+│   └─ Clock
+├─ LeftPanel     계기 목록 (앵커: 왼쪽 세로로 늘림)
+├─ ControlArea   버튼들 (앵커: 가운데)
+└─ AlertPopup    경고 팝업 (맨 아래 = 맨 위에 보임, 평소 꺼 둠)
+EventSystem      클릭·터치 입력 (Input System UI Input Module)</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Canvas Scaler 설정</th><th>추천 값</th></tr></thead>
+    <tbody>
+      <tr><td>UI Scale Mode</td><td><b>Scale With Screen Size</b></td></tr>
+      <tr><td>Reference Resolution</td><td>1920 × 1080 (디자인 기준)</td></tr>
+      <tr><td>Screen Match Mode / Match</td><td>Match Width Or Height, 0.5 (가로·세로 반반)</td></tr>
+      <tr><td>Render Mode</td><td>Screen Space - Overlay (지금) → World Space (18주차 VR)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 앵커를 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">화면이 다 달라요</span><span class="e">교육 현장 PC, 태블릿, 대형 모니터. 9주차에 Windows와 Android로 빌드해서 확인해요.</span></div>
+    <div class="card"><span class="w">정렬을 손으로 안 해요</span><span class="e">버튼 8개 간격을 숫자로 맞추는 대신 Layout Group이 맞춰 줘요. 버튼을 하나 더 넣어도 자동.</span></div>
+    <div class="card"><span class="w">VR에서도 그대로</span><span class="e">World Space Canvas에서도 패널 안 배치는 같은 앵커·Layout 규칙이에요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>앵커와 피벗</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>용어</th><th>뜻</th><th>예</th></tr></thead>
+    <tbody>
+      <tr><td>Anchor (Min·Max)</td><td>부모 사각형의 어디에 붙을지 (0~1 비율)</td><td>오른쪽 위 = (1, 1)</td></tr>
+      <tr><td>Pivot</td><td>내 사각형의 기준점, 회전·크기의 중심</td><td>(1, 1)이면 내 오른쪽 위 모서리가 기준</td></tr>
+      <tr><td>Pos X / Pos Y</td><td>앵커에서 피벗까지 거리</td><td>(-20, -20) → 모서리에서 안쪽으로 20</td></tr>
+      <tr><td>Stretch (Min≠Max)</td><td>부모와 같이 늘어나요. Left·Right·Top·Bottom 여백으로 표시</td><td>상단 바: Min(0,1) Max(1,1)</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">Anchor Presets(RectTransform 왼쪽 위 네모)에서 <b>Alt</b>를 누른 채 고르면 위치까지, <b>Shift</b>를 누르면 피벗까지 같이 옮겨요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Layout Group</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>컴포넌트</th><th>하는 일</th><th>제어 패널에서</th></tr></thead>
+    <tbody>
+      <tr><td>Horizontal Layout Group</td><td>자식을 가로로 줄 세움</td><td>상단 탭 버튼</td></tr>
+      <tr><td>Vertical Layout Group</td><td>자식을 세로로 줄 세움</td><td>계기 목록, 로그</td></tr>
+      <tr><td>Grid Layout Group</td><td>격자(Cell Size, Spacing)</td><td>밸브 버튼 4×2</td></tr>
+      <tr><td>Layout Element</td><td>자식 하나의 최소·선호 크기</td><td>제목 줄만 더 높게</td></tr>
+      <tr><td>Content Size Fitter</td><td>내용에 맞춰 내 크기 조절</td><td>글자 길이에 맞는 말풍선</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>Layout Group 안에서는 위치를 손으로 못 바꿔요</h3>
+    <p>RectTransform 값이 회색으로 잠겨요. 순서는 Hierarchy 순서를 바꾸고, 크기는 Child Force Expand · Control Child Size · Layout Element로 정해요. Layout은 계산이 많아서 매 프레임 바뀌는 UI(숫자 계기)는 Layout Group 밖에 두는 게 좋아요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>앵커 해 보기</h2>
+  <p>경고등(빨간 네모)의 앵커를 고르고 화면 크기를 바꿔 보세요. 회색 사각형이 화면이에요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="an-p">Anchor Preset</label><select id="an-p"><option value="0.5,0.5">가운데 (0.5, 0.5)</option><option value="1,1" selected>오른쪽 위 (1, 1)</option><option value="0,1">왼쪽 위 (0, 1)</option><option value="0.5,0">아래 가운데 (0.5, 0)</option></select><label for="an-s">화면</label><select id="an-s"><option value="1920,1080">1920×1080</option><option value="1366,768">1366×768</option><option value="2560,1080">2560×1080 (와이드)</option><option value="1080,1920">1080×1920 (세로)</option></select></div>
+    <svg id="an-svg" viewBox="0 0 280 280" style="width:100%;max-width:420px;display:block;margin:auto" role="img" aria-label="화면과 경고등 위치"></svg>
+    <div class="ucon" id="an-out" aria-live="polite"></div>
+  </div>
+  <p class="lab-note">경고등 설정: 크기 120×120, Pivot = Anchor 위치, Pos = 앵커 쪽에서 안쪽으로 40. 처음에는 1920×1080에서 이 자리에 맞춰 놓았다고 생각해요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">고르기</span></div><p>화면 아래쪽 전체 폭으로 늘어나는 로그 바(높이 160)의 Anchor Min·Max는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Min (0, 0), Max (1, 0). 가로는 늘어나고 세로는 아래에 붙어요. Height 160, Pivot (0.5, 0).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>팝업이 다른 패널 뒤에 가려져요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Hierarchy에서 팝업을 맨 아래로 옮겨요. 코드라면 <code class="i">popup.transform.SetAsLastSibling();</code></p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">개념</span></div><p>Scale With Screen Size, 기준 1920×1080, Match 0.5에서 화면이 3840×2160이면 버튼은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>가로·세로 모두 2배라 버튼도 <b>2배 크기</b>로 그려져서 화면 속 비율은 같아요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">버튼을 눌러도 반응이 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>① Hierarchy에 EventSystem이 있나 ② 투명한 Image가 위를 덮고 있나 (그 Image의 Raycast Target 끄기) ③ Canvas에 Graphic Raycaster가 있나</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">EventSystem 입력 모듈 경고</span><span class="msg">You are trying to read Input using the UnityEngine.Input class, but you have switched active Input handling to Input System package</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>EventSystem 선택 → Standalone Input Module 대신 <b>Replace with InputSystemUIInputModule</b> 버튼.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Layout Group 자식 크기가 0이 되거나 겹쳐요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Control Child Size를 켰다면 자식에 Layout Element의 Preferred 크기를 주거나, 끄고 자식 크기를 직접 정해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w08-tmp.html"><span class="when">08주차 4일차</span><span class="what">TextMeshPro와 한글 폰트</span><span class="why">글자가 □□□로 나오지 않게</span></a></div>
+</section>
+<div class="nextprev"><a href="w08-asset.html">← 이전: UI 에셋 고르기</a><a href="w08-tmp.html">다음: TextMeshPro와 한글 폰트 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M3 UI 08주차 · Canvas 구조와 앵커</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+  function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+  function run(){const [ax,ay]=$('an-p').value.split(',').map(Number),[W,H]=$('an-s').value.split(',').map(Number);
+    // Scale With Screen Size, match 0.5
+    const sc=Math.pow(2,0.5*Math.log2(W/1920)+0.5*Math.log2(H/1080)),cw=W/sc,ch=H/sc;
+    const size=120,inset=40,px=ax*cw+(ax===1?-inset:ax===0?inset:0),py=ay*ch+(ay===1?-inset:ay===0?inset:0);
+    const x0=px-ax*size,y0=py-ay*size; // bottom-left in canvas units (y up)
+    const k=260/Math.max(cw,ch),ox=(280-cw*k)/2,oy=(280-ch*k)/2,svg=$('an-svg');svg.innerHTML='';
+    svg.appendChild(el('rect',{x:ox,y:oy,width:cw*k,height:ch*k,fill:'#e8ebf0',stroke:'#5c6779','stroke-width':1.5}));
+    svg.appendChild(el('circle',{cx:ox+ax*cw*k,cy:oy+(1-ay)*ch*k,r:4,fill:'none',stroke:'#2d63a6','stroke-width':2}));
+    svg.appendChild(el('rect',{x:ox+x0*k,y:oy+(ch-y0-size)*k,width:size*k,height:size*k,fill:'#d64545',rx:3}));
+    const t=el('text',{x:ox+ax*cw*k+(ax===1?-6:6),y:oy+(1-ay)*ch*k+(ay===1?14:-6),'font-size':10,fill:'#2d63a6','text-anchor':ax===1?'end':'start'});t.textContent='Anchor';svg.appendChild(t);
+    $('an-out').textContent='ⓘ Canvas 크기 '+Math.round(cw)+'×'+Math.round(ch)+' (scale '+sc.toFixed(2)+') · 경고등은 앵커 쪽 모서리에서 늘 40 안쪽';}
+  ['an-p','an-s'].forEach(i=>$(i).addEventListener('change',run));run();
+});
+</script><!--/post-->

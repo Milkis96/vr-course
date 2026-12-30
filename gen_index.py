@@ -13,6 +13,10 @@ MODS=[
   ("06주차 · GameObject · 생명주기 · Prefab · 입력 · VR 맛보기",[("w06-gameobject","1일차","GameObject와 Transform","컴포넌트, 위치·회전·크기, 부모-자식"),("w06-lifecycle","2일차","생명주기 함수","Awake · OnEnable · Start · Update · OnDisable"),("w06-prefab","3일차","Prefab","원본과 복사본, Override, Variant"),("w06-input","4일차","Input System과 1인칭 이동","액션, CharacterController, 마우스 시점"),("w06-vr-taste","5일차","VR 맛보기","XR Origin으로 내 씬을 헤드셋에서 보기"),("w06-task","과제","1인칭 관찰자","작업장 배치 + 걸어 다니며 둘러보기")]),
   ("07주차 · 물리 · 생성 · 코루틴 · 씬 · 오디오",[("w07-physics","1일차","물리와 충돌","Rigidbody, Collider, 충돌과 트리거"),("w07-spawn","2일차","Instantiate와 Destroy","실행 중에 만들고 지우기, Random"),("w07-coroutine","3일차","코루틴","WaitForSeconds, WaitUntil, StopCoroutine"),("w07-scene-audio","4일차","씬 전환과 오디오","SceneManager, AudioSource, 2D·3D 소리"),("w07-task","과제","컨베이어 부품 분류","정확도를 결과 씬에 표시")]),
  ]),
+ ("M3 UI","08~09주 · 에셋, 배치, 동작, 빌드",[
+  ("08주차 · UI 에셋 · Canvas · 앵커 · TMP 한글",[("w08-asset","1일차","UI 에셋 고르기","Asset Store, Package Manager, 라이선스, 9-slice"),("w08-layout","2~3일차","Canvas 구조와 앵커","Canvas Scaler, 앵커·피벗, Layout Group"),("w08-tmp","4일차","TextMeshPro와 한글 폰트","Font Asset, Dynamic, Fallback, 서식 태그"),("w08-task","과제","제어 패널 화면 레이아웃","세 해상도에서 깨지지 않는 배치")]),
+  ("09주차 · 화면 흐름 · UI 이벤트 · 빌드 · 발표",[("w09-flow","1일차","화면 흐름과 UI 상태","enum으로 패널 관리, 흐름도"),("w09-ui-events","2일차","버튼·슬라이더·토글","onClick, onValueChanged, 상태·경고"),("w09-build","3~4일차","Windows·Android 빌드","Build Profiles, Player Settings, 기기 설치"),("w09-task","과제","제어 패널 UI 앱 + 발표","빌드 배포, 5분 발표")]),
+ ]),
 ]
 SOON=[]  # (굵은 글씨, 설명)
 def card(p):

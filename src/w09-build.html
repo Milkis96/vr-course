@@ -1,0 +1,97 @@
+<!--title:Windows·Android 빌드 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M3 UI · 09주차 · 3~4일차</div>
+  <h1>Windows·Android 빌드<span class="sub">Build Profiles, Player Settings, 해상도 대응</span></h1>
+  <p class="lead">에디터의 Play는 연습이에요. 교육 담당자에게 줄 수 있는 건 <b>빌드</b>한 실행 파일이에요. 오늘은 제어 패널 앱을 Windows용 .exe와 Android용 .apk로 만들어요. Quest도 Android 기기라서, 오늘 익힌 Android 빌드가 15주차 VR 빌드의 바탕이에요.</p>
+</header>
+<div class="hero" aria-label="같은 프로젝트를 Build Profiles에서 플랫폼만 바꿔 빌드해요">
+  <div class="vs">
+    <div><b>Windows</b><span class="m">ControlPanel.exe + ControlPanel_Data 폴더</span></div>
+    <div><b>Android</b><span class="m">ControlPanel.apk 하나</span><div class="ucon"><div>ⓘ 태블릿·휴대폰에 설치 (Quest에서는 2D 창으로 떠요)</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>빌드란?</a><a href="#s2"><b>2</b>왜 일찍?</a><a href="#s3"><b>3</b>Windows 빌드</a><a href="#s4"><b>4</b>Android 빌드</a><a href="#s5"><b>5</b>빌드 전 점검</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>빌드란?</h2>
+  <div class="key">프로젝트를 Unity 없이 실행되는 앱 파일로 만드는 것이에요.<small>Unity 6부터 File → Build Profiles에서 플랫폼별 설정(프로필)을 만들어 두고 골라서 빌드해요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 일찍, 자주 빌드해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">에디터와 달라요</span><span class="e">에디터에선 되던 게 빌드에선 안 되는 일이 많아요: 씬 목록 누락, 폰트, 해상도, 경로.</span></div>
+    <div class="card"><span class="w">시간이 걸려요</span><span class="e">Android 첫 빌드는 수 분이 걸려요. 발표 직전에 처음 빌드하면 위험해요.</span></div>
+    <div class="card"><span class="w">포트폴리오 증거</span><span class="e">"실행 파일을 받아 바로 써 볼 수 있음"이 면접에서 강해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Windows 빌드</h2>
+  <ol class="do">
+    <li><b>File → Build Profiles</b> → 왼쪽 Platforms의 <b>Windows</b> 선택 (활성 프로필이 아니면 <b>Switch Platform</b>)</li>
+    <li>Scene List에 씬이 순서대로 체크돼 있는지 확인</li>
+    <li><b>Player Settings</b> 버튼 → Company Name, Product Name, Version (예: 0.9.0), Default Icon</li>
+    <li>Resolution and Presentation → Fullscreen Mode: <b>Windowed</b>(시험용), Default 1366×768, <b>Resizable Window</b> 켜기 (해상도 대응 확인용)</li>
+    <li><b>Build</b> → 프로젝트 밖 <code class="i">Builds/Windows/</code> 폴더 선택 → 끝나면 .exe 실행</li>
+  </ol>
+  <p class="lab-note">친구에게 줄 때는 .exe만이 아니라 같은 폴더의 <b>_Data 폴더, UnityPlayer.dll 등 전부</b>를 zip으로 묶어요. Builds 폴더는 .gitignore에 넣고, 배포는 GitHub Releases에 zip을 올려요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Android 빌드</h2>
+  <ol class="do">
+    <li>Unity Hub → Installs → 6.3 버전 ⚙ → Add modules → <b>Android Build Support</b> (OpenJDK, SDK & NDK Tools 포함) 설치 확인</li>
+    <li>Build Profiles → <b>Android</b> → Switch Platform (처음엔 Asset 다시 가져오기로 시간이 걸려요)</li>
+    <li>Player Settings → Other Settings: <b>Package Name</b> <code class="i">com.학원이름.controlpanel</code> (소문자, 점 구분, 앱마다 달라야 해요)</li>
+    <li>Scripting Backend <b>IL2CPP</b>, Target Architectures <b>ARM64</b> 확인 · Resolution: Default Orientation <b>Landscape Left</b> (가로 고정)</li>
+    <li>기기 설정 → 휴대폰 정보 → 빌드 번호 7번 탭(개발자 옵션) → <b>USB 디버깅</b> 켜기 → USB 연결 → Build Profiles의 Run Device에서 기기 선택</li>
+    <li><b>Build and Run</b> → 기기에 설치되고 바로 실행. Build만 하면 .apk 파일이 나와요</li>
+  </ol>
+  <div class="secret">
+    <h3>Quest에 2D 앱을 깔면?</h3>
+    <p>지금 만든 apk를 Quest에 설치하면(15주차에 배울 개발자 모드 필요) 앱 목록의 "알 수 없는 출처"에서 평평한 창으로 떠요. VR 앱으로 만드는 건 Meta Quest 빌드 프로필과 OpenXR 설정이 필요하고, 그건 15주차에 해요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>빌드 전 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> Scene List에 모든 씬, 0번이 시작 씬</label></li>
+    <li><label><input type="checkbox"> Console에 빨간 에러 0개 (에러가 있으면 빌드가 안 돼요)</label></li>
+    <li><label><input type="checkbox"> Product Name, Version, 아이콘 설정</label></li>
+    <li><label><input type="checkbox"> 해상도 3가지에서 UI 확인 (8주차)</label></li>
+    <li><label><input type="checkbox"> Android: Package Name이 기본값(com.DefaultCompany…)이 아님</label></li>
+    <li><label><input type="checkbox"> Debug.Log 남발 줄이기 (빌드에서도 느려져요)</label></li>
+    <li><label><input type="checkbox"> 빌드 전에 Git 커밋</label></li>
+  </ul>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>.exe만 USB에 담아 갔더니 다른 PC에서 실행이 안 돼요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>_Data 폴더와 dll이 같이 있어야 해요. 빌드 폴더 전체를 zip으로.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>같은 Package Name으로 두 앱을 빌드해 설치하면?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>나중 것이 먼저 것을 <b>덮어써요</b>(같은 앱의 업데이트로 봐요). 서명이 다르면 설치 실패. 앱마다 이름을 달리해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">개념</span></div><p>Application.Quit()이 에디터에서는 아무 일도 안 했는데 빌드에서는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>앱이 꺼져요. 에디터에서는 무시돼요. 에디터에서도 멈추게 하려면 <code class="i">#if UNITY_EDITOR</code> 안에서 <code class="i">UnityEditor.EditorApplication.isPlaying = false;</code></p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">빌드가 시작도 안 해요</span><span class="msg">Error building Player because scripts had compiler errors in the editor</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Console의 빨간 에러를 먼저 모두 고쳐요. 에디터 전용 코드(using UnityEditor)는 Editor 폴더에 두거나 #if UNITY_EDITOR로 감싸요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Android 기기가 목록에 안 보여요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>USB 디버깅 켜기, 기기 화면에서 "이 컴퓨터 허용" 누르기, 충전 전용 케이블 말고 데이터 케이블, Run Device 새로고침.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">SDK·JDK를 못 찾는대요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Edit → Preferences → External Tools에서 "installed with Unity" 체크가 되어 있는지 확인. 안 되면 Hub에서 Android 모듈을 다시 설치해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">폰에서 UI가 작거나 잘려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Canvas Scaler 설정(8주차)과 Default Orientation 확인. 노치 화면은 Safe Area를 고려해요(Screen.safeArea).</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w09-task.html"><span class="when">09주차 과제</span><span class="what">제어 패널 UI 앱 빌드 + 5분 발표</span><span class="why">M3 UI 마무리</span></a></div>
+</section>
+<div class="nextprev"><a href="w09-ui-events.html">← 이전: 버튼·슬라이더·토글</a><a href="w09-task.html">다음: 9주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M3 UI 09주차 · Windows·Android 빌드</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w09-buildcheck';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script><!--/post-->

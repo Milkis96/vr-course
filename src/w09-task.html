@@ -1,0 +1,108 @@
+<!--title:9주차 과제 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M3 UI · 09주차 · 과제 · 발표</div>
+  <h1>9주차 과제<span class="sub">설비 제어 패널 UI 앱 빌드 + 5분 발표</span></h1>
+  <p class="lead">8주차 레이아웃에 9주차 동작을 붙여 <b>시작 → 조작 → 결과</b>가 있는 제어 패널 앱을 완성하고, Windows와 Android로 빌드해요. 마지막 날 5분 발표를 해요. 이 앱은 18주차에 VR 안의 제어판으로 옮겨요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>시나리오</a><a href="#s3"><b>3</b>요구사항</a><a href="#s4"><b>4</b>발표 구성</a><a href="#s5"><b>5</b>발표 시간 재기</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub 저장소 + Release</td><td>소스, Windows zip, Android apk (Releases에)</td></tr>
+      <tr><td>README</td><td>스크린샷 3장, 조작법, 흐름도, 에셋 목록</td></tr>
+      <tr><td>발표 자료</td><td>5분 (슬라이드 5장 이내 + 실행 시연)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>시나리오: 펌프 정상 가동 절차</h2>
+  <ol class="do">
+    <li>Start 화면: 과제 제목, 훈련 목표("압력을 6~8 bar로 10초 유지"), 시작 버튼</li>
+    <li>Operate 화면: 밸브 V1·V2 열기 → 시작 버튼 → 출력 슬라이더로 압력 조절</li>
+    <li>성공: 6~8 bar를 10초 유지 → Result(성공, 걸린 시간, 경고 횟수)</li>
+    <li>실패: 10 bar 초과 → 경고 팝업 → 확인 → Result(실패, 원인)</li>
+    <li>순서 위반: 밸브를 안 열고 시작 → 경고 로그 "밸브 V1을 먼저 여세요", 시작 안 됨</li>
+  </ol>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>구분</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td>구조</td><td>Pump(설비)와 PumpPanel(UI) 분리, 이벤트로 알림, UIFlow enum으로 화면 관리</td></tr>
+      <tr><td>UI 동작</td><td>버튼·슬라이더·토글 각 1개 이상, 밸브 Grid 버튼(열림/닫힘 색 표시)</td></tr>
+      <tr><td>상태·경고</td><td>정상·주의·위험 3단계 색 + 글자, 경고 로그(시각), 팝업 중 다른 조작 막기</td></tr>
+      <tr><td>안내</td><td>BottomBar에 지금 할 일 한 줄</td></tr>
+      <tr><td>빌드</td><td>Windows(창 모드, 크기 조절)·Android(가로) 둘 다 실행 확인</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>발표 구성 (5분)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>순서</th><th>시간</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>1. 무엇을</td><td class="m">0:30</td><td>어떤 설비, 누가 쓰는 훈련인지 한 문장</td></tr>
+      <tr><td>2. 흐름도</td><td class="m">0:45</td><td>화면과 조건 (성공·실패·순서 위반)</td></tr>
+      <tr><td>3. 시연</td><td class="m">2:00</td><td>빌드 앱으로 성공 한 번, 실패 한 번</td></tr>
+      <tr><td>4. 구조</td><td class="m">1:00</td><td>설비와 UI를 나눈 방법, 이벤트 코드 한 장면</td></tr>
+      <tr><td>5. 어려웠던 점</td><td class="m">0:45</td><td>문제 → 원인 → 해결 하나, VR로 옮길 때 바꿀 점</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>발표 시간 재기</h2>
+  <p>리허설할 때 써요. 단계마다 "다음"을 누르면 계획보다 얼마나 빠르거나 늦은지 알려 줘요.</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" id="pt-go">시작</button><button type="button" id="pt-next">다음 단계</button><button type="button" id="pt-reset">초기화</button><span class="val" id="pt-t">0:00</span></div>
+    <div class="branch" id="pt-br"></div>
+    <div class="verdict" id="pt-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 다른 PC에서 Windows zip을 풀어 실행해 봤어요</label></li>
+    <li><label><input type="checkbox"> Android 기기에서 가로로 실행되고 버튼이 잘 눌려요</label></li>
+    <li><label><input type="checkbox"> 성공·실패·순서 위반 세 경우를 모두 확인했어요</label></li>
+    <li><label><input type="checkbox"> 다시 하기를 눌러도 값이 깨끗하게 초기화돼요</label></li>
+    <li><label><input type="checkbox"> 패널을 껐다 켜도 이벤트가 두 번 불리지 않아요</label></li>
+    <li><label><input type="checkbox"> 발표 리허설 5분 이내</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>화면 흐름</td><td class="m">20</td><td>시작·조작·결과, 팝업, 다시 하기</td></tr>
+      <tr><td>UI 동작·구조</td><td class="m">25</td><td>설비·UI 분리, 이벤트 연결·해제</td></tr>
+      <tr><td>상태·경고 설계</td><td class="m">15</td><td>3단계, 색+글자, 로그, 조작 막기, 안내</td></tr>
+      <tr><td>빌드</td><td class="m">20</td><td>Windows·Android 실행, Release 배포</td></tr>
+      <tr><td>발표</td><td class="m">20</td><td>5분 이내, 시연 성공, 문제 해결 설명</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>결과를 JSON으로 저장 (Application.persistentDataPath, JsonUtility) 해서 지난 기록 5개 보기</li>
+    <li>패널 전환에 CanvasGroup 페이드</li>
+    <li>한국어/영어 전환 토글 (Dictionary로 문구 관리)</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w09-build.html">← 이전: Windows·Android 빌드</a><a href="w10-vector.html">다음: 10주차 벡터 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M3 UI 09주차 · 과제 · 발표</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);const plan=[['무엇을',30],['흐름도',45],['시연',120],['구조',60],['어려웠던 점',45]];let t0=0,idx=-1,marks=[],raf=0;
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  function draw(){const br=$('pt-br');br.innerHTML='';let acc=0;plan.forEach(([n,s],i)=>{acc+=s;const d=document.createElement('div');let txt=(i+1)+'. '+n+' (계획 '+fmt(acc)+'까지)';if(marks[i]!=null){const diff=marks[i]-acc;txt+=' → 실제 '+fmt(marks[i])+' ('+(diff>=0?'+':'-')+Math.abs(Math.round(diff))+'초)';}d.textContent=txt+(i===idx?'   ← 지금':'');d.className=i===idx?'on':(marks[i]!=null?'skip':'');br.appendChild(d);});}
+  function tick(){$('pt-t').textContent=fmt((performance.now()-t0)/1000);raf=requestAnimationFrame(tick);}
+  $('pt-go').addEventListener('click',()=>{if(idx>=0)return;t0=performance.now();idx=0;marks=[];tick();draw();});
+  $('pt-next').addEventListener('click',()=>{if(idx<0||idx>=plan.length)return;marks[idx]=(performance.now()-t0)/1000;idx++;if(idx>=plan.length){cancelAnimationFrame(raf);const tot=marks[marks.length-1],o=$('pt-out');o.textContent='전체 '+fmt(tot)+' → '+(tot<=300?'5분 이내, 좋아요':'5분 초과, 시연이나 구조 설명을 줄여요');o.className='verdict '+(tot<=300?'ok':'no');}draw();});
+  $('pt-reset').addEventListener('click',()=>{cancelAnimationFrame(raf);idx=-1;marks=[];$('pt-t').textContent='0:00';$('pt-out').textContent='';draw();});draw();
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w09-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script><!--/post-->
