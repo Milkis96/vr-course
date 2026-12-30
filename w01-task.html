@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 01주차 · 과제</div>
+  <h1>1주차 과제<span class="sub">단위 변환 · 성적 판정 프로그램</span></h1>
+  <p class="lead">이번 주에 배운 <b>변수, 연산자, 조건문</b>으로 프로그램 두 개를 만들어요. 입력은 <b>Inspector</b>, 결과는 <b>Console</b>이에요. 학습 일지 첫 장도 같이 내요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>단위 변환</a><a href="#s3"><b>3</b>성적 판정</a><a href="#s4"><b>4</b>시작 코드</a><a href="#s5"><b>5</b>결과 확인기</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>학습 일지</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td class="m">UnitConverter.cs</td><td>과제 ① 스크립트 파일</td></tr>
+      <tr><td class="m">GradeJudge.cs</td><td>과제 ② 스크립트 파일</td></tr>
+      <tr><td>Console 캡처 4장</td><td>① 정상 변환 1장, ② 합격 1장 · 과락 1장 · 잘못된 점수 1장 (Inspector가 같이 보이게)</td></tr>
+      <tr><td>학습 일지 첫 장</td><td>8번 양식대로 (2~5일차 중 하루 이상)</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">프로젝트는 2일차에 만든 <code class="i">CSharpLab</code>을 그대로 써요. 빈 오브젝트 <code class="i">Converter</code>, <code class="i">Judge</code>를 만들어 스크립트를 하나씩 붙여요.</p>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>과제 ① 단위 변환</h2>
+  <div class="key">Inspector에 변환 종류와 값을 넣고 Play하면 Console에 변환 결과가 나와요.<small>현장 설비 매뉴얼은 해외 단위(psi, ℉, inch)가 섞여 있어서 훈련 시뮬레이터에서도 자주 쓰는 계산이에요</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>mode</th><th>변환</th><th>공식</th></tr></thead>
+    <tbody>
+      <tr><td class="m">1</td><td>압력 bar → psi</td><td class="m">psi = bar × 14.5038</td></tr>
+      <tr><td class="m">2</td><td>온도 ℃ → ℉</td><td class="m">℉ = ℃ × 9 ÷ 5 + 32</td></tr>
+      <tr><td class="m">3</td><td>길이 mm → inch</td><td class="m">inch = mm ÷ 25.4</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>조건</th><th>Console 출력</th></tr></thead>
+    <tbody>
+      <tr><td>mode 1~3</td><td class="m">ⓘ [압력] 3.20 bar = 46.41 psi</td></tr>
+      <tr><td>mode가 1~3이 아님</td><td class="m">⚠ mode는 1(압력), 2(온도), 3(길이) 중 하나예요</td></tr>
+      <tr><td>mode 3인데 값이 음수</td><td class="m">⚠ 길이는 0 이상이어야 해요</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">숫자는 소수 둘째 자리까지 찍어요. <code class="i">value.ToString("F2")</code>를 쓰면 3.2가 "3.20"이 돼요.</p>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>과제 ② 성적 판정</h2>
+  <div class="key">훈련생 이름과 필기·실기 점수를 넣으면 평균, 등급, 합격 여부를 찍어요.</div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>규칙</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>점수 범위</td><td>0~100이 아니면 <code class="i">Debug.LogError</code>로 알리고 <b>판정하지 않아요</b></td></tr>
+      <tr><td>평균</td><td>(필기 + 실기) ÷ 2, 소수 첫째 자리까지 (77.5)</td></tr>
+      <tr><td>등급</td><td>A 90 이상 · B 80 이상 · C 70 이상 · D 60 이상 · F 그 밑</td></tr>
+      <tr><td>과락</td><td>어느 과목이든 40 미만이면 평균과 상관없이 불합격</td></tr>
+      <tr><td>합격</td><td>과락이 없고 평균 60 이상</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>입력</th><th>Console 출력 (3줄)</th></tr></thead>
+    <tbody>
+      <tr><td>김훈련 · 80 · 75</td><td class="m">ⓘ 김훈련 / 필기 80 · 실기 75<br>ⓘ 평균 77.5점 · C등급<br>ⓘ 판정: 합격</td></tr>
+      <tr><td>이현장 · 90 · 35</td><td class="m">ⓘ 이현장 / 필기 90 · 실기 35<br>ⓘ 평균 62.5점 · D등급<br>⚠ 판정: 불합격 (과락: 실기 35점)</td></tr>
+      <tr><td>박안전 · 60 · 55</td><td class="m">ⓘ 박안전 / 필기 60 · 실기 55<br>ⓘ 평균 57.5점 · F등급<br>⚠ 판정: 불합격 (평균 미달)</td></tr>
+      <tr><td>최점검 · 105 · 70</td><td class="m">⛔ 점수는 0~100 사이여야 해요 (필기 105)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>시작 코드</h2>
+  <p>그대로 복사해서 <code class="i">// TODO</code> 자리를 채워요. 파일 이름과 class 이름이 같아야 해요.</p>
+  <div class="way main">
+    <div class="way-head"><span class="badge">①</span><h3>UnitConverter.cs</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class UnitConverter : MonoBehaviour
+{
+    public int mode = 1;        // 1: 압력, 2: 온도, 3: 길이
+    public float value = 3.2f;  // 바꿀 값
+
+    void Start()
+    {
+        // TODO 1: mode가 1이면 bar → psi 계산해서 찍기
+        // TODO 2: mode가 2이면 ℃ → ℉ (9 / 5 를 조심!)
+        // TODO 3: mode가 3이면 음수 검사 후 mm → inch
+        // TODO 4: 그 밖의 mode는 LogWarning
+    }
+}</pre>
+  </div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">②</span><h3>GradeJudge.cs</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class GradeJudge : MonoBehaviour
+{
+    public string traineeName = "김훈련";
+    public int written = 80;     // 필기
+    public int practical = 75;   // 실기
+
+    void Start()
+    {
+        // TODO 1: 점수 범위 검사 (틀리면 LogError 찍고 return;)
+        // TODO 2: 첫 줄 찍기 (이름 / 필기 · 실기)
+        // TODO 3: 평균 구하기 (float!), 등급 정하기
+        // TODO 4: 과락 → 평균 미달 → 합격 순서로 판정
+    }
+}</pre>
+  </div>
+  <div class="secret">
+    <h3>힌트: 중간에 멈추기</h3>
+    <p>Start 안에서 <code class="i">return;</code>을 만나면 그 아래 코드는 실행하지 않고 끝나요. 점수가 잘못됐을 때 쓰세요. 평균을 "77.5"로 찍으려면 <code class="i">avg.ToString("F1")</code>.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>결과 확인기</h2>
+  <p>내 프로그램과 같은 값을 넣어 보세요. 아래 Console과 <b>글자 하나까지</b> 같으면 맞게 만든 거예요.</p>
+  <div class="lab">
+    <h4>① 단위 변환</h4>
+    <div class="lab-row"><label for="uc-m">mode</label><input id="uc-m" type="number" value="1" style="width:5em"><label for="uc-v">value</label><input id="uc-v" type="number" value="3.2" step="0.1" style="width:7em"></div>
+    <div class="ucon" id="uc-con" role="log" aria-label="단위 변환 Console"></div>
+  </div>
+  <div class="lab">
+    <h4>② 성적 판정</h4>
+    <div class="lab-row"><label for="gj-n">Trainee Name</label><input id="gj-n" type="text" value="김훈련" maxlength="10" style="width:8em"></div>
+    <div class="lab-row"><label for="gj-w">Written</label><input id="gj-w" type="number" value="80" style="width:5em"><label for="gj-p">Practical</label><input id="gj-p" type="number" value="75" style="width:5em"></div>
+    <div class="ucon" id="gj-con" role="log" aria-label="성적 판정 Console"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> mode 1, 2, 3을 모두 넣어 보고 확인기와 결과가 같아요</label></li>
+    <li><label><input type="checkbox"> ℃ → ℉에서 100을 넣으면 212.00이 나와요 (132.00이면 9 / 5 문제)</label></li>
+    <li><label><input type="checkbox"> mode 4, mode 3에 음수를 넣으면 노란 경고가 나와요</label></li>
+    <li><label><input type="checkbox"> 성적 판정 표의 4가지 입력을 모두 넣어 봤어요</label></li>
+    <li><label><input type="checkbox"> 점수가 범위를 벗어나면 등급·판정 줄이 <b>찍히지 않아요</b></label></li>
+    <li><label><input type="checkbox"> 40, 60, 90처럼 경계에 걸친 점수도 넣어 봤어요</label></li>
+    <li><label><input type="checkbox"> 변수 이름만 보고 무슨 값인지 알 수 있어요 (a, b, x 금지)</label></li>
+    <li><label><input type="checkbox"> Console에 노란 경고나 빨간 에러가 남아 있지 않아요 (일부러 낸 것 빼고)</label></li>
+  </ul>
+  <p class="lab-note">체크 표시는 이 브라우저에만 저장돼요.</p>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>단위 변환 결과</td><td class="m">20</td><td>세 변환이 모두 정확하고 소수 둘째 자리로 찍힘</td></tr>
+      <tr><td>성적 판정 결과</td><td class="m">25</td><td>평균·등급·합격 여부가 표의 예시와 같음</td></tr>
+      <tr><td>잘못된 입력 처리</td><td class="m">20</td><td>잘못된 mode, 음수 길이, 범위 밖 점수, 과락을 모두 가려냄</td></tr>
+      <tr><td>읽기 쉬운 코드</td><td class="m">15</td><td>변수 이름, 들여쓰기, 필요한 곳에 주석</td></tr>
+      <tr><td>Inspector 입력</td><td class="m">10</td><td>코드를 고치지 않고 Inspector 값만 바꿔 모든 경우를 확인할 수 있음</td></tr>
+      <tr><td>학습 일지</td><td class="m">10</td><td>막힌 점과 해결 방법을 자기 말로 씀</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>학습 일지 첫 장</h2>
+  <p>매일 수업 마지막 10분에 써요. 공책, 메모장, 노션 어디든 괜찮아요. 다섯 칸만 채우면 돼요.</p>
+  <div class="journal">
+    <div><b>날짜 · 일차</b><span>예) 1월 5일 · 01주차 3일차</span></div>
+    <div><b>오늘 배운 것 3줄</b><span>예) float는 숫자 뒤에 f를 붙인다. public을 붙이면 Inspector에 칸이 생긴다.</span></div>
+    <div><b>막힌 것과 해결한 방법</b><span>예) CS0664 에러 → 메시지에 'F suffix'라고 써 있어서 3.2f로 고쳤다.</span></div>
+    <div><b>아직 모르는 것 (질문)</b><span>예) MonoBehaviour가 정확히 뭔지 모르겠다.</span></div>
+    <div><b>이해도 (1~5)</b><span>예) 4</span></div>
+  </div>
+</section>
+<div class="nextprev"><a href="w01-if.html">← 이전: 조건문</a><a href="./">목차로 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 01주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const f2=v=>(Math.round(v*100)/100).toFixed(2),f1=v=>(Math.round(v*10)/10).toFixed(1);
+  function line(box,t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;box.appendChild(d);}
+  function uc(){
+    const m=Number($('uc-m').value),v=Number($('uc-v').value)||0,c=$('uc-con');c.innerHTML='';
+    if(m===1)line(c,'ⓘ [압력] '+f2(v)+' bar = '+f2(v*14.5038)+' psi');
+    else if(m===2)line(c,'ⓘ [온도] '+f2(v)+' ℃ = '+f2(v*9/5+32)+' ℉');
+    else if(m===3){if(v<0)line(c,'⚠ 길이는 0 이상이어야 해요','w');else line(c,'ⓘ [길이] '+f2(v)+' mm = '+f2(v/25.4)+' inch');}
+    else line(c,'⚠ mode는 1(압력), 2(온도), 3(길이) 중 하나예요','w');
+  }
+  function gj(){
+    const n=$('gj-n').value,w=Math.trunc(Number($('gj-w').value)||0),p=Math.trunc(Number($('gj-p').value)||0),c=$('gj-con');c.innerHTML='';
+    if(w<0||w>100){line(c,'⛔ 점수는 0~100 사이여야 해요 (필기 '+w+')','e');return;}
+    if(p<0||p>100){line(c,'⛔ 점수는 0~100 사이여야 해요 (실기 '+p+')','e');return;}
+    const a=(w+p)/2,g=a>=90?'A':a>=80?'B':a>=70?'C':a>=60?'D':'F';
+    line(c,'ⓘ '+n+' / 필기 '+w+' · 실기 '+p);
+    line(c,'ⓘ 평균 '+f1(a)+'점 · '+g+'등급');
+    if(w<40)line(c,'⚠ 판정: 불합격 (과락: 필기 '+w+'점)','w');
+    else if(p<40)line(c,'⚠ 판정: 불합격 (과락: 실기 '+p+'점)','w');
+    else if(a<60)line(c,'⚠ 판정: 불합격 (평균 미달)','w');
+    else line(c,'ⓘ 판정: 합격');
+  }
+  ['uc-m','uc-v'].forEach(id=>$(id).addEventListener('input',uc));
+  ['gj-n','gj-w','gj-p'].forEach(id=>$(id).addEventListener('input',gj));
+  uc();gj();
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w01-check';
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!saved[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

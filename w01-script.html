@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>첫 스크립트와 Console · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 01주차 · 2일차</div>
+  <h1>첫 스크립트와 Console<span class="sub">빈 오브젝트에 붙이고 Play</span></h1>
+  <p class="lead">C# 코드는 <b>스크립트 파일</b>에 써요. 이 파일을 씬의 오브젝트에 <b>붙여야</b> Play 때 실행돼요. 결과는 <b>Debug.Log</b>로 Console 창에 찍어요.</p>
+</header>
+<div class="hero" aria-label="스크립트를 만들고, 빈 오브젝트에 붙이고, Play를 누르면 Console에 메시지가 나와요">
+  <div class="vs">
+    <div><b>Hello.cs</b><span class="m">Debug.Log("점검을 시작합니다");</span></div>
+    <div><b>Play ▶ 하면 Console 창</b><div class="ucon"><div>ⓘ 점검을 시작합니다</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>스크립트란?</a><a href="#s2"><b>2</b>왜 붙여야 해?</a><a href="#s3"><b>3</b>따라 하기</a><a href="#s4"><b>4</b>Debug.Log와 Console</a><a href="#s5"><b>5</b>오류 메시지 읽기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>스크립트란?</h2>
+  <div class="key">C# 코드를 적어 둔 <code class="i">.cs</code> 파일이에요.<small>Unity에서는 스크립트 하나에 클래스 하나를 쓰고, 파일 이름과 클래스 이름을 똑같이 맞춰요</small></div>
+<pre class="code cs">using UnityEngine;                     // Unity 기능(Debug 등)을 쓰겠다
+
+public class Hello : MonoBehaviour     // 파일 이름도 Hello.cs
+{
+    void Start()                       // Play를 누르면 한 번 실행
+    {
+        Debug.Log("점검을 시작합니다");
+    }
+}</pre>
+  <p>지금은 <code class="i">class</code>, <code class="i">MonoBehaviour</code>가 무슨 뜻인지 몰라도 괜찮아요. 3주차에 클래스를 배우면 풀려요. 1주차에는 <b>Start의 중괄호 { } 안에 코드를 쓴다</b>는 것만 기억해요.</p>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 오브젝트에 붙여야 해?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">파일만으로는 실행 안 돼요</span><span class="e">Unity는 씬 안에 있는 것만 실행해요. 스크립트를 오브젝트에 붙여야 "이 씬에서 돌릴 코드"가 돼요.</span></div>
+    <div class="card"><span class="w">빈 오브젝트면 충분해요</span><span class="e">1~5주차는 모양 없는 빈 오브젝트(Create Empty)에 붙여요. 코드 실행만 하는 상자예요.</span></div>
+    <div class="card"><span class="w">붙이면 Inspector에 보여요</span><span class="e">붙인 스크립트는 Inspector에 칸으로 나타나요. 3일차에 여기서 값을 넣어요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>따라 하기</h2>
+  <ol class="do">
+    <li>Project 창 Assets에서 우클릭 → Create → Folder → 이름 <code class="i">Scripts</code></li>
+    <li>Scripts 폴더 안에서 우클릭 → Create → <b>Scripting → MonoBehaviour Script</b> <small>Unity 6 메뉴 이름이에요. 예전 버전은 Create → C# Script</small></li>
+    <li>이름을 <code class="i">Hello</code>로 바로 입력하고 Enter <small>이름을 나중에 바꾸면 안의 클래스 이름은 그대로라 오류가 나요. 처음에 정확히!</small></li>
+    <li>Hierarchy 창 빈 곳 우클릭 → <b>Create Empty</b> → 이름 <code class="i">Runner</code></li>
+    <li>Project 창의 Hello 파일을 Hierarchy의 Runner 위로 끌어다 놓기 <small>또는 Runner를 고르고 Inspector의 Add Component → Hello</small></li>
+    <li>Hello 파일을 두 번 눌러 코드 편집기 열기 → 위 코드를 쓰고 <b>Ctrl + S</b></li>
+    <li>Unity로 돌아와 잠깐 기다리기(오른쪽 아래 빙글빙글) → <b>Play</b> → Console 확인</li>
+  </ol>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>점검 시작 안내 찍기</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class Hello : MonoBehaviour
+{
+    void Start()
+    {
+        Debug.Log("설비 점검 훈련을 시작합니다");
+        Debug.Log("1단계: 전원 차단 확인");
+        Debug.LogWarning("보호구를 착용했는지 확인하세요");
+    }
+}</pre>
+  </div>
+  <p class="lab-note">코드는 위에서 아래로 한 줄씩 실행돼요. Console에도 이 순서대로 찍혀요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Debug.Log와 Console 창</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>함수</th><th>Console 표시</th><th>언제 써요?</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Debug.Log("…")</td><td>ⓘ 회색</td><td>값이나 진행 상황 확인</td></tr>
+      <tr><td class="m">Debug.LogWarning("…")</td><td>⚠ 노랑</td><td>이상하지만 계속 실행할 수 있을 때</td></tr>
+      <tr><td class="m">Debug.LogError("…")</td><td>⛔ 빨강</td><td>있으면 안 되는 상황</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Console 버튼</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>Clear</td><td>찍힌 메시지를 모두 지워요</td></tr>
+      <tr><td>Collapse</td><td>똑같은 메시지를 한 줄로 묶고 개수를 보여 줘요</td></tr>
+      <tr><td>Clear on Play</td><td>Play할 때마다 자동으로 지워요 (켜 두기를 추천)</td></tr>
+      <tr><td>오른쪽 아이콘 3개</td><td>로그 / 경고 / 에러 보이기 켜고 끄기. 꺼져 있으면 아무것도 안 보여요</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>오류 메시지 읽기</h2>
+  <p>빨간 에러는 무섭게 생겼지만 <b>네 부분</b>으로 정해진 모양이에요. 순서대로 읽으면 어디를 고칠지 나와요.</p>
+  <div class="anat" aria-label="오류 메시지 예시"><span class="a1">Assets/Scripts/Hello.cs</span><span class="a2">(7,47)</span>: <span class="a3">error CS1002</span>: <span class="a4">; expected</span></div>
+  <div class="legend">
+    <div><i class="a1">파일</i><span>어느 파일에서 났는지. Hello.cs</span></div>
+    <div><i class="a2">(줄,칸)</i><span>7번째 줄의 47번째 글자 근처. 편집기 왼쪽 줄 번호를 봐요</span></div>
+    <div><i class="a3">코드</i><span>오류 종류 번호. 모르겠으면 이 번호로 검색해요</span></div>
+    <div><i class="a4">설명</i><span>무엇이 잘못됐는지. "; expected" = 세미콜론이 있어야 해요</span></div>
+  </div>
+  <p>아래에서 잘못된 코드를 골라 보세요. Console에 나오는 에러와 고치는 방법을 볼 수 있어요.</p>
+  <div class="lab" id="fix">
+    <div class="lab-row"><label for="fx-sel">잘못된 코드</label><select id="fx-sel">
+      <option value="0">세미콜론을 빼먹었어요</option>
+      <option value="1">Log를 log로 썼어요</option>
+      <option value="2">따옴표를 닫지 않았어요</option>
+      <option value="3">중괄호를 하나 빼먹었어요</option>
+      <option value="4">using UnityEngine;을 지웠어요</option>
+    </select></div>
+    <pre class="code cs" id="fx-code"></pre>
+    <div class="ucon" id="fx-con" role="log" aria-label="Console 창"></div>
+    <div class="lab-row"><button type="button" id="fx-btn">고치는 방법 보기</button></div>
+    <div class="verdict ok" id="fx-ans" hidden></div>
+  </div>
+  <p class="lab-note">에러가 여러 개 나오면 <b>맨 위 에러부터</b> 고쳐요. 하나를 고치면 아래 에러가 같이 사라지는 경우가 많아요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">void Start()
+{
+    Debug.Log("A");
+    Debug.Log("B");
+    Debug.Log("A");
+}</pre><p>Console에 몇 줄이 찍힐까요? Collapse를 켜면요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>보통은 <b>3줄</b>(A, B, A)이에요. Collapse를 켜면 같은 메시지를 묶어서 <b>A (2), B (1)</b> 두 줄로 보여요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">오류 읽기</span></div><pre class="code">Assets/Scripts/Check.cs(12,9): error CS0103: The name 'debug' does not exist in the current context</pre><p>어느 파일 몇 번째 줄을 보고, 무엇을 고쳐야 할까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>Check.cs 12번째 줄</b>이에요. <code class="i">debug</code>라는 이름이 없대요. C#은 대소문자를 구분하니까 <code class="i">Debug</code>로 고쳐요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">원인 찾기</span></div><p>스크립트를 잘 썼는데 Play를 눌러도 Console에 아무것도 안 나와요. 에러도 없어요. 의심할 것 두 가지는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>① 스크립트를 <b>오브젝트에 안 붙였어요</b>. Runner를 골라 Inspector에 Hello가 있는지 봐요. ② Console 오른쪽 위 <b>로그 아이콘이 꺼져</b> 있어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>Hello 스크립트를 Runner에 <b>두 번</b> 붙이고 Play하면 Console에는 어떻게 나올까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Start가 <b>두 번</b> 실행돼서 메시지가 두 번씩 찍혀요. 붙인 개수만큼 따로 실행돼요. 메시지가 이유 없이 두 번 나오면 중복으로 붙였는지 확인해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">스크립트를 끌어다 놓으면 거부돼요</span><span class="msg">Can't add script component 'Hello' because the script class cannot be found. Make sure that there are no compile errors and that the file name and class name match.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>① 어딘가에 빨간 에러가 남아 있거나, ② 파일 이름과 <code class="i">class</code> 뒤 이름이 달라요.</span></div>
+      <div class="row"><b>어떻게?</b><span>Console의 에러를 먼저 없애요. 그다음 파일 이름 <code class="i">Hello.cs</code>와 <code class="i">public class Hello</code>가 글자 하나까지 같은지 봐요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Play 버튼이 안 눌려요</span><span class="msg">All compiler errors have to be fixed before you can enter playmode!</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>빨간 에러가 하나라도 있으면 Unity는 실행하지 않아요.</span></div>
+      <div class="row"><b>어떻게?</b><span>Console의 맨 위 빨간 줄부터 고쳐요. 줄을 두 번 누르면 그 코드로 이동해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">고쳤는데 결과가 그대로예요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>코드 편집기에서 <b>저장하지 않았어요</b>. 탭 이름 옆에 ● 표시가 있으면 저장 안 된 상태예요.</span></div>
+      <div class="row"><b>어떻게?</b><span>Ctrl + S로 저장하고 Unity로 돌아와 오른쪽 아래 로딩이 끝난 뒤 Play해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">한글이 깨져서 나와요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>코드 편집기에서 파일 인코딩을 <b>UTF-8</b>로 저장해요. Visual Studio는 파일 → 다른 이름으로 저장 → 저장 옆 화살표 → 인코딩하여 저장.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w01-variable.html"><span class="when">01주차 3일차</span><span class="what">변수와 자료형</span><span class="why">값을 담아 두고 Inspector에서 바꾸기</span></a>
+    <a class="lk" href="w01-operator.html"><span class="when">01주차 4일차</span><span class="what">연산자</span><span class="why">값을 계산해서 Console에 찍기</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w01-unity.html">← 이전: Unity와 에디터 창</a><a href="w01-variable.html">다음: 변수와 자료형 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 01주차 · 첫 스크립트와 Console</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const C=[
+    {code:'void Start()\n{\n    Debug.Log("점검을 시작합니다")\n}',err:'Assets/Scripts/Hello.cs(7,39): error CS1002: ; expected',fix:'문장 끝에 세미콜론 ; 을 붙여요. C#의 모든 문장은 ; 로 끝나요.'},
+    {code:'void Start()\n{\n    Debug.log("점검을 시작합니다");\n}',err:"Assets/Scripts/Hello.cs(7,15): error CS0117: 'Debug' does not contain a definition for 'log'",fix:'Debug.Log 로 고쳐요. C#은 대소문자를 구분해요. 편집기 자동 완성(Tab)을 쓰면 안 틀려요.'},
+    {code:'void Start()\n{\n    Debug.Log("점검을 시작합니다);\n}',err:'Assets/Scripts/Hello.cs(7,19): error CS1010: Newline in constant',fix:'글자는 큰따옴표로 열고 닫아요. "점검을 시작합니다" 처럼 닫는 따옴표를 넣어요.'},
+    {code:'void Start()\n{\n    Debug.Log("점검을 시작합니다");\n',err:'Assets/Scripts/Hello.cs(10,2): error CS1513: } expected',fix:'여는 { 와 닫는 } 개수를 맞춰요. 에러 줄 번호가 파일 맨 끝을 가리키면 중괄호를 의심해요.'},
+    {code:'public class Hello : MonoBehaviour\n{\n    void Start()\n    {\n        Debug.Log("점검을 시작합니다");\n    }\n}',err:"Assets/Scripts/Hello.cs(1,22): error CS0246: The type or namespace name 'MonoBehaviour' could not be found (are you missing a using directive or an assembly reference?)",fix:'파일 맨 위에 using UnityEngine; 을 다시 넣어요. Debug와 MonoBehaviour는 UnityEngine 안에 있어요.'}
+  ];
+  function show(){const c=C[+$('fx-sel').value];$('fx-code').innerHTML=window.hlC(c.code,true);
+    $('fx-con').innerHTML='';const d=document.createElement('div');d.className='e';d.textContent='⛔ '+c.err;$('fx-con').appendChild(d);
+    $('fx-ans').hidden=true;$('fx-ans').textContent=c.fix;}
+  $('fx-sel').addEventListener('change',show);
+  $('fx-btn').addEventListener('click',()=>{$('fx-ans').hidden=false;});
+  show();
+});
+</script></body>
+</html>

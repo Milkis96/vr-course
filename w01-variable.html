@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>변수와 자료형 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 01주차 · 3일차</div>
+  <h1>변수와 자료형<span class="sub">Inspector로 값 넣기</span></h1>
+  <p class="lead">변수는 값을 담아 두는 <b>이름 붙은 칸</b>이에요. 칸마다 담을 수 있는 종류(<b>자료형</b>)가 정해져 있어요. 변수 앞에 <code class="i">public</code>을 붙이면 Inspector에 입력 칸이 생겨요.</p>
+</header>
+<div class="hero" aria-label="코드의 변수가 Inspector의 입력 칸이 돼요">
+  <div class="vs">
+    <div><b>코드</b><span class="m">public float pressure = 3.2f;</span></div>
+    <div><b>Inspector</b><div class="insp"><div class="f"><span>Pressure</span><input value="3.2" readonly aria-label="Pressure 예시"></div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>변수란?</a><a href="#s2"><b>2</b>왜 Inspector로?</a><a href="#s3"><b>3</b>쓰는 법</a><a href="#s4"><b>4</b>자료형 종류</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>변수란?</h2>
+  <div class="key">값을 담아 두고 이름으로 꺼내 쓰는 칸이에요.<small>자료형 이름 = 값; 순서로 만들어요. 예) int count = 3;</small></div>
+<pre class="code cs">int checkCount = 3;          // 정수 칸 checkCount에 3을 담아요
+Debug.Log(checkCount);       // 3
+checkCount = 5;              // 새 값으로 바꿔요 (자료형은 처음에만 써요)
+Debug.Log(checkCount);       // 5</pre>
+  <p>훈련 시뮬레이터 안에는 변수가 가득해요. 점검한 항목 수, 남은 시간, 압력 값, 통과 여부, 훈련생 이름이 모두 변수예요.</p>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 Inspector로 값을 넣어요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">코드를 안 고쳐도 돼요</span><span class="e">입력값을 바꿀 때마다 코드를 고치면 저장하고 기다리는 시간이 생겨요. Inspector에서 바꾸고 바로 Play해요.</span></div>
+    <div class="card"><span class="w">1~3주차의 입력 창이에요</span><span class="e">콘솔 프로그램의 키보드 입력 대신, Inspector 칸에 값을 넣고 Console로 결과를 봐요.</span></div>
+    <div class="card"><span class="w">실무도 이렇게 해요</span><span class="e">제한 시간, 기준 압력 같은 수치를 기획자나 교관이 Inspector에서 조정해요. 개발자는 칸을 열어 두는 거예요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>쓰는 법</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>훈련생 정보 받기</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class Trainee : MonoBehaviour
+{
+    public string traineeName = "김훈련";   // Inspector 칸: Trainee Name
+    public int age = 24;
+    public float height = 172.5f;          // float는 숫자 뒤에 f
+    public bool hasSafetyTraining = false; // 체크 박스가 돼요
+
+    void Start()
+    {
+        Debug.Log("이름: " + traineeName);
+        Debug.Log("나이: " + age);
+        Debug.Log($"키: {height}cm");
+        Debug.Log("안전 교육 이수: " + hasSafetyTraining);
+    }
+}</pre>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>쓰는 법</th><th>Inspector에 보여?</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td class="m">public int age;</td><td>보여요</td><td>1~2주차에 이렇게 써요</td></tr>
+      <tr><td class="m">[SerializeField] int age;</td><td>보여요</td><td>3주차 클래스를 배운 뒤 실무 방식으로 바꿔요</td></tr>
+      <tr><td class="m">int age;</td><td>안 보여요</td><td>스크립트 안에서만 쓰는 값</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>이름은 이렇게 지어요</h3>
+    <p>변수 이름은 소문자로 시작하고 단어가 바뀌면 대문자로 써요 (<code class="i">traineeName</code>, <code class="i">maxPressure</code>). Inspector는 이걸 알아서 띄어 써서 <b>Trainee Name</b>, <b>Max Pressure</b>로 보여 줘요. 숫자로 시작하거나 띄어쓰기, <code class="i">-</code>는 쓸 수 없어요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>자료형 종류</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>자료형</th><th>담는 것</th><th>예</th><th>시뮬레이터에서</th></tr></thead>
+    <tbody>
+      <tr><td class="m">int</td><td>정수 (약 ±21억)</td><td class="m">int count = 3;</td><td>점검 항목 수, 점수</td></tr>
+      <tr><td class="m">float</td><td>실수. 숫자 뒤에 <b>f</b></td><td class="m">float bar = 3.2f;</td><td>압력, 거리, 시간 (Unity가 주로 쓰는 실수)</td></tr>
+      <tr><td class="m">double</td><td>더 정밀한 실수</td><td class="m">double d = 3.2;</td><td>Unity에서는 잘 안 써요</td></tr>
+      <tr><td class="m">bool</td><td>true / false</td><td class="m">bool passed = true;</td><td>통과 여부, 전원 켜짐</td></tr>
+      <tr><td class="m">string</td><td>글자 여러 개. 큰따옴표</td><td class="m">string name = "김훈련";</td><td>이름, 안내 문구</td></tr>
+      <tr><td class="m">char</td><td>글자 하나. 작은따옴표</td><td class="m">char grade = 'A';</td><td>등급 한 글자</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>Inspector 칸에 값을 넣고 <b>Play</b>를 누르면 Console에 어떻게 찍히는지 볼 수 있어요. 숫자 칸에 글자를 넣거나 int 칸에 소수를 넣으면 어떻게 될까요?</p>
+  <div class="lab">
+    <div class="two">
+      <div><h4>Inspector · Trainee</h4>
+        <div class="insp" id="iv">
+          <div class="hd">▾ # Trainee (Script)</div>
+          <div class="f"><label for="iv-n">Trainee Name</label><input id="iv-n" value="김훈련" maxlength="12"></div>
+          <div class="f"><label for="iv-a">Age</label><input id="iv-a" value="24" inputmode="numeric"></div>
+          <div class="f"><label for="iv-h">Height</label><input id="iv-h" value="172.5" inputmode="decimal"></div>
+          <div class="f"><label for="iv-s">Has Safety Training</label><input id="iv-s" type="checkbox"></div>
+        </div>
+        <p class="lab-note" id="iv-msg"></p>
+      </div>
+      <div><h4>Console</h4><div class="ucon" id="iv-con" role="log" aria-label="Console 창" style="min-height:120px"><div style="color:#9ab">Play를 눌러 보세요</div></div></div>
+    </div>
+    <div class="lab-row"><button type="button" id="iv-play">▶ Play</button></div>
+  </div>
+  <p class="lab-note">진짜 Unity Inspector도 int 칸에는 정수만 들어가고, 숫자 칸에 글자를 넣으면 받아 주지 않아요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">자료형 고르기</span></div><p>다음 값에 알맞은 자료형은? ① 남은 시간 45.5초 ② 점검 완료 여부 ③ 설비 이름 "냉각 펌프" ④ 불량 개수 2개</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>① <b>float</b> ② <b>bool</b> ③ <b>string</b> ④ <b>int</b></p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">int score = 70;
+score = 85;
+score = score + 5;
+Debug.Log(score);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>90</b>이에요. 변수에는 마지막에 넣은 값만 남아요. 85에 5를 더해 다시 score에 넣었어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">고쳐 보기</span></div><pre class="code cs">public float limit = 2.5;</pre><p>빨간 에러가 나요. 고쳐 보세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><code class="i">2.5f</code>로 써요. C#에서 그냥 <code class="i">2.5</code>는 double이라 float 칸에 바로 못 넣어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>코드에 <code class="i">public int age = 24;</code>로 쓰고 Inspector에서 30으로 바꿨어요. 그 뒤 코드를 <code class="i">= 40;</code>으로 고치고 Play했어요. Console에는 몇이 찍힐까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>30</b>이에요. 한 번 붙인 스크립트는 <b>Inspector 값이 이겨요</b>. 코드의 값은 처음 붙일 때의 기본값일 뿐이에요. 코드 값으로 되돌리려면 Inspector에서 스크립트 오른쪽 ⋮ → <b>Reset</b>.</p><div class="trap">많이 틀리는 답: 40</div></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">float에 소수를 넣었더니 에러</span><span class="msg">error CS0664: Literal of type double cannot be implicitly converted to type 'float'; use an 'F' suffix to create a literal of this type</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>숫자 뒤에 <code class="i">f</code>를 붙여요. <code class="i">3.2f</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">숫자 칸에 글자를 넣었어요</span><span class="msg">error CS0029: Cannot implicitly convert type 'string' to 'int'</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span><code class="i">int age = "24";</code>처럼 따옴표가 붙으면 숫자가 아니라 글자예요.</span></div>
+      <div class="row"><b>어떻게?</b><span>숫자는 따옴표 없이 <code class="i">int age = 24;</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">값을 안 넣고 썼어요</span><span class="msg">error CS0165: Use of unassigned local variable 'total'</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>Start 안에서 만든 변수는 값을 넣기 전에 쓸 수 없어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>만들 때 처음 값을 넣어요. <code class="i">int total = 0;</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">public을 붙였는데 Inspector에 칸이 안 생겨요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>① 저장을 안 했거나 ② 다른 곳에 빨간 에러가 있어서 Unity가 코드를 새로 읽지 못했어요. ③ Start 안에 만든 변수는 public을 붙일 수 없어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>변수는 <b>Start 바깥, class 중괄호 바로 안</b>에 써요. 저장하고 Console 에러를 확인해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w01-operator.html"><span class="when">01주차 4일차</span><span class="what">연산자</span><span class="why">변수끼리 계산하고 비교하기</span></a>
+    <a class="lk" href="w01-if.html"><span class="when">01주차 5일차</span><span class="what">조건문</span><span class="why">값에 따라 다른 메시지 찍기</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w01-script.html">← 이전: 첫 스크립트와 Console</a><a href="w01-operator.html">다음: 연산자 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 01주차 · 변수와 자료형</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const last={a:'24',h:'172.5'};
+  function fixNum(el,isInt){
+    const raw=el.value.trim();let v=Number(raw);
+    if(raw===''||isNaN(v)){el.value=last[el.id.slice(3)];$('iv-msg').textContent='숫자 칸에는 글자를 넣을 수 없어서 원래 값으로 돌아갔어요.';return;}
+    if(isInt&&!Number.isInteger(v)){v=Math.trunc(v);el.value=String(v);$('iv-msg').textContent='int 칸이라 소수점 아래를 버리고 '+v+'(으)로 바꿨어요.';}
+    else $('iv-msg').textContent='';
+    last[el.id.slice(3)]=el.value;
+  }
+  $('iv-a').addEventListener('change',e=>fixNum(e.target,true));
+  $('iv-h').addEventListener('change',e=>fixNum(e.target,false));
+  $('iv-play').addEventListener('click',()=>{
+    fixNum($('iv-a'),true);fixNum($('iv-h'),false);
+    const lines=['이름: '+$('iv-n').value,'나이: '+$('iv-a').value,'키: '+Number($('iv-h').value)+'cm','안전 교육 이수: '+($('iv-s').checked?'True':'False')];
+    const c=$('iv-con');c.innerHTML='';lines.forEach(l=>{const d=document.createElement('div');d.textContent='ⓘ '+l;c.appendChild(d);});
+  });
+});
+</script></body>
+</html>

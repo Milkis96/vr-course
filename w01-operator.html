@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연산자 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 01주차 · 4일차</div>
+  <h1>연산자<span class="sub">계산하고, 비교하고, 묶기</span></h1>
+  <p class="lead">연산자는 값으로 <b>계산</b>하거나 <b>비교</b>하는 기호예요. 대부분 수학 기호와 같지만, <b>정수끼리 나누면 소수점이 사라지는 것</b>처럼 컴퓨터만의 규칙이 몇 개 있어요.</p>
+</header>
+<div class="hero" aria-label="정수끼리 나누면 소수점이 버려지고, 하나라도 실수면 소수점이 남아요">
+  <div class="vs">
+    <div><b>int끼리</b><span class="m">Debug.Log(7 / 2);</span><div class="ucon"><div>ⓘ 3</div></div></div>
+    <div><b>하나라도 float</b><span class="m">Debug.Log(7 / 2f);</span><div class="ucon"><div>ⓘ 3.5</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>연산자란?</a><a href="#s2"><b>2</b>왜 조심해?</a><a href="#s3"><b>3</b>종류</a><a href="#s4"><b>4</b>계산 순서</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>연산자란?</h2>
+  <div class="key">값을 계산하거나 비교하는 기호예요.<small>+ - * / % 는 계산, == != &lt; &gt; 는 비교, &amp;&amp; || ! 는 참·거짓 묶기</small></div>
+<pre class="code cs">public int written = 80;     // 필기 점수
+public int practical = 75;   // 실기 점수
+
+void Start()
+{
+    int total = written + practical;      // 155
+    float average = total / 2f;           // 77.5
+    bool passed = average &gt;= 70;          // true
+    Debug.Log($"합계 {total}, 평균 {average}, 합격 {passed}");
+}</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 조심해야 해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">평균이 틀려요</span><span class="e"><code class="i">155 / 2</code>는 77이에요. 0.5가 사라져서 합격선 77.5를 넘었는지 잘못 판정할 수 있어요.</span></div>
+    <div class="card"><span class="w">단위 변환이 틀려요</span><span class="e">섭씨를 화씨로 바꿀 때 <code class="i">9 / 5</code>를 먼저 계산하면 1이 돼서 결과가 완전히 달라져요.</span></div>
+    <div class="card"><span class="w">글자와 숫자가 섞여요</span><span class="e"><code class="i">"점수: " + 10 + 5</code>는 "점수: 105"예요. 글자를 만나면 그 뒤는 이어 붙이기가 돼요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>종류</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>분류</th><th>기호</th><th>예</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="5">계산</td><td class="m">+ - *</td><td class="m">3 * 4</td><td class="m">12</td></tr>
+      <tr><td class="m">/</td><td class="m">7 / 2 · 7f / 2</td><td class="m">3 · 3.5</td></tr>
+      <tr><td class="m">%</td><td class="m">7 % 2</td><td class="m">1 (나머지)</td></tr>
+      <tr><td class="m">+= -= *= /=</td><td class="m">score += 10;</td><td>score = score + 10 과 같아요</td></tr>
+      <tr><td class="m">++ --</td><td class="m">count++;</td><td>1 늘리기 / 1 줄이기</td></tr>
+      <tr><td rowspan="2">비교</td><td class="m">== !=</td><td class="m">3 == 3 · 3 != 3</td><td class="m">true · false</td></tr>
+      <tr><td class="m">&lt; &gt; &lt;= &gt;=</td><td class="m">80 &gt;= 70</td><td class="m">true</td></tr>
+      <tr><td rowspan="3">논리</td><td class="m">&amp;&amp;</td><td class="m">a &gt;= 40 &amp;&amp; b &gt;= 40</td><td>둘 다 참이어야 참 (그리고)</td></tr>
+      <tr><td class="m">||</td><td class="m">a == 100 || b == 100</td><td>하나만 참이어도 참 (또는)</td></tr>
+      <tr><td class="m">!</td><td class="m">!passed</td><td>참 ↔ 거짓 뒤집기</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>= 와 == 는 달라요</h3>
+    <p><code class="i">=</code>는 "오른쪽 값을 왼쪽 칸에 <b>넣어라</b>", <code class="i">==</code>는 "두 값이 <b>같냐?</b>"예요. 비교할 때 <code class="i">=</code>를 하나만 쓰면 에러가 나요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>계산 순서</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>먼저</th><th>연산자</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="m">( ) 괄호</td></tr>
+      <tr><td>2</td><td class="m">! ++ --</td></tr>
+      <tr><td>3</td><td class="m">* / %</td></tr>
+      <tr><td>4</td><td class="m">+ -</td></tr>
+      <tr><td>5</td><td class="m">&lt; &gt; &lt;= &gt;=</td></tr>
+      <tr><td>6</td><td class="m">== !=</td></tr>
+      <tr><td>7</td><td class="m">&amp;&amp; 그다음 ||</td></tr>
+      <tr><td>8</td><td class="m">= += -=</td></tr>
+    </tbody></table></div>
+  <p>같은 순위끼리는 <b>왼쪽부터</b> 계산해요. 헷갈리면 외우지 말고 <b>괄호</b>를 쳐요. 괄호는 읽는 사람에게도 친절해요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>두 값의 자료형을 바꿔 보세요. 특히 <b>int / int</b>일 때 나누기 결과를 봐요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="op-a">a</label><input id="op-a" type="number" value="7" style="width:6em"><select id="op-at" aria-label="a의 자료형"><option>int</option><option>float</option></select></div>
+    <div class="lab-row"><label for="op-b">b</label><input id="op-b" type="number" value="2" style="width:6em"><select id="op-bt" aria-label="b의 자료형"><option>int</option><option>float</option></select></div>
+    <pre class="code cs" id="op-code"></pre>
+    <div class="ucon" id="op-con" role="log" aria-label="Console 창"></div>
+  </div>
+  <p class="lab-note">int끼리 계산하면 결과도 int, 한쪽이라도 float면 결과가 float예요. 0으로 나누면 int는 에러(DivideByZeroException), float는 Infinity가 나와요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">Debug.Log(17 / 5);
+Debug.Log(17 % 5);
+Debug.Log(17 / 5f);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>3</b>, <b>2</b>, <b>3.4</b>예요. 17을 5로 나누면 몫 3, 나머지 2예요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">public float celsius = 100f;
+...
+float f1 = celsius * 9 / 5 + 32;
+float f2 = 9 / 5 * celsius + 32;</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p>f1은 <b>212</b>, f2는 <b>132</b>예요. f2는 왼쪽부터 <code class="i">9 / 5</code>를 먼저 계산하는데 int끼리라 1이 돼요. 1 × 100 + 32 = 132. <code class="i">9f / 5f</code>로 쓰면 안전해요.</p><div class="trap">1주차 과제의 단위 변환에서 그대로 나와요</div></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">int written = 80, practical = 35;
+bool pass = (written + practical) / 2 &gt;= 60 &amp;&amp; practical &gt;= 40;
+Debug.Log(pass);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>False</b>예요. 평균은 57이라 60보다 작고, 실기도 40 미만(과락)이에요. &amp;&amp;는 둘 다 참이어야 참이에요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">int count = 5;
+count += 3;
+count++;
+count *= 2;
+Debug.Log(count);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>18</b>이에요. 5 → 8 → 9 → 18</p></div></details></div>
+  <div class="q"><div class="q-head"><b>5번</b><span class="q-type hard">도전</span></div><p>초 단위 시간 <code class="i">int seconds = 135;</code>를 "2분 15초"로 찍으려면?</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">int min = seconds / 60;   // 2
+int sec = seconds % 60;   // 15
+Debug.Log($"{min}분 {sec}초");</pre><p>정수 나누기와 나머지는 이렇게 시간, 개수 나누기에 쓸모가 많아요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">평균에 소수점이 안 나와요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span><code class="i">total / 2</code>가 int끼리 나누기예요. float 칸에 넣어도 이미 소수점이 버려진 뒤예요.</span></div>
+      <div class="row"><b>어떻게?</b><span><code class="i">total / 2f</code> 또는 <code class="i">(float)total / 2</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">계산 결과를 int에 넣으려니 에러</span><span class="msg">error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?)</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>float를 int에 넣으면 소수점이 사라지니까 C#이 "정말 버릴 거야?"라고 물어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>버려도 되면 <code class="i">(int)average</code>, 반올림하려면 <code class="i">Mathf.RoundToInt(average)</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">글자에서 숫자를 뺐더니 에러</span><span class="msg">error CS0019: Operator '-' cannot be applied to operands of type 'string' and 'int'</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>글자에는 <code class="i">+</code>(이어 붙이기)만 돼요.</span></div>
+      <div class="row"><b>어떻게?</b><span>계산을 먼저 괄호로 묶어요. <code class="i">"남은 수: " + (total - done)</code></span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Play하자마자 빨간 에러</span><span class="msg">DivideByZeroException: Attempted to divide by zero.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>Inspector의 나누는 값이 0이에요. 코드 오류가 아니라 실행 중 오류라서 Play 때 나와요.</span></div>
+      <div class="row"><b>어떻게?</b><span>Inspector 값을 확인해요. 5일차에 배우는 if로 "0이면 나누지 않기"를 넣을 수 있어요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w01-if.html"><span class="when">01주차 5일차</span><span class="what">조건문</span><span class="why">비교 결과로 다른 일을 하기</span></a>
+    <a class="lk" href="w01-task.html"><span class="when">01주차 과제</span><span class="what">단위 변환·성적 판정</span><span class="why">오늘 배운 계산을 그대로 써요</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w01-variable.html">← 이전: 변수와 자료형</a><a href="w01-if.html">다음: 조건문 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 01주차 · 연산자</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function fmt(v,isF){if(!isF)return String(v);if(!isFinite(v))return v>0?'Infinity':(v<0?'-Infinity':'NaN');return String(Math.round(v*1e6)/1e6);}
+  function lit(v,t){return t==='float'?(String(v)+'f'):String(Math.trunc(v));}
+  function run(){
+    const at=$('op-at').value,bt=$('op-bt').value;
+    let a=Number($('op-a').value)||0,b=Number($('op-b').value)||0;
+    if(at==='int')a=Math.trunc(a);if(bt==='int')b=Math.trunc(b);
+    const isF=at==='float'||bt==='float';
+    $('op-code').innerHTML=window.hlC(at+' a = '+lit(a,at)+';\n'+bt+' b = '+lit(b,bt)+';\nDebug.Log(a + b);\nDebug.Log(a - b);\nDebug.Log(a * b);\nDebug.Log(a / b);\nDebug.Log(a % b);\nDebug.Log(a > b);',true);
+    const out=[[fmt(a+b,isF)],[fmt(a-b,isF)],[fmt(a*b,isF)]];
+    const c=$('op-con');c.innerHTML='';
+    const add=(t,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;c.appendChild(d);};
+    out.forEach(o=>add('ⓘ '+o[0]));
+    if(!isF&&b===0){add('⛔ DivideByZeroException: Attempted to divide by zero.','e');return;}
+    add('ⓘ '+(isF?fmt(a/b,true):String(Math.trunc(a/b)))+(!isF&&a%b!==0?'   ← 소수점 아래가 버려졌어요':''),!isF&&a%b!==0?'w':'');
+    add('ⓘ '+(isF?fmt(a%b,true):String(a%b)));
+    add('ⓘ '+(a>b?'True':'False'));
+  }
+  ['op-a','op-b','op-at','op-bt'].forEach(id=>$(id).addEventListener('input',run));
+  run();
+});
+</script></body>
+</html>
