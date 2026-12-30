@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>핸드 트래킹 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 18주차 · 2일차</div>
+  <h1>핸드 트래킹<span class="sub">XR Hands 설정, 손으로 Poke·집기, 핀치 판정, 제스처</span></h1>
+  <p class="lead">Quest는 카메라로 손을 추적해요. 컨트롤러를 내려놓으면 손이 바로 나타나고, 손가락으로 버튼을 누르고 집을 수 있어요. 의료·간호처럼 "손 모양"이 중요한 훈련에서 특히 쓸모 있어요. 다만 <b>정확도와 피로</b>는 컨트롤러보다 불리하니, 무엇을 손으로 하게 할지 골라야 해요.</p>
+</header>
+<div class="hero" aria-label="엄지와 검지 끝 거리가 가까워지면 핀치로 판정해요">
+  <div class="vs">
+    <div><b>손 관절 26개</b><span class="m">XRHandSubsystem · 관절마다 Pose</span></div>
+    <div><b>핀치</b><span class="m">ThumbTip ↔ IndexTip 거리 &lt; 2 cm → 집기·누르기</span><div class="ucon"><div>ⓘ 손바닥 위로 → 손 메뉴 표시</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>XR Hands</a><a href="#s2"><b>2</b>언제 손을 써?</a><a href="#s3"><b>3</b>설정하기</a><a href="#s4"><b>4</b>관절 읽기 코드</a><a href="#s5"><b>5</b>핀치 판정 해 보기</a><a href="#s6"><b>6</b>제스처</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>XR Hands</h2>
+  <div class="key">OpenXR 손 추적 데이터를 Unity에서 관절 단위로 꺼내 주는 패키지예요. XRI의 Poke·Near-Far Interactor를 손에 붙이면 컨트롤러와 같은 방식으로 상호작용해요.<small>패키지: com.unity.xr.hands · XRI 샘플: Hands Interaction Demo</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>언제 손을 써요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>상황</th><th>손</th><th>컨트롤러</th></tr></thead>
+    <tbody>
+      <tr><td>버튼·키패드 누르기</td><td>◎ 자연스러움</td><td>○</td></tr>
+      <tr><td>작은 부품 집기</td><td>○ (핀치)</td><td>◎ 그립이 확실</td></tr>
+      <tr><td>무거운 레버·던지기</td><td>△ 힘·햅틱이 없음</td><td>◎</td></tr>
+      <tr><td>먼 거리 이동</td><td>△ 제스처 텔레포트</td><td>◎ 스틱</td></tr>
+      <tr><td>전시·체험 (처음 써 보는 사람)</td><td>◎ 설명이 거의 필요 없음</td><td>△ 버튼 설명 필요</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">손에는 진동이 없어요. 손으로 누를 때는 소리 + 버튼이 들어가는 모습(Poke Follow Affordance) + 색 변화로 "눌렸다"를 알려 줘요.</p>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>설정하기</h2>
+  <ol class="do">
+    <li>Package Manager → <b>XR Hands</b> 설치 → Samples의 <b>HandVisualizer</b> 가져오기</li>
+    <li>XR Interaction Toolkit Samples → <b>Hands Interaction Demo</b> 가져오기 (Starter Assets 필요)</li>
+    <li>Project Settings → XR Plug-in Management → OpenXR (Android 탭, 링크 테스트는 Windows 탭도) → <b>Hand Tracking Subsystem</b> 켜기 · <b>Meta Hand Tracking Aim</b> 켜기 (핀치 레이저 방향)</li>
+    <li>Interaction Profiles에 <b>Hand Interaction Profile</b> 추가 (손 핀치를 입력 액션으로 받음)</li>
+    <li>씬의 XR Origin을 Hands Interaction Demo의 <b>XR Origin Hands (XR Rig)</b> 프리팹으로 바꾸기 → 컨트롤러와 손이 자동 전환돼요</li>
+    <li>Project Validation(⚠ 아이콘)에 뜨는 항목을 Fix · 빌드 후 Quest 설정 → 이동 추적 → 손 추적이 켜져 있는지 확인</li>
+  </ol>
+  <div class="secret">
+    <h3>시뮬레이터로 손 테스트</h3>
+    <p>XRI 3.5의 XR Interaction Simulator는 XR Hands 1.8 이상과 함께 쓰면 시뮬레이션 손을 지원해요. 손 모양(핀치, 주먹, 가리키기)을 키보드로 바꿔 가며 Poke와 집기를 미리 확인할 수 있어요. 손 떨림·가림 같은 실제 문제는 기기에서만 보여요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>관절 읽기 코드</h2>
+<pre class="code cs">using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR.Hands;
+
+public class PinchDetector : MonoBehaviour
+{
+    public Handedness hand = Handedness.Right;
+    public float pinchOn = 0.020f;    // 2.0 cm보다 가까우면 핀치 시작
+    public float pinchOff = 0.035f;   // 3.5 cm보다 멀어져야 핀치 끝 (히스테리시스)
+    public bool IsPinching { get; private set; }
+
+    XRHandSubsystem subsystem;
+    static readonly List&lt;XRHandSubsystem&gt; found = new();
+
+    void Update()
+    {
+        if (subsystem == null || !subsystem.running)
+        {
+            SubsystemManager.GetSubsystems(found);
+            subsystem = found.Count &gt; 0 ? found[0] : null;
+            if (subsystem == null) return;
+        }
+
+        XRHand h = hand == Handedness.Right ? subsystem.rightHand : subsystem.leftHand;
+        if (!h.isTracked) { IsPinching = false; return; }   // 손이 안 보이면 놓은 것으로
+
+        if (h.GetJoint(XRHandJointID.ThumbTip).TryGetPose(out Pose thumb) &amp;&amp;
+            h.GetJoint(XRHandJointID.IndexTip).TryGetPose(out Pose index))
+        {
+            float d = Vector3.Distance(thumb.position, index.position);   // XR Origin 기준 공간
+            if (!IsPinching &amp;&amp; d &lt; pinchOn) IsPinching = true;
+            else if (IsPinching &amp;&amp; d &gt; pinchOff) IsPinching = false;
+        }
+    }
+}</pre>
+  <p>XRI를 쓰면 직접 판정하지 않아도 Hand Interaction Profile의 핀치 값이 Select 입력이 돼요. 이 코드는 "핀치 중에만 측정 도구 켜기"처럼 <b>XRI 밖의 기능</b>을 손에 연결할 때 써요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>핀치 판정 해 보기</h2>
+  <p>손가락 거리 슬라이더를 천천히 움직이거나 "손 떨림"을 켜 보세요. 기준값이 하나일 때와 히스테리시스(시작·끝 기준이 다름)일 때 핀치가 몇 번 끊기는지 비교해요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="pn-d">엄지–검지 거리</label><input id="pn-d" type="range" min="0" max="60" value="40"><span class="val" id="pn-dv"></span><label><input type="checkbox" id="pn-shake"> 손 떨림 ±4 mm</label></div>
+    <div class="lab-row"><label><input type="radio" name="pn-m" value="one"> 기준 하나 (2.5 cm)</label><label><input type="radio" name="pn-m" value="hys" checked> 히스테리시스 (2.0 / 3.5 cm)</label><button type="button" id="pn-reset">횟수 초기화</button></div>
+    <canvas id="pn-cv" width="600" height="120" style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="거리와 핀치 상태 그래프"></canvas>
+    <div class="verdict ok" id="pn-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>제스처</h2>
+  <p>XR Hands의 <b>Gestures</b> 샘플에는 손 모양(XR Hand Shape: 손가락마다 굽힘 정도)과 손 방향(XR Hand Pose: 손바닥이 위/사용자 쪽 등)을 에셋으로 만들고, <b>Static Hand Gesture</b> 컴포넌트가 그 모양이 되면 이벤트를 보내 주는 예제가 있어요.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제스처</th><th>쓰임</th><th>주의</th></tr></thead>
+    <tbody>
+      <tr><td>손바닥 위로 + 펴기</td><td>손 메뉴 열기 (과제에서 사용)</td><td>머리 쪽을 볼 때만 (일하다 실수로 열림 방지)</td></tr>
+      <tr><td>엄지 척</td><td>단계 확인 ("이상 없음")</td><td>0.3초 이상 유지해야 인정</td></tr>
+      <tr><td>주먹</td><td>잡은 도구 고정</td><td>손이 가려지면 오인식</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">제스처는 많을수록 외우기 힘들어요. 훈련 앱 하나에 2~3개가 적당해요.</p>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Quest에서 컨트롤러를 내려놔도 손이 안 나와요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Quest 설정의 손 추적 켜기, OpenXR Hand Tracking Subsystem 켜기, XR Origin Hands 프리팹 사용 여부 확인. 밝은 곳에서 손을 시야 안에 두기.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">핀치가 자꾸 끊겨서 잡은 물건이 떨어져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>시작·끝 기준을 다르게(히스테리시스), 손이 잠깐 추적을 잃어도 0.2초는 유지. 위 실험 참고.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w18-fade-audio.html"><span class="when">18주차 3일차</span><span class="what">씬 전환 페이드와 공간 오디오</span><span class="why">불편하지 않게 넘어가고, 소리로 위치 알리기</span></a></div>
+</section>
+<div class="nextprev"><a href="w18-world-ui.html">← 이전: 월드 스페이스 UI</a><a href="w18-fade-audio.html">다음: 페이드와 공간 오디오 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 18주차 · 핸드 트래킹</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),cv=$('pn-cv'),g=cv.getContext('2d');let hist=[],on=false,cnt=0,t=0;
+  $('pn-reset').addEventListener('click',()=>{cnt=0;});
+  function step(){t++;const base=+$('pn-d').value,shake=$('pn-shake').checked?(Math.sin(t*0.9)*3+Math.sin(t*2.3)*1.5):0,d=Math.max(0,base+shake);
+    const mode=document.querySelector('input[name=pn-m]:checked').value;let n=on;
+    if(mode==='one')n=d<25;else{if(!on&&d<20)n=true;else if(on&&d>35)n=false;}
+    if(n&&!on)cnt++;on=n;hist.push([d,on]);if(hist.length>150)hist.shift();
+    g.clearRect(0,0,600,120);const y=v=>110-v/60*100;
+    g.strokeStyle='#bbb';g.setLineDash([4,4]);(mode==='one'?[25]:[20,35]).forEach(v=>{g.beginPath();g.moveTo(0,y(v));g.lineTo(600,y(v));g.stroke();});g.setLineDash([]);
+    hist.forEach((h,i)=>{if(h[1]){g.fillStyle='rgba(45,99,166,.15)';g.fillRect(i*4,0,4,120);}});
+    g.strokeStyle='#2d63a6';g.lineWidth=2;g.beginPath();hist.forEach((h,i)=>{i?g.lineTo(i*4,y(h[0])):g.moveTo(0,y(h[0]));});g.stroke();
+    $('pn-dv').textContent=(base/10).toFixed(1)+' cm';const o=$('pn-out');o.className='verdict '+(cnt>3?'no':'ok');
+    o.textContent=(on?'핀치 중':'핀치 아님')+' · 핀치 시작 횟수 '+cnt+(cnt>3?' · ⚠ 너무 자주 끊겨요. 잡은 물건이 떨어지는 원인':'');setTimeout(step,60);}
+  step();
+});
+</script></body>
+</html>

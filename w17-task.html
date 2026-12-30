@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 17주차 · 과제</div>
+  <h1>17주차 과제<span class="sub">VR 조작 실습실 1단계: 부품 끼우기 + 레버로 밸브 열기</span></h1>
+  <p class="lead">VRLab에 <b>조작 실습실</b>을 만들어요. 작업대 위 공구함에서 부품을 꺼내 펌프 하우징에 <b>순서대로 끼우고</b>, 레버로 <b>밸브를 열어</b> 유량을 목표 범위에 맞추면 1단계 완료예요. 14주차 내 모델(공구 상자, 밸브 손잡이, 제어반)을 여기서 써요. 18주차에 2단계(손 메뉴, 제어판 코드 입력)를 붙이고, 24주차 3차 평가에 이 실습실을 시연해요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>실습 절차</a><a href="#s3"><b>3</b>요구사항</a><a href="#s4"><b>4</b>진행 관리 코드</a><a href="#s5"><b>5</b>테스트 기록</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>VRLab 저장소</td><td>OperationLab 씬, Interaction Layer 설정, 스크립트</td></tr>
+      <tr><td>APK</td><td>처음부터 1단계 완료까지</td></tr>
+      <tr><td>헤드셋 녹화 1분</td><td>잡기, 끼우기(오조립 한 번 포함), 레버, 완료</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>실습 절차</h2>
+  <ol class="do">
+    <li>공구 상자 뚜껑 열기 (Hinge Joint 문)</li>
+    <li>하우징 캡 분리 → 작업대 거치 소켓에 놓기</li>
+    <li>필터 장착 (규격이 다른 필터 1개를 섞어 둠) → O-링 → 캡 체결</li>
+    <li>펌프 옆 레버로 공급 밸브 열기 → 유량 60~80 L/분을 3초 유지</li>
+    <li>비상 정지 버튼(Simple Interactable)은 언제든 누를 수 있고, 누르면 밸브 유량 0 + 경고</li>
+    <li>완료 판 표시: 걸린 시간, 오조립 수, 비상 정지 사용 여부</li>
+  </ol>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>주제</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td>잡기</td><td>공구·부품 5개 이상, Attach Transform, 떨어지면 원위치</td></tr>
+      <tr><td>소켓</td><td>3개 이상, 순서 잠금(socketActive), 오조립 판정</td></tr>
+      <tr><td>Joint</td><td>레버(각도 → 0~1), 문 1개</td></tr>
+      <tr><td>햅틱</td><td>잡기·끼우기·레버 단계·경고에 서로 다른 진동</td></tr>
+      <tr><td>구조</td><td>단계는 상태 패턴(12주차), 결과는 이벤트(11주차)로 UI·소리에 전달</td></tr>
+      <tr><td>이동</td><td>16주차에 고른 기본 이동 설정 + 작업 위치 텔레포트 앵커</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>진행 관리 코드 (뼈대)</h2>
+<pre class="code cs">using UnityEngine;
+
+public enum LabStep { OpenToolbox, RemoveCap, InsertFilter, InsertORing, CloseCap, OpenValve, Done }
+
+public class LabProcedure : MonoBehaviour
+{
+    public LabStep Step { get; private set; } = LabStep.OpenToolbox;
+    public float flowHoldSeconds = 3f;
+    float flowTimer, startTime; int wrongParts; bool usedEStop;
+
+    void Start()     { startTime = Time.time; }
+    void OnEnable()  { AssemblyStep.OnStepResult += OnAssembly; }
+    void OnDisable() { AssemblyStep.OnStepResult -= OnAssembly; }
+
+    public void Advance(LabStep from)                 // 각 조작부 이벤트에서 부름
+    {
+        if (Step != from) return;                      // 순서가 아니면 무시
+        Step++;
+        Debug.Log($"단계: {Step}");
+    }
+
+    void OnAssembly(AssemblyStep s, bool ok) { if (!ok) wrongParts++; }
+
+    public void OnValve(float value01)                 // LeverReader.onValueChanged에 연결
+    {
+        if (Step != LabStep.OpenValve) return;
+        float flow = value01 * 100f;
+        flowTimer = (flow &gt;= 60f &amp;&amp; flow &lt;= 80f) ? flowTimer + Time.deltaTime : 0f;
+        // TODO: OnValve는 값이 바뀔 때만 불려요. 3초 유지 판정은 Update에서 마지막 flow로 하세요
+    }
+
+    public void EmergencyStop() { usedEStop = true; Debug.LogWarning("비상 정지"); }
+
+    // TODO: Done이 되면 결과(시간, wrongParts, usedEStop)를 완료 판에 표시
+}</pre>
+  <p class="lab-note">TODO에 일부러 함정을 남겼어요: 이벤트는 "값이 바뀔 때만" 와요. 시간을 재야 하는 판정은 Update에서 하세요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>테스트 기록</h2>
+  <p>친구 2명 이상에게 설명 없이 시켜 보고, 막힌 지점을 적어요. 막힌 곳 = 안내가 필요한 곳이에요(19주차 기획에 그대로 쓰여요).</p>
+  <div class="lab">
+    <div class="tablewrap"><table>
+      <thead><tr><th>단계</th><th>막혔나?</th><th>무엇 때문에</th></tr></thead>
+      <tbody id="tr-body"></tbody></table></div>
+    <div class="ucon" id="tr-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 잠긴 소켓에는 부품이 안 들어가요</label></li>
+    <li><label><input type="checkbox"> 틀린 필터를 끼우면 기록되고, 빼서 다시 끼울 수 있어요</label></li>
+    <li><label><input type="checkbox"> 레버가 손에서 뽑혀 나오지 않아요</label></li>
+    <li><label><input type="checkbox"> 부품을 떨어뜨려도 진행 불가 상태가 되지 않아요 (원위치)</label></li>
+    <li><label><input type="checkbox"> 비상 정지가 어느 단계에서든 동작해요</label></li>
+    <li><label><input type="checkbox"> APK에서 72fps 근처로 부드러워요 (눈으로 확인, 측정은 20주차)</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>잡기·햅틱</td><td class="m">20</td><td>Attach, 원위치, 진동 구분</td></tr>
+      <tr><td>소켓·순서</td><td class="m">30</td><td>잠금, 오조립 판정, 재시도</td></tr>
+      <tr><td>레버·문</td><td class="m">20</td><td>Joint 안정성, 각도 판정, 유지 시간</td></tr>
+      <tr><td>구조</td><td class="m">15</td><td>단계 상태, 이벤트 연결·해제</td></tr>
+      <tr><td>테스트·제출</td><td class="m">15</td><td>테스트 기록, 녹화, APK</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>토크 렌치로 볼트를 조이기 (렌치를 소켓에 끼운 상태에서 Activate 누르고 회전 누적)</li>
+    <li>두 손으로 잡아야 하는 무거운 커버 (Select Mode Multiple)</li>
+    <li>잘못된 순서로 시도하면 해당 소켓이 잠깐 빨갛게 깜빡이는 안내</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w17-lever.html">← 이전: 레버·밸브·문</a><a href="w18-world-ui.html">다음: 18주차 월드 스페이스 UI →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 17주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),steps=['공구 상자 열기','캡 분리','필터 장착','O-링 장착','캡 체결','레버로 유량 맞추기','비상 정지'],K='vr-course-w17-test';let sv={};try{sv=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+  function save(){try{localStorage.setItem(K,JSON.stringify(sv));}catch(e){}}
+  function sum(){const n=steps.filter((_,i)=>sv['c'+i]).length,o=$('tr-out');o.textContent=n?'ⓘ 막힌 단계 '+n+'개 → 안내(글자, 하이라이트, 음성)를 추가할 후보':'ⓘ 막힌 단계 없음';}
+  steps.forEach((s,i)=>{const tr=document.createElement('tr'),a=document.createElement('td');a.textContent=s;const b=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!sv['c'+i];cb.setAttribute('aria-label',s+' 막힘');
+    cb.addEventListener('change',()=>{sv['c'+i]=cb.checked;save();sum();});b.appendChild(cb);const c=document.createElement('td'),t=document.createElement('input');t.style.width='100%';t.value=sv['t'+i]||'';t.setAttribute('aria-label',s+' 이유');
+    t.addEventListener('input',()=>{sv['t'+i]=t.value;save();});c.appendChild(t);tr.append(a,b,c);$('tr-body').appendChild(tr);});sum();
+  const boxes=[...document.querySelectorAll('#chk input')],K2='vr-course-w17-check';let s2=[];try{s2=JSON.parse(localStorage.getItem(K2)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!s2[i];b.addEventListener('change',()=>{try{localStorage.setItem(K2,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

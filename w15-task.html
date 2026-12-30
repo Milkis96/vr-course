@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 15주차 · 과제</div>
+  <h1>15주차 과제<span class="sub">헤드셋에서 실행되는 첫 씬</span></h1>
+  <p class="lead">빈 프로젝트에서 직접 설정한 <b>VRLab</b> 프로젝트에 내 작업장(12·14주차 소품)을 놓고, <b>APK로 헤드셋에서 실행</b>해요. 이 프로젝트가 16~18주차 조작 실습실과 24주차 3차 평가까지 이어지는 개인 VR 프로젝트의 시작이에요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>요구사항</a><a href="#s3"><b>3</b>크기 점검 스크립트</a><a href="#s4"><b>4</b>Link vs APK 기록</a><a href="#s5"><b>5</b>기록표</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>VRLab 저장소 (GitHub)</td><td>설정이 끝난 프로젝트, VR_First 씬, README에 설정 순서 기록</td></tr>
+      <tr><td>APK (Release)</td><td>헤드셋에서 실행되는 빌드</td></tr>
+      <tr><td>헤드셋 녹화 30초</td><td>Meta Quest Developer Hub 또는 헤드셋 녹화 기능</td></tr>
+      <tr><td>Link vs APK 기록표</td><td>4~5번</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>요구사항</h2>
+  <ul class="checklist">
+    <li>빈 Universal 3D 프로젝트에서 직접 설정 (15주차 2일차 점검표 8개 모두)</li>
+    <li>XR Origin (XR Rig) + 바닥 + 작업장 소품 5개 이상 (내 모델 포함), 실제 크기</li>
+    <li>조명은 베이크 (실시간 라이트 1개 이하)</li>
+    <li>훈련생 앞 1.5 m, 눈높이에 World Space 안내판 하나 (TMP 3D 또는 Canvas 크기 0.001) — "VRLab 1단계"</li>
+    <li>3번의 크기 점검 스크립트로 소품 크기 기록</li>
+    <li>APK 실행 + 케이블 없이 걸어 다니기</li>
+  </ul>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>크기 점검 스크립트</h2>
+<pre class="code cs">using UnityEngine;
+
+// 빈 오브젝트에 붙이고 Play: 모든 Renderer의 크기를 찍어요 (VR 크기 오류 찾기)
+public class SizeReport : MonoBehaviour
+{
+    public Transform root;           // 작업장 부모
+    public float warnTaller = 2.5f;  // 이보다 크면 경고 (천장·큰 설비 제외하고 보기)
+
+    void Start()
+    {
+        foreach (Renderer r in root.GetComponentsInChildren&lt;Renderer&gt;())
+        {
+            Vector3 s = r.bounds.size;
+            string msg = $"{r.name}: 가로 {s.x:F2} · 높이 {s.y:F2} · 깊이 {s.z:F2} m";
+            if (s.y &gt; warnTaller || s.y &lt; 0.01f) Debug.LogWarning(msg + "  ← 확인");
+            else Debug.Log(msg);
+        }
+    }
+}</pre>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Link vs APK 비교 방법</h2>
+  <ol class="do">
+    <li>같은 씬을 Link Play로 1분, APK로 1분 둘러보기</li>
+    <li>APK에서 Meta Quest Developer Hub → Performance Analyzer(또는 OVR Metrics 오버레이, 20주차에 자세히)로 FPS 확인. 오늘은 눈으로 "끊김 있음/없음"만 적어도 돼요</li>
+    <li>글자 선명도, 색감, 끊김, 크기 느낌을 적기</li>
+  </ol>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>기록표</h2>
+  <div class="lab">
+    <div class="tablewrap"><table>
+      <thead><tr><th>항목</th><th>Link Play</th><th>APK</th></tr></thead>
+      <tbody id="lk-body"></tbody></table></div>
+    <div class="lab-row"><button type="button" id="lk-copy">README용 표 만들기</button></div>
+    <pre class="code" id="lk-md" aria-live="polite"></pre>
+  </div>
+  <p class="lab-note">입력한 내용은 이 브라우저에만 저장돼요. 표를 만들어 README에 붙여 넣으세요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 케이블 없이 APK가 실행돼요</label></li>
+    <li><label><input type="checkbox"> 바닥이 실제 바닥과 맞아요 (Floor 모드)</label></li>
+    <li><label><input type="checkbox"> 안내판 글자가 1.5 m에서 편하게 읽혀요</label></li>
+    <li><label><input type="checkbox"> SizeReport 경고를 모두 확인했어요</label></li>
+    <li><label><input type="checkbox"> README에 설정 순서를 내 말로 적었어요 (다음 프로젝트에서 그대로 쓰기)</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>환경 설정</td><td class="m">30</td><td>프로필, OpenXR(두 탭), XRI, Validation</td></tr>
+      <tr><td>APK 실행</td><td class="m">30</td><td>설치·실행, 녹화</td></tr>
+      <tr><td>씬 품질</td><td class="m">20</td><td>실제 크기, 베이크, 안내판 가독성</td></tr>
+      <tr><td>기록</td><td class="m">20</td><td>설정 README, Link vs APK 기록표, 크기 보고</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>11주차 시선 점검(LookInspector)을 VRLab에 옮겨 APK에서 동작</li>
+    <li>헤드셋 높이를 읽어 안내판을 사용자 눈높이에 자동 배치 (시작할 때 한 번)</li>
+    <li>Air Link로 Play 테스트 해 보고 유선과 차이 기록</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w15-build.html">← 이전: 첫 APK 빌드</a><a href="w16-input-actions.html">다음: 16주차 VR 입력 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 15주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),rows=['끊김 (있음/없음)','글자 선명도','색·밝기','크기 느낌','어지러움'],K='vr-course-w15-link';let sv={};try{sv=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+  rows.forEach((r,i)=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=r;tr.appendChild(th);
+    ['l','a'].forEach(k=>{const td=document.createElement('td'),inp=document.createElement('input');inp.type='text';inp.style.width='100%';inp.id='lk-'+k+i;inp.value=sv[inp.id]||'';inp.setAttribute('aria-label',r+(k==='l'?' Link':' APK'));
+      inp.addEventListener('input',()=>{sv[inp.id]=inp.value;try{localStorage.setItem(K,JSON.stringify(sv));}catch(e){}});td.appendChild(inp);tr.appendChild(td);});$('lk-body').appendChild(tr);});
+  $('lk-copy').addEventListener('click',()=>{let t='| 항목 | Link Play | APK |\n| --- | --- | --- |\n';rows.forEach((r,i)=>{t+='| '+r+' | '+($('lk-l'+i).value||'-')+' | '+($('lk-a'+i).value||'-')+' |\n';});$('lk-md').textContent=t;});
+  const boxes=[...document.querySelectorAll('#chk input')],K2='vr-course-w15-check';let s2=[];try{s2=JSON.parse(localStorage.getItem(K2)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!s2[i];b.addEventListener('change',()=>{try{localStorage.setItem(K2,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

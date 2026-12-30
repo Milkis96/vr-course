@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월드 스페이스 UI · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 18주차 · 1일차</div>
+  <h1>월드 스페이스 UI<span class="sub">Canvas를 공간에 두기, Ray·Poke로 누르기, 글자 크기와 거리</span></h1>
+  <p class="lead">8~9주차에 만든 제어 패널은 모니터 화면 위에 붙어 있었어요(Screen Space - Overlay). 헤드셋에서는 <b>Overlay가 보이지 않아요</b>. 패널을 공간 속 판자처럼 세우고(World Space), 레이저로 가리키거나 손가락으로 직접 눌러야 해요.</p>
+</header>
+<div class="hero" aria-label="같은 패널을 1.2 m 앞에 세우고 손가락으로 눌러요">
+  <div class="vs">
+    <div><b>9주차</b><span class="m">Screen Space - Overlay · 마우스 클릭</span></div>
+    <div><b>18주차</b><span class="m">World Space · 폭 0.6 m · 눈앞 1.2 m · Poke와 Ray</span><div class="ucon"><div>ⓘ 버튼 누름 → 짧은 진동 + 딸깍 소리</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>World Space Canvas</a><a href="#s2"><b>2</b>왜 바꿔야 해?</a><a href="#s3"><b>3</b>패널 옮기기</a><a href="#s4"><b>4</b>Ray와 Poke</a><a href="#s5"><b>5</b>글자 크기 계산</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>World Space Canvas</h2>
+  <div class="key">Canvas를 3D 오브젝트처럼 위치·회전·크기를 갖게 하는 모드예요. VR에서 UI는 전부 이것으로 만들어요.<small>Canvas Render Mode = World Space · 크기는 Scale로 맞춤 (픽셀 1개 = 1 mm면 Scale 0.001)</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 바꿔야 해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">Overlay는 안 보여요</span><span class="e">XR 카메라는 Overlay를 그리지 않아요. Screen Space - Camera도 얼굴에 붙어서 멀미가 나요.</span></div>
+    <div class="card"><span class="w">손으로 누르는 감각</span><span class="e">제어판을 실제 장비 위치에 붙이면 "제어반 앞으로 가서 누른다"가 훈련 동작이 돼요.</span></div>
+    <div class="card"><span class="w">마우스가 없어요</span><span class="e">UI 이벤트를 레이저(Ray)나 손가락(Poke)이 대신 보내야 해요. XR UI Input Module이 그 역할이에요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>9주차 패널 옮기기</h2>
+  <ol class="do">
+    <li>패널 Canvas 선택 → Render Mode <b>World Space</b> · Event Camera는 비워도 돼요(XRI가 처리)</li>
+    <li>Rect Transform: Width 600, Height 400 · Scale (0.001, 0.001, 0.001) → 실제 0.6 m × 0.4 m</li>
+    <li>위치: 제어반 앞 또는 바닥에서 1.2~1.4 m 높이, 플레이어에게서 0.6 m(Poke) 또는 1~2 m(Ray)</li>
+    <li>Canvas에 <b>Tracked Device Graphic Raycaster</b> 추가 (기존 Graphic Raycaster는 제거)</li>
+    <li>EventSystem: Standalone/Input System UI Input Module 대신 <b>XR UI Input Module</b> · 씬에 EventSystem은 하나만</li>
+    <li>Starter Assets의 Near-Far Interactor와 Poke Interactor는 UI Interaction이 기본으로 켜져 있어요. 꺼져 있으면 Enable UI Interaction 체크</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>권장값</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>Canvas Scaler</td><td>World Space에서는 Dynamic Pixels Per Unit 1~2만 사용</td><td>Scale With Screen Size는 의미가 없어요</td></tr>
+      <tr><td>버튼 크기</td><td>최소 40×40 mm (Poke), Ray는 거리 비례</td><td>손가락 끝 크기 + 떨림</td></tr>
+      <tr><td>버튼 간격</td><td>10 mm 이상</td><td>옆 버튼 잘못 누름 방지</td></tr>
+      <tr><td>패널 기울기</td><td>Poke 패널은 위로 15~30° 젖히기</td><td>책상 위 키패드처럼 손목이 편해요</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Ray와 Poke</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Ray (Near-Far Interactor)</th><th>Poke (Poke Interactor)</th></tr></thead>
+    <tbody>
+      <tr><td>조작</td><td>가리키고 트리거</td><td>손가락(컨트롤러 끝)으로 밀기</td></tr>
+      <tr><td>거리</td><td>멀리 (1~3 m)</td><td>팔 길이 안 (0.4~0.7 m)</td></tr>
+      <tr><td>장점</td><td>정확, 피로 적음</td><td>현실 동작과 같음, 손 추적과 잘 맞음</td></tr>
+      <tr><td>훈련에서</td><td>메뉴, 설정, 결과 화면</td><td>장비 제어판, 키패드, 비상 정지</td></tr>
+    </tbody></table></div>
+  <p>Poke 버튼에 "눌리는 깊이"를 주려면 Starter Assets의 <b>Poke Follow Affordance</b>(XR Poke Follow Affordance)를 버튼 비주얼에 붙여요. 손가락을 따라 버튼 면이 들어가요.</p>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+
+// UI 버튼이 눌리면 누른 손 컨트롤러에 진동 + 소리
+[RequireComponent(typeof(Button))]
+public class UIButtonFeedback : MonoBehaviour, IPointerClickHandler
+{
+    public AudioSource clickSound;
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        clickSound.Play();
+        if (eventData is TrackedDeviceEventData xr &amp;&amp; xr.interactor is Component c)
+        {
+            var haptic = c.GetComponentInParent&lt;HapticImpulsePlayer&gt;();
+            if (haptic != null) haptic.SendHapticImpulse(0.3f, 0.05f);
+        }
+    }
+}</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>글자 크기 계산</h2>
+  <p>VR 글자는 "몇 pt"가 아니라 <b>눈에서 보이는 각도</b>로 정해요. 본문은 대략 1.3° 이상(Quest 3 기준 편하게 읽힘), 제목은 2° 이상을 기준으로 잡아요. 거리를 넣으면 필요한 글자 높이와 World Space Canvas(Scale 0.001)에서의 Font Size를 계산해요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="fs-d">눈에서 패널까지</label><input id="fs-d" type="range" min="0.3" max="5" step="0.1" value="1.2"><span class="val" id="fs-dv"></span></div>
+    <div class="lab-row"><label for="fs-a">글자 각도</label><input id="fs-a" type="range" min="0.5" max="4" step="0.1" value="1.3"><span class="val" id="fs-av"></span><label for="fs-s">Canvas Scale</label><select id="fs-s"><option value="0.001" selected>0.001 (1px=1mm)</option><option value="0.002">0.002</option><option value="0.0005">0.0005</option></select></div>
+    <div class="verdict ok" id="fs-out" aria-live="polite"></div>
+    <div class="ucon"><div id="fs-prev" style="transition:font-size .2s">펌프 압력 4.2 bar · 정상</div></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>패널이 보이는데 레이저를 대도 버튼이 반응하지 않아요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Canvas에 Tracked Device Graphic Raycaster가 없거나, EventSystem에 XR UI Input Module이 없어요. 9주차 씬에서 가져온 EventSystem이 두 개인지도 확인.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">계산</span></div><p>3 m 떨어진 안내판 글자를 1.3°로 보이게 하려면 글자 높이는 대략?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>2 × 3 × tan(0.65°) ≈ 0.068 m, 약 7 cm. Scale 0.001이면 Font Size 68 정도.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">설계</span></div><p>훈련 중 "다음 단계" 안내 패널은 머리에 붙일까, 공간에 둘까?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>공간에 둬요. 머리에 고정하면 멀미와 답답함이 생겨요. 시야에서 벗어나면 천천히 따라오게(Lazy Follow) 하거나 시야 밖 알림 화살표를 써요 (19주차).</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">글자가 흐리거나 지글거려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Scale을 너무 작게(0.0001) 하고 Font Size를 크게 하지 말고 0.001 근처로. TMP 머티리얼 그대로 쓰기. 너무 멀면 각도를 키워요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">손가락이 패널을 뚫고 나가 뒤쪽 버튼까지 눌려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Poke Interactor의 Poke Depth를 줄이고 버튼 사이 간격을 넓혀요. 패널 뒤 Collider로 손을 막을 수는 없어요(손은 물리가 아님).</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w18-hands.html"><span class="when">18주차 2일차</span><span class="what">핸드 트래킹</span><span class="why">컨트롤러 없이 손으로 누르고 집기</span></a></div>
+</section>
+<div class="nextprev"><a href="w17-task.html">← 이전: 17주차 과제</a><a href="w18-hands.html">다음: 핸드 트래킹 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 18주차 · 월드 스페이스 UI</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const d=+$('fs-d').value,a=+$('fs-a').value,s=+$('fs-s').value,h=2*d*Math.tan(a/2*Math.PI/180),fs=h/s;
+    $('fs-dv').textContent=d.toFixed(1)+' m';$('fs-av').textContent=a.toFixed(1)+'°';
+    const o=$('fs-out');o.className='verdict '+(a>=1.3?'ok':'no');
+    o.textContent='글자 높이 '+(h*100).toFixed(1)+' cm → Font Size 약 '+Math.round(fs)+(a<1.3?' · ⚠ 1.3° 미만: 오래 읽기 힘들어요':' · 읽기 편함')+(d<0.5?' · ⚠ 0.5 m 안은 초점 맞추기 힘들어요':'');
+    $('fs-prev').style.fontSize=Math.max(9,Math.min(40,a*12))+'px';}
+  ['fs-d','fs-a','fs-s'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script></body>
+</html>

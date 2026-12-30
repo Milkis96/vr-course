@@ -1,0 +1,108 @@
+<!--title:XR 기초 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M6 VR 기초 · 15주차 · 1일차</div>
+  <h1>XR 기초<span class="sub">6DoF, 프레임레이트, 멀미가 생기는 이유</span></h1>
+  <p class="lead">오늘부터 헤드셋을 매일 써요. 코드보다 먼저 <b>VR이 모니터와 무엇이 다른지</b>를 몸과 숫자로 알아야 해요. 이걸 모르고 만들면 "잘 돌아가는데 쓰면 어지러운" 앱이 나와요. 훈련 시뮬레이터에서 멀미는 버그예요.</p>
+</header>
+<div class="hero" aria-label="모니터 앱은 60fps면 충분하지만 VR은 72fps 이상을 늘 지켜야 해요">
+  <div class="vs">
+    <div><b>모니터 앱</b><span class="m">60fps · 가끔 끊겨도 참을 만함 · 화면이 세상의 일부</span></div>
+    <div><b>VR 앱</b><span class="m">72/90fps 고정 · 한 번 끊김도 불쾌 · 화면이 세상 전체</span><div class="ucon"><div>ⓘ 72fps = 한 프레임 13.9 ms 안에 끝내기</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>XR이란?</a><a href="#s2"><b>2</b>6DoF</a><a href="#s3"><b>3</b>프레임레이트</a><a href="#s4"><b>4</b>멀미의 원인</a><a href="#s5"><b>5</b>프레임 예산 계산</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>안전 수칙</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>XR이란?</h2>
+  <div class="key">VR(가상현실), AR(증강현실), MR(혼합현실)을 모두 아우르는 말이에요.<small>VR: 눈앞을 가상 세계로 덮음 · MR: 실제 방(패스스루) 위에 가상 물체 · Quest 3/3S는 둘 다 돼요 (MR은 22주차)</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>용어</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>HMD</td><td>머리에 쓰는 디스플레이 (헤드셋)</td></tr>
+      <tr><td>Standalone</td><td>헤드셋 혼자 실행 (Quest의 APK)</td></tr>
+      <tr><td>PC VR (Link)</td><td>PC가 그리고 케이블·Wi-Fi로 헤드셋에 보냄 (개발 중 Play 테스트)</td></tr>
+      <tr><td>OpenXR</td><td>여러 회사 헤드셋을 같은 코드로 쓰게 하는 표준</td></tr>
+      <tr><td>Inside-out 트래킹</td><td>헤드셋 카메라가 주변을 보고 위치를 계산 (베이스 스테이션 불필요)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>6DoF</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>자유도</th><th>움직임</th><th>Unity</th></tr></thead>
+    <tbody>
+      <tr><td>회전 3 (3DoF)</td><td>고개 좌우(Yaw), 끄덕(Pitch), 갸웃(Roll)</td><td>Main Camera rotation</td></tr>
+      <tr><td>이동 3 (+3 = 6DoF)</td><td>앞뒤, 좌우, 위아래로 몸을 움직임</td><td>Main Camera localPosition (Camera Offset 기준)</td></tr>
+    </tbody></table></div>
+  <p>Quest는 머리와 두 컨트롤러(또는 두 손)가 모두 6DoF예요. 그래서 "쪼그려 앉아 밸브 아래를 들여다보기", "손을 뻗어 높은 스위치 누르기"가 실제 동작으로 돼요. 훈련 시뮬레이터가 VR을 쓰는 가장 큰 이유예요.</p>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>프레임레이트</h2>
+  <div class="cards">
+    <div class="card"><span class="w">새로고침 빈도</span><span class="e">Quest 3는 72·90·120Hz를 지원해요. 앱은 그 빈도에 맞춰 매 프레임을 제때 그려야 해요.</span></div>
+    <div class="card"><span class="w">두 눈</span><span class="e">눈마다 조금 다른 그림을 그려요. Unity는 Single Pass Instanced로 한 번에 두 눈을 그려 비용을 줄여요.</span></div>
+    <div class="card"><span class="w">놓치면?</span><span class="e">시간 안에 못 그리면 헤드셋이 이전 프레임을 머리 움직임에 맞춰 늘려 보여 줘요(재투영). 흔들리고 번져 보여 불쾌해요.</span></div>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>멀미의 원인</h2>
+  <div class="key">눈이 본 움직임과 귀 안의 균형 감각이 느낀 움직임이 다르면 어지러워요.<small>내 몸은 가만히 있는데 화면이 움직이면 생겨요. 반대로 내가 실제로 움직이는 건 거의 괜찮아요</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>원인</th><th>예</th><th>대응 (배울 주차)</th></tr></thead>
+    <tbody>
+      <tr><td>인공 이동</td><td>스틱으로 걷기</td><td>텔레포트 선택지, 시야 좁히기(비네트) (16주차)</td></tr>
+      <tr><td>인공 회전</td><td>스틱으로 부드럽게 돌기</td><td>스냅 턴(한 번에 45도) (16주차)</td></tr>
+      <tr><td>가속·흔들림</td><td>엘리베이터, 지게차 탑승, 카메라 흔들기</td><td>일정한 속도, 카메라 흔들기 금지</td></tr>
+      <tr><td>프레임 드롭</td><td>무거운 씬</td><td>성능 예산 (20주차)</td></tr>
+      <tr><td>머리를 코드로 움직임</td><td>컷신에서 카메라를 강제로 돌림</td><td>머리(카메라)는 절대 코드로 움직이지 않기, 대신 페이드 (18주차)</td></tr>
+      <tr><td>시야 밖 정보</td><td>뒤에서 울린 경보를 찾느라 빙빙 돎</td><td>방향 안내, 공간 오디오 (18~19주차)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>프레임 예산 계산</h2>
+  <p>새로고침 빈도를 고르면 한 프레임에 쓸 수 있는 시간이 나와요. CPU(스크립트, 물리)와 GPU(그리기)가 각각 이 시간 안에 끝나야 해요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="fb-hz">새로고침 빈도</label><select id="fb-hz"><option>72</option><option selected>90</option><option>120</option></select><label for="fb-cpu">CPU 사용 (ms)</label><input id="fb-cpu" type="number" value="8" step="0.5" style="width:80px"><label for="fb-gpu">GPU 사용 (ms)</label><input id="fb-gpu" type="number" value="12" step="0.5" style="width:80px"></div>
+    <div class="lab-row"><span>CPU</span><meter id="fb-mc" min="0" max="1" high="0.85" optimum="0.5" style="flex:1"></meter><span>GPU</span><meter id="fb-mg" min="0" max="1" high="0.85" optimum="0.5" style="flex:1"></meter></div>
+    <div class="verdict" id="fb-out" aria-live="polite"></div>
+  </div>
+  <p class="lab-note">수업 기준: 예산의 85% 안쪽이면 여유 있음. 실제 측정은 20주차 OVR Metrics·Profiler로 해요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">계산</span></div><p>90Hz에서 한 프레임 예산은 몇 ms?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>1000 ÷ 90 ≈ <b>11.1 ms</b></p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">판단</span></div><p>고장 연출로 "폭발 순간 카메라를 흔들자"는 아이디어. VR에선?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>하지 않아요. 머리가 가만한데 시야가 흔들리면 바로 멀미가 와요. 대신 소리, 빛 번쩍임(짧게), 컨트롤러 진동(햅틱)으로 표현해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">개념</span></div><p>3DoF 헤드셋으로는 할 수 없고 6DoF여야 되는 훈련 동작 하나?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>몸을 숙여 배관 아래쪽 누수를 들여다보기, 손을 뻗어 높은 차단기 내리기 등 위치가 움직이는 동작.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>안전 수칙 (매일)</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 경계(Boundary) 다시 그리기·확인, 주변 2 m 비우기</label></li>
+    <li><label><input type="checkbox"> 한 번에 20분 이내, 어지러우면 즉시 벗고 쉬기 (참지 않기)</label></li>
+    <li><label><input type="checkbox"> 쓰기 전후 얼굴 패드 닦기, 렌즈는 극세사 천으로만</label></li>
+    <li><label><input type="checkbox"> 렌즈에 햇빛 금지 (창가 보관 금지)</label></li>
+    <li><label><input type="checkbox"> 컨트롤러 손목 끈 착용</label></li>
+    <li><label><input type="checkbox"> 테스트하는 사람 옆에 보조 한 명 (케이블, 장애물)</label></li>
+  </ul>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w15-setup.html"><span class="when">15주차 2일차</span><span class="what">개발 환경 설정</span><span class="why">개발자 모드, Meta Quest 빌드 프로필, OpenXR, Link</span></a></div>
+</section>
+<div class="nextprev"><a href="w14-eval.html">← 이전: 2차 평가</a><a href="w15-setup.html">다음: 개발 환경 설정 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 15주차 · XR 기초</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const hz=+$('fb-hz').value,b=1000/hz,c=+$('fb-cpu').value,g=+$('fb-gpu').value;$('fb-mc').value=Math.min(1,c/b);$('fb-mg').value=Math.min(1,g/b);
+    const worst=Math.max(c,g),o=$('fb-out');let t='예산 '+b.toFixed(1)+' ms · CPU '+Math.round(c/b*100)+'% · GPU '+Math.round(g/b*100)+'% → ';
+    if(worst>b){t+=(c>b?'CPU':'GPU')+'가 예산 초과! 프레임을 놓쳐요 ('+Math.floor(1000/worst)+'fps 수준)';o.className='verdict no';}
+    else if(worst>b*0.85){t+='아슬아슬해요. 고장 연출처럼 무거운 순간에 끊길 수 있어요';o.className='verdict no';}else{t+='여유 있어요';o.className='verdict ok';}o.textContent=t;}
+  ['fb-hz','fb-cpu','fb-gpu'].forEach(i=>$(i).addEventListener('input',run));run();
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w15-safety';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script><!--/post-->

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잡기와 던지기 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 17주차 · 2일차</div>
+  <h1>잡기와 던지기<span class="sub">XR Grab Interactable, Movement Type, Attach Transform, 가까이·멀리 잡기</span></h1>
+  <p class="lead">렌치를 잡았는데 손잡이가 아니라 머리 부분을 쥐고 있으면 어색해요. 무거운 밸브 핸들이 깃털처럼 휙휙 움직여도 어색하죠. <b>XR Grab Interactable</b>의 몇 가지 설정이 "진짜 잡은 느낌"을 결정해요.</p>
+</header>
+<div class="hero" aria-label="Attach Transform을 손잡이에 두면 늘 손잡이를 쥐어요">
+  <div class="vs">
+    <div><b>Attach Transform 없음</b><span class="m">물체 중심(피벗)을 쥠 → 렌치 가운데를 쥔 모양</span></div>
+    <div><b>Attach Transform = Grip</b><span class="m">손잡이 위치·방향으로 손에 붙음</span><div class="ucon"><div>ⓘ 매번 같은 자세로 잡혀 훈련 동작이 일정해요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Grab Interactable</a><a href="#s2"><b>2</b>왜 설정이 중요해?</a><a href="#s3"><b>3</b>Movement Type</a><a href="#s4"><b>4</b>Attach·던지기·멀리 잡기</a><a href="#s5"><b>5</b>설정 골라 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Grab Interactable</h2>
+  <div class="key">Rigidbody와 Collider가 있는 물체에 붙여서 잡고 옮기고 놓을 수 있게 하는 컴포넌트예요.<small>Add Component → XR Grab Interactable (Rigidbody가 없으면 같이 붙어요)</small></div>
+<pre class="code">Wrench (XR Grab Interactable, Rigidbody, Box Collider ×2)
+├─ Model        (보이는 메시)
+└─ GripPoint    (빈 오브젝트: 손잡이 위치, 파란 Z축 = 손 앞 방향) ← Attach Transform</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 설정이 중요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">무게감</span><span class="e">Velocity Tracking은 물리로 따라와서 벽을 뚫지 않고 묵직한 느낌이 나요.</span></div>
+    <div class="card"><span class="w">정확한 자세</span><span class="e">공구는 손잡이로 잡혀야 다음 동작(볼트 조이기)이 자연스러워요.</span></div>
+    <div class="card"><span class="w">편의</span><span class="e">바닥에 떨어진 공구를 매번 허리 숙여 줍는 건 훈련 목적이 아니라면 피곤해요. 멀리 잡기를 허용할지 정해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Movement Type</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Movement Type</th><th>따라오는 방식</th><th>장점</th><th>단점</th><th>쓰임</th></tr></thead>
+    <tbody>
+      <tr><td>Instantaneous</td><td>매 프레임 손 위치로 바로</td><td>지연 없음</td><td>벽·물체를 뚫음</td><td>작은 소품, 체크용 카드</td></tr>
+      <tr><td>Kinematic</td><td>물리 단계에서 MovePosition</td><td>부드러움, 다른 물체를 밀어냄</td><td>자기는 막히지 않음</td><td>일반 공구 (기본 추천)</td></tr>
+      <tr><td>Velocity Tracking</td><td>속도로 손을 쫓아감</td><td>벽에 막힘, 무게감</td><td>약간 늦게 따라옴</td><td>레버·문·무거운 물체 (4일차)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Attach Transform, 던지기, 멀리 잡기</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>설정</th><th>권장</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>Attach Transform</td><td>GripPoint</td><td>손에 붙는 기준점. Z축(파랑)이 손가락 방향, Y축(초록)이 손등 위</td></tr>
+      <tr><td>Use Dynamic Attach</td><td>상자·판 같은 물체는 켜기</td><td>잡은 그 자리를 그대로 쥠 (손잡이가 없는 물체)</td></tr>
+      <tr><td>Throw On Detach</td><td>공구는 켜기, 핵심 부품은 끄기</td><td>놓을 때 손 속도로 날아감. Rigidbody Collision Detection: Continuous (7주차)</td></tr>
+      <tr><td>Far Attach Mode (멀리 잡기)</td><td>Near로 끌어오기 또는 Far에 둔 채 조작</td><td>Near-Far Interactor로 멀리서 잡았을 때 손으로 날아올지 결정</td></tr>
+      <tr><td>Select Mode</td><td>Single</td><td>Multiple이면 두 손 잡기 (긴 파이프)</td></tr>
+    </tbody></table></div>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+[RequireComponent(typeof(XRGrabInteractable))]
+public class ToolPickup : MonoBehaviour
+{
+    public string toolName = "토크 렌치";
+    public AudioSource pickupSound;
+    XRGrabInteractable grab;
+    Vector3 homePos; Quaternion homeRot;
+
+    void Awake()
+    {
+        grab = GetComponent&lt;XRGrabInteractable&gt;();
+        homePos = transform.position; homeRot = transform.rotation;
+    }
+    void OnEnable()  { grab.selectEntered.AddListener(OnGrab); }
+    void OnDisable() { grab.selectEntered.RemoveListener(OnGrab); }
+
+    void OnGrab(SelectEnterEventArgs args)
+    {
+        pickupSound.Play();
+        Debug.Log($"{toolName} 잡음");
+    }
+
+    void Update()   // 바닥 아래로 떨어지거나 멀리 던져지면 공구함으로 돌아오기
+    {
+        if (!grab.isSelected &amp;&amp; (transform.position.y &lt; -2f || Vector3.Distance(transform.position, homePos) &gt; 15f))
+        {
+            var rb = GetComponent&lt;Rigidbody&gt;();
+            rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+            transform.SetPositionAndRotation(homePos, homeRot);
+        }
+    }
+}</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>설정 골라 보기</h2>
+  <p>물건의 특징을 고르면 추천 설정을 알려 줘요.</p>
+  <div class="lab">
+    <div class="lab-row"><label><input type="checkbox" id="gs-heavy"> 무겁거나 고정점이 있음 (레버, 문, 큰 부품)</label><label><input type="checkbox" id="gs-handle" checked> 정해진 손잡이가 있음</label></div>
+    <div class="lab-row"><label><input type="checkbox" id="gs-key"> 시나리오 핵심 부품 (잃어버리면 진행 불가)</label><label><input type="checkbox" id="gs-far"> 멀리서도 집을 수 있어야 함</label></div>
+    <div class="verdict ok" id="gs-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>렌치를 잡으면 손에 거꾸로(손잡이가 손등 쪽으로) 붙어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>GripPoint의 회전이 틀렸어요. Scene 창 Local 모드에서 파란 Z가 손가락 방향, 초록 Y가 손등 위를 향하게 돌려요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>잡은 공구로 벽을 밀면 벽을 뚫고 들어가요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Instantaneous 또는 Kinematic이에요. 막혀야 하면 Velocity Tracking.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">개념</span></div><p>Unity 6에서 <code class="i">rb.velocity</code> 대신 쓰는 이름은?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><code class="i">rb.linearVelocity</code> (Unity 6에서 이름이 바뀌었어요. 옛 강좌 코드는 경고가 나요.)</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">잡은 물체가 떨리거나 손을 늦게 따라와요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Velocity Tracking이면 정상적인 약간의 지연이에요. 너무 심하면 Kinematic으로, 또는 Rigidbody Interpolate 켜기. 잡은 물체 Collider가 손·몸 Collider와 겹치면 떨려요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">놓았는데 공중에 떠 있어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Rigidbody의 Use Gravity, Is Kinematic 확인. XR Grab Interactable은 놓을 때 원래 Rigidbody 상태로 돌려놔요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w17-socket.html"><span class="when">17주차 3일차</span><span class="what">소켓</span><span class="why">부품을 정확한 자리에 끼우기</span></a></div>
+</section>
+<div class="nextprev"><a href="w17-interactor.html">← 이전: Interactor와 Interactable</a><a href="w17-socket.html">다음: 소켓 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 17주차 · 잡기와 던지기</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const h=$('gs-heavy').checked,hd=$('gs-handle').checked,k=$('gs-key').checked,f=$('gs-far').checked,r=[];
+    r.push('Movement Type: '+(h?'Velocity Tracking (막히고 묵직하게)':'Kinematic'));
+    r.push(hd?'Attach Transform: 손잡이에 GripPoint':'Use Dynamic Attach 켜기 (잡은 자리 그대로)');
+    r.push('Throw On Detach: '+(k?'끄기 + 떨어지면 원위치 스크립트':'켜기 (Collision Detection Continuous)'));
+    r.push(f?'멀리 잡기 허용: Far Attach Mode를 Near로 (손으로 끌어옴)':'멀리 잡기 끄기: Interaction Layer로 Far 광선 제외');
+    if(h&&f)r.push('⚠ 무거운 물체를 멀리서 끌어오는 건 어색해요. 둘 중 하나를 다시 생각해요');
+    $('gs-out').textContent=r.join(' · ');}
+  ['gs-heavy','gs-handle','gs-key','gs-far'].forEach(i=>$(i).addEventListener('change',run));run();
+});
+</script></body>
+</html>

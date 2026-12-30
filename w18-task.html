@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>18주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 18주차 · 과제</div>
+  <h1>18주차 과제<span class="sub">손으로 조작하는 메뉴 + VR 조작 실습실 2단계 (제어판 코드 입력)</span></h1>
+  <p class="lead">17주차 실습실에 두 가지를 붙여요. ① 손바닥을 위로 펴면 나타나는 <b>손 메뉴</b>(다시 시작, 이동 설정, 나가기), ② 펌프를 돌리기 전에 제어반 키패드에 <b>작업 허가 번호 4자리</b>를 손가락으로 입력하는 단계. 시작 화면 → 실습실 → 결과 화면은 페이드로 넘어가요. 이 실습실이 24주차 3차 평가(이동·잡기·UI, 72fps, 멀미 대응 옵션)의 바탕이 돼요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>바뀐 절차</a><a href="#s3"><b>3</b>요구사항</a><a href="#s4"><b>4</b>키패드 코드</a><a href="#s5"><b>5</b>키패드 해 보기</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>VRLab 저장소</td><td>Start, OperationLab, Result 씬 (빌드 프로필 Scene List에 순서대로)</td></tr>
+      <tr><td>APK</td><td>컨트롤러로도, 손으로도 처음부터 끝까지</td></tr>
+      <tr><td>헤드셋 녹화 2분</td><td>손 메뉴 열기, 키패드 입력(틀린 번호 1회 포함), 결과 화면</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>바뀐 절차</h2>
+  <ol class="do">
+    <li><b>Start 씬</b>: 월드 스페이스 시작 패널(Ray) · 이동 방식 선택(16주차 ComfortSettings) · 시작 → 페이드</li>
+    <li><b>OperationLab</b>: 17주차 1~3단계(공구 상자, 캡, 필터·O-링·캡) 그대로</li>
+    <li>새 단계: 제어반 키패드에 작업 허가 번호 입력 (번호는 작업대 위 작업지시서에 적혀 있음) · 3회 틀리면 잠김 10초</li>
+    <li>번호가 맞아야 레버 잠금 해제 → 유량 맞추기</li>
+    <li>손 메뉴: 손바닥 위 + 머리 쪽을 보면 표시 · 다시 시작 / 이동 설정 / 나가기</li>
+    <li><b>Result 씬</b>: 시간, 오조립, 번호 오입력 수, 비상 정지 사용 여부 (다음 단계에서 JSON 저장, 21주차)</li>
+  </ol>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>주제</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td>월드 UI</td><td>Start·Result는 Ray, 키패드는 Poke · 글자 1.3° 이상</td></tr>
+      <tr><td>핸드 트래킹</td><td>XR Origin Hands로 손·컨트롤러 자동 전환 · 손으로 키패드·부품 집기 가능</td></tr>
+      <tr><td>손 메뉴</td><td>Hands Interaction Demo 샘플의 Hand Menu 예제를 참고하거나 직접 구현 (손바닥 방향 + 시선)</td></tr>
+      <tr><td>피드백</td><td>키 누름: 소리 + 눌림 표현(Poke Follow Affordance) + 컨트롤러면 진동</td></tr>
+      <tr><td>전환</td><td>SceneFader로 세 씬 전환, 동기 LoadScene 금지</td></tr>
+      <tr><td>소리</td><td>펌프 작동음·경보는 3D, 안내 음성은 2D</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>키패드 코드</h2>
+<pre class="code cs">using System.Collections;
+using UnityEngine;
+using UnityEngine.Events;
+using TMPro;
+
+public class Keypad : MonoBehaviour
+{
+    public string correctCode = "4719";      // 작업지시서와 같은 번호 (ScriptableObject로 빼면 시나리오마다 바꾸기 쉬워요)
+    public int maxTries = 3;
+    public float lockSeconds = 10f;
+    public TMP_Text display;
+    public AudioSource okSound, errorSound;
+    public UnityEvent onUnlocked;            // LabProcedure.Advance 또는 레버 잠금 해제에 연결
+    public int WrongCount { get; private set; }
+
+    string input = "";
+    bool locked, done;
+
+    public void Press(string key)            // 각 버튼 OnClick에 "0"~"9", "C", "OK"
+    {
+        if (locked || done) return;
+        if (key == "C") input = "";
+        else if (key == "OK") Check();
+        else if (input.Length &lt; correctCode.Length) input += key;
+        display.text = new string('●', input.Length).PadRight(correctCode.Length, '_');
+    }
+
+    void Check()
+    {
+        if (input == correctCode)
+        {
+            done = true; okSound.Play(); display.text = "허가 확인";
+            onUnlocked.Invoke();
+            return;
+        }
+        WrongCount++; input = ""; errorSound.Play();
+        if (WrongCount % maxTries == 0) StartCoroutine(Lock());
+        else display.text = $"번호 오류 ({WrongCount % maxTries}/{maxTries})";
+    }
+
+    IEnumerator Lock()
+    {
+        locked = true;
+        for (float t = lockSeconds; t &gt; 0; t -= Time.deltaTime)
+        {
+            display.text = $"잠김 {Mathf.CeilToInt(t)}초";
+            yield return null;
+        }
+        locked = false; display.text = "____";
+    }
+}</pre>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>키패드 해 보기</h2>
+  <p>위 코드와 같은 규칙이에요. 작업지시서 번호는 <b>4719</b>. 일부러 세 번 틀려서 잠김도 확인해 보세요.</p>
+  <div class="lab">
+    <div class="two">
+      <div>
+        <div class="ucon"><div id="kp-disp" style="font-size:28px;letter-spacing:8px;text-align:center">____</div></div>
+        <div id="kp-keys" style="display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin-top:12px"></div>
+      </div>
+      <div><div class="ucon" id="kp-log" role="log" aria-label="입력 기록"></div></div>
+    </div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 컨트롤러를 내려놓고 손만으로 끝까지 진행할 수 있어요</label></li>
+    <li><label><input type="checkbox"> 손가락이 옆 키를 같이 누르지 않아요 (버튼 40 mm, 간격 10 mm)</label></li>
+    <li><label><input type="checkbox"> 작업 중 손 메뉴가 실수로 열리지 않아요</label></li>
+    <li><label><input type="checkbox"> 씬이 바뀔 때 화면이 멈추지 않고 어두워졌다 밝아져요</label></li>
+    <li><label><input type="checkbox"> 경보 소리를 듣고 고개를 돌려 위치를 찾을 수 있어요</label></li>
+    <li><label><input type="checkbox"> 결과 화면 숫자가 실제로 한 것과 맞아요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>월드 UI·키패드</td><td class="m">25</td><td>Poke·Ray 동작, 글자 크기, 오입력·잠김</td></tr>
+      <tr><td>핸드 트래킹·손 메뉴</td><td class="m">25</td><td>손·컨트롤러 전환, 메뉴 오작동 없음</td></tr>
+      <tr><td>씬 전환·소리</td><td class="m">20</td><td>페이드, 비동기 로드, 3D/2D 구분</td></tr>
+      <tr><td>17주차 단계와 연결</td><td class="m">15</td><td>순서 잠금, 결과 기록</td></tr>
+      <tr><td>제출</td><td class="m">15</td><td>녹화, APK, 씬 목록</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>엄지 척 제스처로 "점검 이상 없음" 확인 (Static Hand Gesture)</li>
+    <li>시야 밖에서 경보가 울리면 시야 가장자리에 방향 화살표 (19주차 편안함 원칙 미리 보기)</li>
+    <li>작업 허가 번호를 매번 무작위로 만들어 작업지시서에 표시</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w18-fade-audio.html">← 이전: 페이드와 공간 오디오</a><a href="w19-field.html">다음: 19주차 VR 활용 분야 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 18주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),CODE='4719',MAX=3;let inp='',wrong=0,locked=false,done=false,timer=null;
+  function L(t,k){const d=document.createElement('div');if(k)d.className=k;d.textContent=t;$('kp-log').appendChild(d);}
+  const show=t=>{$('kp-disp').textContent=t;};const mask=()=>show('●'.repeat(inp.length).padEnd(4,'_'));
+  function press(k){if(locked||done)return;
+    if(k==='C')inp='';else if(k==='OK'){if(inp===CODE){done=true;show('허가 확인');L('ⓘ onUnlocked → 레버 잠금 해제 · 오입력 '+wrong+'회');return;}
+      wrong++;inp='';L('✖ 번호 오류 (누적 '+wrong+')','e');if(wrong%MAX===0){locked=true;let s=10;show('잠김 10초');L('⚠ '+MAX+'회 틀려서 10초 잠김','w');timer=setInterval(()=>{s--;if(s<=0){clearInterval(timer);locked=false;mask();L('ⓘ 잠김 풀림');}else show('잠김 '+s+'초');},1000);return;}
+      show('번호 오류 ('+(wrong%MAX)+'/'+MAX+')');return;}
+    else if(inp.length<4)inp+=k;mask();}
+  ['1','2','3','4','5','6','7','8','9','C','0','OK'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.style.height='56px';b.style.fontSize='20px';b.addEventListener('click',()=>press(k));$('kp-keys').appendChild(b);});L('ⓘ 작업지시서 번호를 입력하고 OK');
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w18-check';let s2=[];try{s2=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!s2[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

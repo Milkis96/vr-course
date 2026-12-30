@@ -1,0 +1,137 @@
+<!--title:Interactor와 Interactable · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M6 VR 기초 · 17주차 · 1일차</div>
+  <h1>Interactor와 Interactable<span class="sub">누가 잡고, 무엇이 잡히나 · Hover, Select, Activate · 햅틱</span></h1>
+  <p class="lead">XRI의 모든 상호작용은 두 쪽으로 나뉘어요. <b>Interactor</b>는 손(잡는 쪽), <b>Interactable</b>은 물건(잡히는 쪽). 둘 사이에서 <b>Hover(가까이 감) → Select(잡음) → Activate(사용)</b> 이벤트가 오가요. 이 흐름만 알면 버튼, 공구, 레버, 소켓이 모두 같은 원리예요.</p>
+</header>
+<div class="hero" aria-label="손 Interactor가 공구 Interactable에 가까이 가면 Hover, 그립을 쥐면 Select, 트리거를 당기면 Activate">
+  <div class="vs">
+    <div><b>Interactor (손)</b><span class="m">Near-Far Interactor · Poke Interactor · Socket Interactor</span></div>
+    <div><b>Interactable (물건)</b><span class="m">XR Grab Interactable · XR Simple Interactable</span><div class="ucon"><div>ⓘ Hover → Select → Activate → Deactivate → Select Exit</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>두 역할</a><a href="#s2"><b>2</b>왜 나눠?</a><a href="#s3"><b>3</b>상호작용 단계</a><a href="#s4"><b>4</b>버튼 만들기</a><a href="#s5"><b>5</b>이벤트 순서 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>두 역할</h2>
+  <div class="key">Interactor는 상호작용을 거는 쪽, Interactable은 받는 쪽이고, XR Interaction Manager가 둘을 이어 줘요.<small>씬에 XR Interaction Manager가 하나 있어야 해요 (XR Origin을 넣으면 보통 자동 생성)</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Interactor</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>Near-Far Interactor</td><td>가까이는 손으로 쥐기(Near), 멀리는 광선으로 잡기(Far). XRI 3에서 Direct·Ray Interactor를 하나로 합친 것</td></tr>
+      <tr><td>Poke Interactor</td><td>손가락 끝으로 누르기 (버튼, UI)</td></tr>
+      <tr><td>XR Socket Interactor</td><td>물건을 받아 끼우는 자리 (손이 아닌 Interactor)</td></tr>
+      <tr><td>Teleport Interactor</td><td>텔레포트 포물선 (16주차)</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Interactable</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>XR Grab Interactable</td><td>잡고 옮기고 던지는 물건 (Rigidbody 필요)</td></tr>
+      <tr><td>XR Simple Interactable</td><td>잡히지는 않고 이벤트만 (버튼, 스위치, 점검 대상)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 이렇게 나눠요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">같은 물건, 다른 손</span><span class="e">공구는 컨트롤러로도, 손 추적으로도, 소켓으로도 잡혀요. 물건 쪽 코드는 하나예요.</span></div>
+    <div class="card"><span class="w">이벤트로 연결</span><span class="e">11주차 이벤트 구조 그대로. "잡혔다"를 듣고 점수·소리·안내가 각자 반응해요.</span></div>
+    <div class="card"><span class="w">레이어로 제한</span><span class="e">Interaction Layer로 "이 소켓엔 볼트만", "이 손으론 텔레포트 안 함"을 정해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>상호작용 단계와 이벤트</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>단계</th><th>Quest 동작</th><th>Interactable 이벤트</th><th>훈련에서</th></tr></thead>
+    <tbody>
+      <tr><td>Hover</td><td>손을 가까이 / 광선을 댐</td><td>hoverEntered / hoverExited</td><td>테두리 강조, 이름 표시</td></tr>
+      <tr><td>Select</td><td>그립 쥠</td><td>selectEntered / selectExited</td><td>잡기 시작·놓기, 단계 진행</td></tr>
+      <tr><td>Activate</td><td>잡은 채로 트리거</td><td>activated / deactivated</td><td>드릴 작동, 소화기 분사</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Interaction Layer</th><th>예</th></tr></thead>
+    <tbody>
+      <tr><td>Project Settings → XR Plug-in Management → XR Interaction Toolkit → Interaction Layer Settings</td><td>Default, Teleport, Bolt, Valve 추가</td></tr>
+      <tr><td>Interactor와 Interactable의 Interaction Layer Mask가 겹쳐야 상호작용</td><td>Bolt 소켓 Mask = Bolt → 볼트만 끼워짐</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">Interaction Layer는 11주차 물리 Layer와 다른 별개의 목록이에요. 이름이 비슷해서 헷갈리기 쉬워요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>버튼 만들기 (Simple Interactable + 햅틱)</h2>
+  <ol class="do">
+    <li>비상 정지 버튼 모델(빨간 원통) → Collider 확인 → <b>Add Component → XR Simple Interactable</b></li>
+    <li>Interactable Events → <b>Select Entered</b>에 펌프의 EmergencyStop() 연결 (12주차 상태 패턴) — 또는 아래 스크립트</li>
+    <li>손가락으로 누르는 느낌을 원하면 <b>XR Poke Filter</b>를 추가해 Poke Interactor로 눌리게 (18주차에 자세히)</li>
+  </ol>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+
+[RequireComponent(typeof(XRSimpleInteractable))]
+public class EStopButton : MonoBehaviour
+{
+    public PumpMachine pump;                  // 12주차
+    XRSimpleInteractable interactable;
+
+    void Awake()     { interactable = GetComponent&lt;XRSimpleInteractable&gt;(); }
+    void OnEnable()  { interactable.selectEntered.AddListener(OnPressed); }
+    void OnDisable() { interactable.selectEntered.RemoveListener(OnPressed); }
+
+    void OnPressed(SelectEnterEventArgs args)
+    {
+        pump.ChangeState(PumpState.Idle);
+        // 누른 손 컨트롤러에 진동
+        var haptic = args.interactorObject.transform.GetComponentInParent&lt;HapticImpulsePlayer&gt;();
+        if (haptic != null) haptic.SendHapticImpulse(0.6f, 0.15f);     // 세기 0~1, 초
+        Debug.Log($"비상 정지! ({args.interactorObject.transform.name})");
+    }
+}</pre>
+  <div class="secret">
+    <h3>코드 없이 진동: Simple Haptic Feedback</h3>
+    <p>Starter Assets 컨트롤러의 Interactor에는 <b>Simple Haptic Feedback</b> 컴포넌트가 있어서 Hover·Select 때 짧게 진동하도록 체크만 하면 돼요. 특별한 순간(정답, 경고)만 코드로 세게 줘요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>이벤트 순서 보기</h2>
+  <p>손 동작 버튼을 순서대로 눌러 보세요. 실제 XRI가 보내는 이벤트 순서대로 기록돼요. 순서에 맞지 않는 동작은 아무 이벤트도 안 생겨요.</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" data-a="near">손을 공구 가까이</button><button type="button" data-a="grip">그립 쥠</button><button type="button" data-a="trig">트리거 당김</button><button type="button" data-a="trigup">트리거 놓음</button><button type="button" data-a="gripup">그립 놓음</button><button type="button" data-a="away">손을 멀리</button></div>
+    <div class="branch" id="ix-br"></div>
+    <div class="ucon" id="ix-log" role="log" aria-label="이벤트 기록"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">고르기</span></div><p>훈련생이 손으로 눌러야 하는 벽의 차단기 스위치(움직이지 않음). Grab과 Simple 중?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>XR Simple Interactable</b>. 잡혀서 떨어져 나가면 안 되니까요. 올리고 내리는 움직임이 필요하면 레버 방식(4일차).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>Hover 테두리는 뜨는데 그립을 쥐어도 Select가 안 돼요. 볼트 소켓 예제에서 손이 볼트를 못 잡아요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>볼트의 Interaction Layer를 Bolt로만 바꿔서 손 Interactor(Default 마스크)와 안 겹쳐요. 볼트 Layer를 Default + Bolt 둘 다로.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">아무것도 Hover되지 않아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>씬에 XR Interaction Manager가 있는지, 물건에 Collider가 있는지, Interaction Layer가 겹치는지 순서대로 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">CS0246: XRSimpleInteractable을 못 찾아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>XRI 3에서 <code class="i">using UnityEngine.XR.Interaction.Toolkit.Interactables;</code>가 필요해요. Interactor 쪽은 <code class="i">.Interactors</code>.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w17-grab.html"><span class="when">17주차 2일차</span><span class="what">잡기와 던지기</span><span class="why">Grab Interactable, Attach Transform, 가까이·멀리 잡기</span></a></div>
+</section>
+<div class="nextprev"><a href="w16-task.html">← 이전: 16주차 과제</a><a href="w17-grab.html">다음: 잡기와 던지기 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 17주차 · Interactor와 Interactable</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let hov=false,sel=false,act=false;
+  function L(t,k){const d=document.createElement('div');if(k)d.className=k;d.textContent=t;$('ix-log').appendChild(d);}
+  function draw(){const br=$('ix-br');br.innerHTML='';[['Hover',hov],['Select (잡는 중)',sel],['Activate (사용 중)',act]].forEach(([n,on])=>{const d=document.createElement('div');d.textContent=n+(on?'  ON':'  OFF');d.className=on?'on':'skip';br.appendChild(d);});}
+  const A={near:()=>{if(hov)return L('ⓘ (이미 Hover 중)');hov=true;L('ⓘ hoverEntered → 테두리 강조, 이름 표시');},
+    grip:()=>{if(sel)return L('ⓘ (이미 잡는 중)');if(!hov)return L('ⓘ (Hover가 아니라 아무 일도 없음: 허공을 쥠)','w');sel=true;L('ⓘ selectEntered → 공구가 손에 붙음, 짧은 진동');},
+    trig:()=>{if(!sel)return L('ⓘ (잡은 게 없으면 Activate 없음)','w');if(act)return;act=true;L('ⓘ activated → 드릴 회전 시작');},
+    trigup:()=>{if(!act)return L('ⓘ (Activate 중이 아님)');act=false;L('ⓘ deactivated → 드릴 정지');},
+    gripup:()=>{if(!sel)return L('ⓘ (잡은 게 없음)');if(act){act=false;L('ⓘ deactivated (놓으면 자동으로 먼저)');}sel=false;L('ⓘ selectExited → 공구가 떨어짐 (Rigidbody)');},
+    away:()=>{if(!hov)return L('ⓘ (Hover 중이 아님)');if(sel)return L('ⓘ (잡은 채로 움직이면 Hover가 유지돼요)');hov=false;L('ⓘ hoverExited → 강조 해제');}};
+  document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{A[b.dataset.a]();draw();}));draw();
+});
+</script><!--/post-->

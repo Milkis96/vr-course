@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개발 환경 설정 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 15주차 · 2일차</div>
+  <h1>개발 환경 설정<span class="sub">개발자 모드, Meta Quest 빌드 프로필, OpenXR, Link</span></h1>
+  <p class="lead">6·11주차 VR 맛보기는 강사가 설정해 둔 템플릿을 썼어요. 오늘은 <b>빈 프로젝트에서 직접</b> Quest 개발 환경을 만들어요. 순서대로 하면 30분이면 끝나지만, 하나라도 빠지면 "헤드셋에 아무것도 안 나와요"가 돼요. 이 페이지를 체크리스트로 쓰세요.</p>
+</header>
+<div class="hero" aria-label="헤드셋 개발자 모드, Unity 빌드 프로필, OpenXR, PC Link 네 가지를 맞춰요">
+  <div class="vs">
+    <div><b>헤드셋·PC</b><span class="m">개발자 모드 · USB 디버깅 허용 · Meta Horizon Link 앱</span></div>
+    <div><b>Unity 6.3</b><span class="m">Meta Quest 빌드 프로필 · OpenXR · XR Interaction Toolkit</span><div class="ucon"><div>ⓘ Play 모드(Link)와 APK 빌드 둘 다 동작</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>준비물</a><a href="#s2"><b>2</b>헤드셋 개발자 모드</a><a href="#s3"><b>3</b>Unity 프로젝트</a><a href="#s4"><b>4</b>OpenXR 확인</a><a href="#s5"><b>5</b>설정 점검표</a><a href="#s6"><b>6</b>Link로 Play</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>준비물</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>확인</th></tr></thead>
+    <tbody>
+      <tr><td>Unity 6.3 LTS + Android Build Support (OpenJDK, SDK & NDK)</td><td>Hub → Installs → 모듈</td></tr>
+      <tr><td>Quest 3/3S + USB-C 데이터 케이블 (USB 3 권장)</td><td>충전 전용 케이블은 안 돼요</td></tr>
+      <tr><td>PC: Meta Horizon Link 앱</td><td>Link Play 테스트용 (학원 PC는 Link 가능 확인됨)</td></tr>
+      <tr><td>Meta 계정 + 개발자 등록</td><td>developer.meta.com에서 조직(Organization) 만들기, 계정 인증</td></tr>
+      <tr><td>휴대폰: Meta Horizon 앱</td><td>헤드셋과 페어링, 개발자 모드 켜기</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">학원 공용 헤드셋은 강사가 미리 개발자 모드를 켜 두는 방식으로 운영할 수 있어요. 개인 헤드셋이면 아래 2번을 직접 해요.</p>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>헤드셋 개발자 모드</h2>
+  <ol class="do">
+    <li>developer.meta.com 로그인 → 조직 만들기 (이름 아무거나, 개인 가능)</li>
+    <li>휴대폰 Meta Horizon 앱 → 기기(헤드셋) 선택 → 헤드셋 설정 → <b>개발자 모드</b> 켜기</li>
+    <li>헤드셋 재부팅 → USB-C로 PC 연결 → 헤드셋 안에 뜨는 <b>"USB 디버깅 허용"</b> → 이 컴퓨터에서 항상 허용 체크 → 허용</li>
+    <li>(선택) PC에 <b>Meta Quest Developer Hub</b> 설치: 기기 연결 상태, APK 설치, 화면 녹화, 로그 보기를 한 곳에서</li>
+  </ol>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Unity 프로젝트</h2>
+  <ol class="do">
+    <li>Hub → New project → <b>Universal 3D</b> 템플릿 → 이름 예: <code class="i">VRLab</code></li>
+    <li><b>File → Build Profiles</b> → <b>Add Build Profile</b> → Platform Browser에서 <b>Meta Quest</b> 선택 → Add Build Profile <small>Unity 6.1부터 생긴 Quest 전용 프로필이에요. 고르면 OpenXR이 설치되고 Quest에 맞는 설정이 들어가요</small></li>
+    <li>만든 Meta Quest 프로필 → <b>Switch Profile</b> (활성화)</li>
+    <li>Package Manager → Unity Registry → <b>XR Interaction Toolkit</b> 설치 → Samples 탭 → <b>Starter Assets</b> Import (Shader Graph가 필요하면 같이 설치)</li>
+    <li>Project Settings → XR Plug-in Management → <b>Project Validation</b>에서 빨간·노란 항목 → <b>Fix All</b></li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Meta Quest 프로필이 맞춰 주는 설정 (확인용)</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><td>Graphics API</td><td>Vulkan</td></tr>
+      <tr><td>Minimum / Target API Level</td><td>Android 10 (API 29) 이상 / 프로필 기본값</td></tr>
+      <tr><td>Scripting Backend · Architecture</td><td>IL2CPP · ARM64</td></tr>
+      <tr><td>Stereo Rendering Mode</td><td>Single Pass Instanced (Multiview)</td></tr>
+      <tr><td>XR Plug-in (Android 탭)</td><td>OpenXR + Meta Quest 기능</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>OpenXR 확인</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>위치</th><th>Android 탭 (APK)</th><th>Windows 탭 (Link Play)</th></tr></thead>
+    <tbody>
+      <tr><td>XR Plug-in Management</td><td>OpenXR 체크</td><td>OpenXR 체크</td></tr>
+      <tr><td>OpenXR → Enabled Interaction Profiles</td><td>Oculus Touch Controller Profile, Meta Quest Touch Plus(Quest 3)</td><td>같게</td></tr>
+      <tr><td>OpenXR Feature Groups</td><td>Meta Quest Support 체크</td><td>—</td></tr>
+      <tr><td>Render Mode</td><td>Single Pass Instanced / Multi-view</td><td>Single Pass Instanced</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>Play 버튼은 Windows 설정을 써요</h3>
+    <p>빌드 프로필이 Meta Quest(Android)여도 에디터 Play는 PC에서 돌아요. 그래서 Link로 Play할 때는 <b>Windows 탭</b>의 OpenXR 설정이 쓰여요. "APK는 되는데 Play가 안 돼요"의 대부분이 Windows 탭 미설정이에요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>설정 점검표</h2>
+  <p>위에서부터 하나씩 체크하세요. 체크 안 된 첫 항목이 지금 막힌 곳일 가능성이 커요.</p>
+  <div class="lab">
+    <ul class="checklist" id="chk">
+      <li><label><input type="checkbox" data-hint="Hub → Installs → ⚙ → Add modules"> Unity 6.3 + Android Build Support 설치</label></li>
+      <li><label><input type="checkbox" data-hint="Meta Horizon 앱 → 헤드셋 설정 → 개발자 모드"> 헤드셋 개발자 모드 켜짐</label></li>
+      <li><label><input type="checkbox" data-hint="케이블 바꿔 보기, 헤드셋 안 허용 팝업 확인"> USB 디버깅 허용 (Build Profiles의 Run Device에 헤드셋이 보임)</label></li>
+      <li><label><input type="checkbox" data-hint="Add Build Profile → Meta Quest → Switch Profile"> Meta Quest 빌드 프로필이 활성</label></li>
+      <li><label><input type="checkbox" data-hint="Package Manager → XR Interaction Toolkit → Samples → Starter Assets"> XR Interaction Toolkit + Starter Assets</label></li>
+      <li><label><input type="checkbox" data-hint="Project Validation → Fix All"> Project Validation 경고 0</label></li>
+      <li><label><input type="checkbox" data-hint="XR Plug-in Management → Windows 탭 → OpenXR"> Windows 탭 OpenXR 체크 (Link Play용)</label></li>
+      <li><label><input type="checkbox" data-hint="Meta Horizon Link 앱 → 설정 → 일반 → OpenXR 런타임"> PC OpenXR 런타임 = Meta Horizon Link</label></li>
+    </ul>
+    <div class="verdict" id="su-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>Link로 Play</h2>
+  <ol class="do">
+    <li>PC에서 Meta Horizon Link 앱 실행 → 헤드셋 연결 확인</li>
+    <li>헤드셋 빠른 설정 → <b>Link</b> 켜기 (Air Link는 학원 Wi-Fi 테스트 후)</li>
+    <li>다음 페이지의 XR Origin 씬을 열고 Unity <b>Play</b> → 헤드셋에 씬이 보이면 성공</li>
+  </ol>
+  <p class="lab-note">Link Play는 빠른 확인용이에요. 성능은 PC 그래픽카드 기준이라 Quest 단독 실행과 달라요. 성능 판단은 반드시 APK로(15주차 4일차, 20주차).</p>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Platform Browser에 Meta Quest가 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Unity 버전이 6.1 미만이거나 Android 모듈이 없어요. 6.3 LTS와 Android Build Support를 확인해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Run Device에 헤드셋이 "unauthorized"</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>헤드셋을 쓰고 USB 디버깅 허용 팝업을 눌러요. 안 뜨면 케이블을 뺐다 꽂거나 개발자 모드를 껐다 켜요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Play했는데 Game 창만 움직이고 헤드셋은 Link 홈 화면</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>5번 점검표의 마지막 두 줄(Windows 탭 OpenXR, PC OpenXR 런타임)을 확인해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Starter Assets 머티리얼이 분홍색</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Shader Graph 패키지 설치, 프로젝트가 URP(Universal 3D)인지 확인.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w15-origin-sim.html"><span class="when">15주차 3일차</span><span class="what">XR Origin과 시뮬레이터</span><span class="why">헤드셋 없이도 테스트하기</span></a></div>
+</section>
+<div class="nextprev"><a href="w15-xr-basics.html">← 이전: XR 기초</a><a href="w15-origin-sim.html">다음: XR Origin과 시뮬레이터 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 15주차 · 개발 환경 설정</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w15-setup';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  function run(){const o=document.getElementById('su-out'),first=boxes.find(b=>!b.checked);
+    if(!first){o.textContent='모두 완료! XR Origin 씬으로 넘어가요';o.className='verdict ok';return;}
+    o.textContent='다음 할 일: '+first.parentNode.textContent.trim()+' → '+first.dataset.hint;o.className='verdict no';}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}run();});});run();
+});
+</script></body>
+</html>

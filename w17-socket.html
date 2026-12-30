@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소켓 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M6 VR 기초 · 17주차 · 3일차</div>
+  <h1>소켓<span class="sub">XR Socket Interactor로 부품 끼우기, 맞는 부품만 받기, 조립 순서</span></h1>
+  <p class="lead">"필터 카트리지를 하우징에 끼운다", "퓨즈를 홀더에 꽂는다". 정비 훈련의 핵심 동작이에요. <b>XR Socket Interactor</b>는 손 대신 물건을 잡는 Interactor라서, 부품을 가까이 가져가 놓으면 <b>정확한 위치·방향으로 딸깍</b> 끼워져요.</p>
+</header>
+<div class="hero" aria-label="소켓 근처에서 부품을 놓으면 정해진 자리로 들어가요">
+  <div class="vs">
+    <div><b>손에서 놓음</b><span class="m">필터를 하우징 근처(반경 안)에서 그립을 놓음</span></div>
+    <div><b>소켓이 잡음</b><span class="m">Attach 위치로 스냅 · selectEntered 이벤트</span><div class="ucon"><div>ⓘ 2단계 완료: 필터 장착</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>소켓이란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>소켓 만들기</a><a href="#s4"><b>4</b>맞는 부품·순서 검사</a><a href="#s5"><b>5</b>조립 순서 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>소켓이란?</h2>
+  <div class="key">트리거 Collider 영역 안에 들어온 Grab Interactable을 자동으로 잡아 정해진 위치에 고정하는 Interactor예요.<small>손이 다시 잡으면 소켓에서 빠져요 (소켓의 Select Exit)</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">정밀 조작 대신</span><span class="e">VR에서 밀리미터 단위로 맞추기는 어려워요. 소켓이 "대충 가까이 놓으면 맞게" 도와줘요.</span></div>
+    <div class="card"><span class="w">판정이 쉬워요</span><span class="e">"무엇이 어디에 끼워졌나"가 이벤트로 와요. 순서 검사, 오조립 판정에 그대로 써요.</span></div>
+    <div class="card"><span class="w">2019 드론 조립과 같은 원리</span><span class="e">부품을 하나씩 정해진 자리에 끼우는 조립 훈련은 소켓의 연속이에요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>소켓 만들기</h2>
+  <ol class="do">
+    <li>하우징 위에 빈 오브젝트 <code class="i">FilterSocket</code> → <b>XR Socket Interactor</b> 추가</li>
+    <li><b>Sphere(또는 Box) Collider</b>, <b>Is Trigger</b> 체크, 반지름 0.08 m 정도 (끼울 자리 주변)</li>
+    <li>자식으로 <code class="i">AttachPoint</code> 만들고 부품이 놓일 위치·방향으로 → 소켓의 Attach Transform에 연결 <small>부품 쪽 Attach Transform(GripPoint)이 아니라 부품의 피벗 기준으로 맞춰지는지 확인</small></li>
+    <li><b>Show Interactable Hover Meshes</b> 켜기: 가까이 가면 반투명 미리 보기 (어디에 들어갈지 알려 줌)</li>
+    <li><b>Interaction Layer Mask</b>: Filter만 · 필터 부품의 Interaction Layer: Default + Filter</li>
+    <li>처음부터 끼워져 있어야 하면 <b>Starting Selected Interactable</b>에 부품 지정 (분해 훈련)</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>설정</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>Socket Active</td><td>끄면 아무것도 안 받음 (순서가 안 됐을 때 잠그기)</td></tr>
+      <tr><td>Hover Socket Snapping</td><td>놓기 전 가까이만 가도 자리에 붙어 보임</td></tr>
+      <tr><td>Recycle Delay Time</td><td>빼낸 직후 다시 붙지 않게 잠깐 대기</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>맞는 부품·순서 검사</h2>
+<pre class="code cs">using System;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+public class AssemblyStep : MonoBehaviour
+{
+    public XRSocketInteractor socket;
+    public string expectedPartId = "FILTER_10UM";   // 부품의 PartTag.id와 비교
+    public AssemblyStep previous;                   // 이 단계 전에 끝나야 하는 단계 (없으면 null)
+
+    public bool Done { get; private set; }
+    public static event Action&lt;AssemblyStep, bool&gt; OnStepResult;   // 11주차 이벤트 구조
+
+    void OnEnable()  { socket.selectEntered.AddListener(OnInserted); socket.selectExited.AddListener(OnRemoved); }
+    void OnDisable() { socket.selectEntered.RemoveListener(OnInserted); socket.selectExited.RemoveListener(OnRemoved); }
+
+    void Update()    // 앞 단계가 끝나야 소켓이 열려요
+    {
+        socket.socketActive = previous == null || previous.Done;
+    }
+
+    void OnInserted(SelectEnterEventArgs args)
+    {
+        var tag = args.interactableObject.transform.GetComponent&lt;PartTag&gt;();
+        bool ok = tag != null &amp;&amp; tag.id == expectedPartId;
+        Done = ok;
+        OnStepResult?.Invoke(this, ok);
+        if (!ok) Debug.LogWarning($"잘못된 부품: {(tag ? tag.id : "알 수 없음")}");
+    }
+
+    void OnRemoved(SelectExitEventArgs args) { Done = false; }
+}
+
+public class PartTag : MonoBehaviour { public string id; }   // 부품마다 붙이기</pre>
+  <div class="secret">
+    <h3>Interaction Layer로 막을까, 코드로 판정할까?</h3>
+    <p>Layer로 막으면 틀린 부품은 아예 안 끼워져요(쉬운 모드). 코드로 판정하면 틀린 부품도 끼워지고 "오조립"으로 기록돼요(평가 모드). 훈련 목적이 "실수를 경험하게"라면 코드 판정이 더 현실적이에요. 둘 다 만들어 난이도 옵션으로 줄 수도 있어요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>조립 순서 해 보기</h2>
+  <p>펌프 필터 교체 순서: ① 하우징 캡 분리 → ② 필터 장착 → ③ O-링 장착 → ④ 캡 체결. 부품을 골라 소켓에 넣어 보세요. 앞 단계가 안 끝난 소켓은 잠겨 있어요(socketActive = false).</p>
+  <div class="lab">
+    <div class="lab-row"><label for="as-part">손에 든 부품</label><select id="as-part"><option value="FILTER_10UM">필터 10µm</option><option value="FILTER_50UM">필터 50µm (틀린 규격)</option><option value="ORING">O-링</option><option value="CAP">하우징 캡</option></select><label><input type="checkbox" id="as-layer"> 쉬운 모드 (Interaction Layer로 틀린 부품 막기)</label></div>
+    <div class="lab-row"><button type="button" id="as-cap">① 캡 분리</button><button type="button" data-s="1">② 필터 소켓에 놓기</button><button type="button" data-s="2">③ O-링 소켓에 놓기</button><button type="button" data-s="3">④ 캡 소켓에 놓기</button><button type="button" id="as-reset">처음부터</button></div>
+    <div class="branch" id="as-br"></div>
+    <div class="ucon" id="as-log" role="log" aria-label="조립 기록"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>부품이 소켓에 들어가자마자 튕겨 나가요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>부품 Collider와 하우징 Collider가 겹쳐서 물리적으로 밀어내요. 소켓에 들어간 동안 부품이 Kinematic이 되긴 하지만, AttachPoint를 살짝 띄우거나 하우징 Collider를 작게 해요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">원인 찾기</span></div><p>손으로 빼낸 부품이 다시 소켓에 바로 빨려 들어가요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Recycle Delay Time을 1초 정도로 올리거나, 소켓 영역을 작게 해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">소켓 근처에서 놓아도 안 끼워져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>소켓 Collider가 Is Trigger인지, Interaction Layer가 겹치는지, Socket Active가 켜져 있는지 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">끼워진 방향이 90도 틀어져 있어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>소켓의 AttachPoint 회전과 부품의 Attach Transform(있다면) 방향을 맞춰요. 두 Attach가 서로 맞물리는 방식이에요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w17-lever.html"><span class="when">17주차 4일차</span><span class="what">레버·밸브·문</span><span class="why">Hinge Joint로 돌아가는 조작부</span></a></div>
+</section>
+<div class="nextprev"><a href="w17-grab.html">← 이전: 잡기와 던지기</a><a href="w17-lever.html">다음: 레버·밸브·문 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 17주차 · 소켓</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);const exp={1:'FILTER_10UM',2:'ORING',3:'CAP'},names={1:'② 필터 소켓',2:'③ O-링 소켓',3:'④ 캡 소켓'};let capOff=false,done={1:false,2:false,3:false},wrong=0;
+  function L(t,k){const d=document.createElement('div');if(k)d.className=k;d.textContent=t;$('as-log').appendChild(d);}
+  const active=s=>s===1?capOff:done[s-1];
+  function draw(){const br=$('as-br');br.innerHTML='';const r=[['① 캡 분리',capOff]].concat([1,2,3].map(s=>[names[s]+(active(s)?'':' (잠김)'),done[s]]));
+    r.forEach(([n,on])=>{const d=document.createElement('div');d.textContent=n+(on?'  ✔':'');d.className=on?'on':'skip';br.appendChild(d);});}
+  $('as-cap').addEventListener('click',()=>{if(capOff)return L('ⓘ (이미 분리함)');capOff=true;L('ⓘ 캡 분리 → ② 소켓 열림');draw();});
+  document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{const s=+b.dataset.s,p=$('as-part').value;
+    if(!active(s))return L('⚠ '+names[s]+'은 아직 잠겨 있어요 (앞 단계 먼저)','w');if(done[s])return L('ⓘ (이미 끼워짐)');
+    if(s===3&&!capOff)return;if(p!==exp[s]&&$('as-layer').checked)return L('ⓘ Interaction Layer가 달라 끼워지지 않아요 (쉬운 모드)');
+    if(p===exp[s]){done[s]=true;L('ⓘ selectEntered: '+p+' → 정답, 다음 소켓 열림');}else{wrong++;L('✖ selectEntered: '+p+' → 오조립 기록 ('+wrong+'회). 손으로 빼내고 다시','e');}
+    if(done[3])L('ⓘ 필터 교체 완료! 오조립 '+wrong+'회');draw();}));
+  $('as-reset').addEventListener('click',()=>{capOff=false;done={1:false,2:false,3:false};wrong=0;$('as-log').innerHTML='';L('ⓘ 캡 분리부터 시작');draw();});L('ⓘ 캡 분리부터 시작');draw();
+});
+</script></body>
+</html>

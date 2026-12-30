@@ -1,0 +1,92 @@
+<!--title:첫 APK 빌드 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M6 VR 기초 · 15주차 · 4일차</div>
+  <h1>첫 APK 빌드<span class="sub">Build And Run, 설치·실행·로그, Link와 비교</span></h1>
+  <p class="lead">오늘 목표는 <b>케이블을 뽑아도 헤드셋에서 내 씬이 돌아가는 것</b>이에요. 9주차 Android 빌드와 순서는 같고, 프로필만 Meta Quest예요. 첫 빌드는 오래 걸리니 점심 전에 시작하세요.</p>
+</header>
+<div class="hero" aria-label="Build And Run으로 APK를 만들고 헤드셋에 설치해 실행해요">
+  <div class="vs">
+    <div><b>Link Play</b><span class="m">PC가 그림 · 빠른 확인 · 성능은 PC 기준</span></div>
+    <div><b>APK</b><span class="m">헤드셋 혼자 실행 · 진짜 성능 · 시연·평가 기준</span><div class="ucon"><div>ⓘ 3차 평가(24주차)는 APK로 시연</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>APK란?</a><a href="#s2"><b>2</b>왜 자주?</a><a href="#s3"><b>3</b>빌드하기</a><a href="#s4"><b>4</b>설치·실행·로그</a><a href="#s5"><b>5</b>빌드 시간 줄이기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>APK란?</h2>
+  <div class="key">Android 앱 설치 파일이에요. Quest는 Android 기반이라 VR 앱도 APK로 설치해요.<small>스토어에 올리지 않은 APK는 헤드셋 앱 보관함의 "알 수 없는 출처(Unknown Sources)"에 나와요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 자주 빌드해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">Link와 달라요</span><span class="e">PC에선 매끄럽던 씬이 Quest에선 끊길 수 있어요. 일찍 알아야 고치기 쉬워요.</span></div>
+    <div class="card"><span class="w">Android 전용 문제</span><span class="e">파일 경로, 권한, 셰이더 컴파일은 APK에서만 드러나요.</span></div>
+    <div class="card"><span class="w">수업 규칙</span><span class="e">VR 주차에는 하루 한 번 이상 APK로 확인해요. 학습 일지에 빌드 시각을 적어요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>빌드하기</h2>
+  <ol class="do">
+    <li>File → Build Profiles → <b>Meta Quest</b> 프로필 선택 → Scene List에 VR_First 추가</li>
+    <li>Player Settings: Company Name, Product Name(<code class="i">VRLab</code>), <b>Package Name</b> <code class="i">com.학원이름.이름.vrlab</code>, Version 0.1.0</li>
+    <li>(선택) <b>Development Build</b> 체크: 20주차 Profiler 연결용. 평소 확인용이면 꺼도 돼요</li>
+    <li>헤드셋 USB 연결 → Run Device에서 Quest 선택(안 보이면 Refresh) → <b>Build And Run</b> → 저장 위치 <code class="i">Builds/Quest/</code></li>
+    <li>끝나면 헤드셋에서 자동 실행 → 케이블 뽑고 걸어 다녀 보기</li>
+  </ol>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>설치·실행·로그</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>방법</th><th>어떻게</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td>Build And Run</td><td>Unity가 설치·실행까지</td><td>평소 개발</td></tr>
+      <tr><td>Meta Quest Developer Hub</td><td>APK 파일을 창에 끌어 놓기</td><td>다른 사람 빌드 설치, 녹화·캡처</td></tr>
+      <tr><td>adb</td><td><code class="i">adb install -r VRLab.apk</code> (-r: 덮어쓰기)</td><td>여러 대 설치 스크립트</td></tr>
+      <tr><td>다시 실행</td><td>헤드셋 앱 보관함 → 알 수 없는 출처 → VRLab</td><td>케이블 없이</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>헤드셋 안의 Debug.Log 보기</h3>
+    <p>Package Manager에서 <b>Android Logcat</b> 패키지를 설치하면 Window → Analysis → Android Logcat에서 헤드셋 로그를 볼 수 있어요. 필터에 Unity를 넣으면 내 Debug.Log만 보여요. Meta Quest Developer Hub의 Logs 탭도 같은 역할이에요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>빌드 시간 줄이기</h2>
+  <p>내 빌드 설정을 고르면 예상 소요와 줄이는 팁을 알려 줘요 (수업 PC 기준 대략값).</p>
+  <div class="lab">
+    <div class="lab-row"><label><input type="checkbox" id="bt-first" checked> 첫 빌드 (Library 캐시 없음)</label><label><input type="checkbox" id="bt-scenes"> 씬이 많고 텍스처가 큼</label><label><input type="checkbox" id="bt-dev"> Development Build</label><label><input type="checkbox" id="bt-hdd"> 프로젝트가 HDD·USB 메모리에 있음</label></div>
+    <div class="verdict" id="bt-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>친구와 같은 Package Name으로 빌드해 같은 헤드셋에 깔았더니 내 앱이 사라졌어요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>같은 Package Name은 같은 앱으로 봐서 덮어써요. 이름을 다르게 (9주차와 같은 이유).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">판단</span></div><p>Link Play에서 90fps가 나왔으니 Quest에서도 괜찮다? </p>
+    <details><summary>정답 보기</summary><div class="ans"><p>아니요. Link는 PC 그래픽카드가 그려요. APK로 측정해야 해요(20주차 OVR Metrics).</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">앱이 까만 화면으로 켜지거나 바로 꺼져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Android 탭 OpenXR 체크와 Meta Quest Support 기능, Project Validation 확인. Logcat에서 빨간 에러를 찾아요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">헤드셋 안에서 2D 창으로 떠요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>XR 설정 없이 일반 Android로 빌드됐어요(9주차 앱처럼).</span></div>
+      <div class="row"><b>어떻게?</b><span>Meta Quest 프로필이 활성인지, Android 탭 XR Plug-in이 OpenXR인지 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">INSTALL_FAILED_UPDATE_INCOMPATIBLE</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>같은 이름의 다른 서명 앱이 있어요. 헤드셋에서 기존 앱을 지우고 다시 설치(<code class="i">adb uninstall 패키지이름</code>).</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w15-task.html"><span class="when">15주차 과제</span><span class="what">헤드셋에서 실행되는 첫 씬</span><span class="why">내 작업장을 APK로</span></a></div>
+</section>
+<div class="nextprev"><a href="w15-origin-sim.html">← 이전: XR Origin과 시뮬레이터</a><a href="w15-task.html">다음: 15주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 15주차 · 첫 APK 빌드</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const f=$('bt-first').checked,s=$('bt-scenes').checked,d=$('bt-dev').checked,h=$('bt-hdd').checked;let m=f?10:2;if(s)m*=1.8;if(d)m*=1.1;if(h)m*=1.7;
+    const tips=[];if(f)tips.push('첫 빌드는 셰이더·IL2CPP 컴파일로 오래 걸려요. 두 번째부터 빨라요 (Library 폴더 지우지 않기)');if(s)tips.push('Scene List에서 테스트할 씬만 체크, 텍스처 Max Size 낮추기');if(h)tips.push('프로젝트를 SSD로 옮기기');if(!tips.length)tips.push('충분히 빨라요. 코드만 바꿨다면 Build And Run 한 번이면 돼요');
+    const o=$('bt-out');o.textContent='예상 약 '+Math.round(m)+'분 · '+tips.join(' · ');o.className='verdict '+(m>12?'no':'ok');}
+  ['bt-first','bt-scenes','bt-dev','bt-hdd'].forEach(i=>$(i).addEventListener('change',run));run();
+});
+</script><!--/post-->

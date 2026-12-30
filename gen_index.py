@@ -25,6 +25,12 @@ MODS=[
  ("M5 3D 모델 (Unity 쪽)","13~14주 · 모델링은 모델링 강사 수업, 여기는 Unity에 넣고 쓰기",[
   ("14주차 · 내 모델 가져오기 · 2차 평가",[("w14-import","1~3일차","내 모델 가져오기","FBX Import, 팔레트 머티리얼, Mixamo, LOD"),("w14-eval","평가","2차 평가","UI 앱 + 1인칭 시뮬레이터 빌드, 5분 발표")]),
  ]),
+ ("M6 VR 기초","15~18주 · Quest에서 이동·잡기·UI·손",[
+  ("15주차 · XR 기초와 첫 APK",[("w15-xr-basics","1일차","XR 기초와 안전","프레임 예산, 멀미, 수업 안전 수칙"),("w15-setup","2일차","개발 환경 설정","Meta Quest 빌드 프로필, OpenXR, XRI 3.5"),("w15-origin-sim","3일차","XR Origin과 시뮬레이터","XR Rig 구조, XR Interaction Simulator"),("w15-build","4일차","APK 빌드와 설치","Build Profiles, MQDH 설치, Link Play"),("w15-task","과제","15주차 과제","첫 APK 씬 + Link vs APK 비교")]),
+  ("16주차 · 입력과 이동",[("w16-input-actions","1일차","입력 액션","트리거·그립·스틱, 훈련용 액션 맵"),("w16-locomotion","2일차","텔레포트와 연속 이동","Teleportation, Dynamic Move"),("w16-turn-vignette","3일차","회전과 터널링 비네트","Snap/Continuous Turn, 비네트, 설정 저장"),("w16-task","과제","16주차 과제","이동 방식 3종 비교 씬")]),
+  ("17주차 · 잡기와 조작부",[("w17-interactor","1일차","Interactor와 Interactable","Hover/Select/Activate, Interaction Layers"),("w17-grab","2일차","잡기와 던지기","Movement Type, Attach Transform"),("w17-socket","3일차","소켓","부품 끼우기, 순서 잠금, 오조립 판정"),("w17-lever","4일차","레버·밸브·문","Hinge Joint, 각도 읽기, 햅틱 단계감"),("w17-task","과제","17주차 과제","VR 조작 실습실 1단계")]),
+  ("18주차 · UI와 손",[("w18-world-ui","1일차","월드 스페이스 UI","Ray·Poke, 글자 크기와 거리"),("w18-hands","2일차","핸드 트래킹","XR Hands, 핀치, 제스처"),("w18-fade-audio","3일차","페이드와 공간 오디오","씬 전환 페이드, 3D 사운드"),("w18-task","과제","18주차 과제","손 메뉴 + 조작 실습실 2단계")]),
+ ]),
 ]
 SOON=[]  # (굵은 글씨, 설명)
 def card(p):

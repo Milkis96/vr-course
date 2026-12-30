@@ -1,0 +1,148 @@
+<!--title:레버·밸브·문 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M6 VR 기초 · 17주차 · 4일차</div>
+  <h1>레버·밸브·문<span class="sub">Hinge Joint + Grab으로 돌아가는 조작부, 각도 읽기, 햅틱 단계감</span></h1>
+  <p class="lead">레버를 당겨 밸브를 열고, 패널 문을 열어 내부를 점검해요. 이런 조작부는 통째로 손에 딸려 오면 안 되고 <b>한 축으로만 돌아야</b> 해요. 물리 <b>Hinge Joint</b>가 축을 잡아 주고, XR Grab Interactable(Velocity Tracking)이 손으로 당기게 해 줘요. 그리고 <b>각도</b>를 읽어 훈련 판정에 써요.</p>
+</header>
+<div class="hero" aria-label="레버 각도를 읽어 밸브 열림 비율로 바꿔요">
+  <div class="vs">
+    <div><b>물리</b><span class="m">HingeJoint: 축 X, 각도 제한 0~90°</span></div>
+    <div><b>판정</b><span class="m">hinge.angle 72° → 밸브 80% 열림</span><div class="ucon"><div>ⓘ 30°마다 짧은 진동 (단계감)</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>조작부 원리</a><a href="#s2"><b>2</b>왜 Joint?</a><a href="#s3"><b>3</b>레버 만들기</a><a href="#s4"><b>4</b>각도 읽기 코드</a><a href="#s5"><b>5</b>레버 해 보기</a><a href="#s6"><b>6</b>문·회전 밸브</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>조작부 원리</h2>
+  <div class="key">Joint가 움직임을 한 축으로 제한하고, Grab이 손 힘을 전달하고, 스크립트가 각도를 읽어 의미로 바꿔요.<small>몸통(고정, Rigidbody 없음 또는 Kinematic) ← HingeJoint ← 손잡이(Rigidbody + XR Grab Interactable)</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 Joint를 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">손에서 빠지지 않게</span><span class="e">일반 Grab은 물건이 손을 그대로 따라와요. 레버가 뽑혀 나오면 안 되죠.</span></div>
+    <div class="card"><span class="w">현실 같은 저항</span><span class="e">Spring·Limit으로 끝에서 멈추고, 놓으면 돌아오는 레버도 만들어요.</span></div>
+    <div class="card"><span class="w">애니메이션은 안 돼요</span><span class="e">12주차 Animator 문은 정해진 대로만 움직여요. 손으로 반쯤 여는 문은 Joint로.</span></div>
+  </div>
+  <p class="lab-note">XRI 예제 프로젝트(XR Interaction Toolkit Examples)에는 Joint 없이 각도를 계산하는 레버·노브 스크립트도 있어요. 원리를 익히려고 여기선 Joint로 만들고, 실무에선 둘 중 편한 것을 써요.</p>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>레버 만들기</h2>
+<pre class="code">LeverBase       (몸통: Collider만, 움직이지 않음)
+└─ LeverHandle  (Rigidbody + Box Collider + XR Grab Interactable + Hinge Joint + LeverReader)
+   └─ GripPoint (손잡이 끝: Attach Transform)</pre>
+  <ol class="do">
+    <li>LeverHandle의 <b>피벗을 회전축</b>(아래쪽 끝)에 두기 (10주차 빈 부모 방법 또는 모델 피벗)</li>
+    <li><b>Hinge Joint</b>: Connected Body = 비움(월드에 고정) 또는 몸통 Rigidbody(Kinematic) · Anchor (0,0,0) · Axis (1,0,0)</li>
+    <li><b>Use Limits</b>: Min 0, Max 90 · (돌아오는 레버면) <b>Use Spring</b>: Spring 20, Damper 2, Target Position 0</li>
+    <li>Rigidbody: Mass 1, Angular Damping 2 (너무 가볍게 휙 돌지 않게)</li>
+    <li><b>XR Grab Interactable</b>: Movement Type <b>Velocity Tracking</b>, <b>Track Rotation 끄기</b>(위치만 따라가면 Joint가 회전으로 바꿔 줘요), Throw On Detach 끄기, Attach Transform = GripPoint</li>
+  </ol>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>각도 읽기 코드</h2>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+
+[RequireComponent(typeof(HingeJoint), typeof(XRGrabInteractable))]
+public class LeverReader : MonoBehaviour
+{
+    public float minAngle = 0f, maxAngle = 90f;
+    public float detentStep = 30f;                  // 30도마다 "딸깍"
+    public UnityEvent&lt;float&gt; onValueChanged;        // 0~1 (밸브 열림 비율) → Inspector에서 밸브에 연결
+
+    HingeJoint hinge; XRGrabInteractable grab;
+    HapticImpulsePlayer holderHaptic;
+    int lastDetent; float lastValue = -1f;
+
+    void Awake()
+    {
+        hinge = GetComponent&lt;HingeJoint&gt;();
+        grab = GetComponent&lt;XRGrabInteractable&gt;();
+        grab.selectEntered.AddListener(a =&gt; holderHaptic = a.interactorObject.transform.GetComponentInParent&lt;HapticImpulsePlayer&gt;());
+        grab.selectExited.AddListener(_ =&gt; holderHaptic = null);
+    }
+
+    void Update()
+    {
+        float value = Mathf.InverseLerp(minAngle, maxAngle, hinge.angle);   // 각도 → 0~1
+        if (Mathf.Abs(value - lastValue) &gt; 0.005f)
+        {
+            lastValue = value;
+            onValueChanged.Invoke(value);
+        }
+        int detent = Mathf.RoundToInt(hinge.angle / detentStep);
+        if (detent != lastDetent)
+        {
+            lastDetent = detent;
+            if (holderHaptic != null) holderHaptic.SendHapticImpulse(0.4f, 0.05f);   // 단계감
+        }
+    }
+}</pre>
+  <div class="secret">
+    <h3>hinge.angle의 기준</h3>
+    <p>hinge.angle은 Play가 시작될 때의 자세를 0으로 잡은 상대 각도예요. 그래서 레버를 <b>닫힌 자세로 둔 상태</b>로 씬을 저장해야 해요. Limits도 같은 기준이에요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>레버 해 보기</h2>
+  <p>레버를 당겨(슬라이더) 밸브를 여세요. 30°마다 단계 진동이 오고, 놓으면 Spring 설정에 따라 돌아가요. 목표: 유량을 60~80 L/분에 맞추기.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="lv-a">손으로 당긴 각도</label><input id="lv-a" type="range" min="-20" max="120" value="0"><span class="val" id="lv-av"></span><label><input type="checkbox" id="lv-spring"> Use Spring (놓으면 복귀)</label><button type="button" id="lv-release">손 놓기</button></div>
+    <svg id="lv-svg" viewBox="-6 -6 12 7" style="width:100%;max-width:360px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="레버 옆모습"></svg>
+    <div class="ucon" id="lv-log" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문과 회전 밸브</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>조작부</th><th>Joint 설정</th><th>읽을 값</th></tr></thead>
+    <tbody>
+      <tr><td>패널 문</td><td>Hinge, Axis (0,1,0), Limits 0~110, 손잡이에 Grab(Velocity, Track Rotation 끔)</td><td>angle &gt; 80 → "점검창 열림"</td></tr>
+      <tr><td>회전 핸들 밸브 (여러 바퀴)</td><td>Hinge, Limits 끄기 (360° 넘게 돌아요)</td><td>angle만으론 한 바퀴 넘으면 헷갈려요 → 프레임마다 변화량(Mathf.DeltaAngle)을 누적해 "몇 바퀴" 계산</td></tr>
+      <tr><td>당기는 차단기 손잡이</td><td>Configurable Joint, 한 축 이동만 Limited</td><td>로컬 위치 z</td></tr>
+      <tr><td>누름 버튼 (물리)</td><td>Configurable Joint 또는 Spring Joint + 위아래 이동</td><td>눌린 깊이 &gt; 0.8 → 눌림</td></tr>
+    </tbody></table></div>
+<pre class="code cs">// 여러 바퀴 도는 핸들: 누적 회전 (닫힘 0바퀴 ~ 열림 3바퀴)
+float prevAngle, totalTurns;
+void Update()
+{
+    float a = hinge.angle;
+    totalTurns += Mathf.DeltaAngle(prevAngle, a) / 360f;   // -180~180 안의 변화량
+    prevAngle = a;
+    totalTurns = Mathf.Clamp(totalTurns, 0f, 3f);
+}</pre>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">레버가 손을 따라 뽑혀 나가요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Movement Type이 Instantaneous/Kinematic이에요. Velocity Tracking으로 바꿔야 Joint가 힘을 이겨요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">레버가 덜덜 떨거나 축 주변을 흔들려요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Track Rotation 끄기, 손잡이와 몸통 Collider가 겹치지 않게, Angular Damping 올리기, Rigidbody Interpolate 켜기.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">각도가 반대로 나와요 (당기면 음수)</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Axis를 (-1,0,0)으로 바꾸거나 Limits를 -90~0으로 하고 코드에서 부호를 바꿔요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w17-task.html"><span class="when">17주차 과제</span><span class="what">VR 조작 실습실 1단계</span><span class="why">부품 끼우기 + 레버로 밸브 열기</span></a></div>
+</section>
+<div class="nextprev"><a href="w17-socket.html">← 이전: 소켓</a><a href="w17-task.html">다음: 17주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 17주차 · 레버·밸브·문</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';let ang=0,held=true,lastDet=0,last=performance.now(),buzz=0;
+  function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+  function draw(){const s=$('lv-svg');s.innerHTML='';s.appendChild(el('rect',{x:-1.5,y:-0.2,width:3,height:1,fill:'#5c6779'}));
+    for(let d=0;d<=90;d+=30){const r=(d-45)*Math.PI/180;s.appendChild(el('line',{x1:Math.sin(r)*4.6,y1:-Math.cos(r)*4.6,x2:Math.sin(r)*5,y2:-Math.cos(r)*5,stroke:'#999','stroke-width':0.08}));}
+    const r=(ang-45)*Math.PI/180;s.appendChild(el('line',{x1:0,y1:0,x2:Math.sin(r)*4.3,y2:-Math.cos(r)*4.3,stroke:buzz>0?'#f5a623':'#2d63a6','stroke-width':0.35,'stroke-linecap':'round'}));
+    s.appendChild(el('circle',{cx:Math.sin(r)*4.3,cy:-Math.cos(r)*4.3,r:0.45,fill:'#d64545'}));s.appendChild(el('circle',{cx:0,cy:0,r:0.3,fill:'#fff',stroke:'#333','stroke-width':0.08}));
+    const v=Math.max(0,Math.min(1,ang/90)),flow=Math.round(v*100);const ok=flow>=60&&flow<=80;
+    $('lv-log').textContent='ⓘ hinge.angle '+ang.toFixed(0)+'° → value '+v.toFixed(2)+' → 유량 '+flow+' L/분 '+(ok?'(목표 범위 ✔)':'')+(buzz>0?' · 📳 딸깍':'')+(held?'':' · 손 놓음');}
+  function tick(t){const dt=Math.min(0.05,(t-last)/1000);last=t;if(held){const want=+$('lv-a').value;ang=Math.max(0,Math.min(90,want));}else if($('lv-spring').checked){ang+= (0-ang)*Math.min(1,4*dt);}
+    const det=Math.round(ang/30);if(det!==lastDet){lastDet=det;buzz=0.15;}buzz-=dt;$('lv-av').textContent=$('lv-a').value+'°'+(+$('lv-a').value>90||+$('lv-a').value<0?' (Limits에 막힘)':'');draw();requestAnimationFrame(tick);}
+  $('lv-a').addEventListener('input',()=>{held=true;});$('lv-release').addEventListener('click',()=>{held=false;});requestAnimationFrame(tick);
+});
+</script><!--/post-->

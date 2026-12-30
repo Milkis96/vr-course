@@ -1,0 +1,133 @@
+<!--title:텔레포트와 연속 이동 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M6 VR 기초 · 16주차 · 2일차</div>
+  <h1>텔레포트와 연속 이동<span class="sub">Teleportation Area·Anchor, Dynamic Move Provider, Character Controller</span></h1>
+  <p class="lead">실제 방은 3 m인데 작업장은 20 m예요. 그래서 <b>인공 이동</b>이 필요해요. 텔레포트는 멀미가 거의 없고, 연속 이동(스틱 걷기)은 자연스럽지만 멀미가 날 수 있어요. 훈련 앱은 <b>둘 다 제공하고 고르게</b> 하는 게 원칙이에요.</p>
+</header>
+<div class="hero" aria-label="텔레포트는 순간 이동, 연속 이동은 스틱으로 미끄러지듯 걷기">
+  <div class="vs">
+    <div><b>텔레포트</b><span class="m">오른손 스틱 앞으로 → 포물선 → 놓으면 순간 이동</span></div>
+    <div><b>연속 이동</b><span class="m">왼손 스틱 → 바라보는 방향으로 초당 1.5 m</span><div class="ucon"><div>ⓘ 멀미 민감한 훈련생은 텔레포트만</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>이동 방식</a><a href="#s2"><b>2</b>왜 둘 다?</a><a href="#s3"><b>3</b>텔레포트 설정</a><a href="#s4"><b>4</b>연속 이동 설정</a><a href="#s5"><b>5</b>이동 방식 체험</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>이동 방식</h2>
+  <div class="key">실제 걷기(룸스케일) + 인공 이동(텔레포트, 연속 이동)을 섞어 써요.<small>XRI 3의 이동은 Locomotion Mediator가 여러 Provider(Teleportation, Dynamic Move, Snap Turn…)를 관리해요</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>방식</th><th>멀미</th><th>현실감</th><th>훈련에서</th></tr></thead>
+    <tbody>
+      <tr><td>실제 걷기</td><td>거의 없음</td><td>최고</td><td>설비 바로 앞 작업 (작업 위치에 텔레포트 앵커로 세움)</td></tr>
+      <tr><td>텔레포트</td><td>낮음</td><td>낮음 (순간 이동)</td><td>방과 방 사이, 정해진 작업 위치</td></tr>
+      <tr><td>연속 이동</td><td>사람마다 다름</td><td>높음</td><td>대피 경로 따라 걷기처럼 "가는 길"이 중요한 훈련</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 둘 다 줘요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">사람마다 달라요</span><span class="e">VR이 처음인 현장 작업자는 연속 이동에 금방 어지러워해요. 게임에 익숙한 사람은 텔레포트를 답답해해요.</span></div>
+    <div class="card"><span class="w">훈련 목적</span><span class="e">"작업 위치에 정확히 서기"가 중요하면 앵커 텔레포트, "길을 찾아가기"가 중요하면 연속 이동.</span></div>
+    <div class="card"><span class="w">평가 기준</span><span class="e">3차 평가: 멀미 대응 옵션 1개 이상. 이동 방식 선택은 가장 기본적인 옵션이에요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>텔레포트 설정</h2>
+  <ol class="do">
+    <li>Starter Assets XR Origin에는 Teleport Interactor(포물선)와 Teleportation Provider가 이미 있어요</li>
+    <li>바닥 선택 → <b>Add Component → Teleportation Area</b> → 바닥 어디든 이동 가능 <small>바닥에 Collider 필요</small></li>
+    <li>작업 위치에 <b>Teleportation Anchor</b> (Starter Assets의 Teleport 폴더 Prefab) → 화살표 방향 = 도착 후 바라볼 방향 (Match Orientation)</li>
+    <li>텔레포트하면 안 되는 곳(기계 위, 위험 구역)은 Teleportation Area를 붙이지 않거나 <b>Interaction Layer</b>로 막기</li>
+    <li>Starter Assets의 <code class="i">Teleportation Environment</code> Prefab을 열어 예제 확인</li>
+  </ol>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
+
+// 시나리오에서 코드로 훈련생을 작업 위치에 세우기 (예: 다음 단계 시작)
+public class MoveTrainee : MonoBehaviour
+{
+    public TeleportationProvider provider;     // XR Origin의 Locomotion/Teleportation
+    public Transform workSpot;                 // 작업 위치 (빈 오브젝트, 앞 방향 = 바라볼 방향)
+
+    public void GoToWorkSpot()
+    {
+        var request = new TeleportRequest
+        {
+            destinationPosition = workSpot.position,
+            destinationRotation = workSpot.rotation,
+            matchOrientation = MatchOrientation.TargetUpAndForward
+        };
+        provider.QueueTeleportRequest(request);
+    }
+}</pre>
+  <p class="lab-note">카메라나 XR Origin의 Transform을 직접 옮기지 말고 Provider에 요청해요. 다른 이동과 겹치지 않게 Mediator가 순서를 정리해 줘요. 갑자기 옮기면 놀라니 18주차 페이드와 같이 써요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>연속 이동 설정</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Dynamic Move Provider 설정</th><th>권장</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>Move Speed</td><td>1.2~1.5 m/s</td><td>사람 걷기 속도. 빠를수록 멀미</td></tr>
+      <tr><td>Enable Strafe</td><td>켜기</td><td>옆걸음 (설비 앞에서 미세 조정)</td></tr>
+      <tr><td>Enable Fly</td><td>끄기</td><td>훈련에서 공중 이동은 없음</td></tr>
+      <tr><td>Use Gravity</td><td>켜기 (Gravity Provider)</td><td>계단·경사에서 떠 있지 않게</td></tr>
+      <tr><td>Forward Source (Head / Hand)</td><td>Head 기본, 옵션 제공</td><td>머리 방향이 직관적. 손 방향은 두리번거리며 걷기 좋음</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>벽을 뚫지 않게: Character Controller</h3>
+    <p>Starter Assets의 XR Origin에는 <b>Character Controller</b>가 있어서 연속 이동 중 벽에 막혀요. 캡슐 높이·중심은 머리 높이에 맞춰 자동으로 따라가요. 단, 훈련생이 <b>실제로 걸어서</b> 벽에 머리를 넣는 건 막을 수 없어요(현실 몸은 막을 수 없으니까요). 대신 벽 안에 들어가면 화면을 어둡게 하는 처리를 해요(18주차 페이드 응용).</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>이동 방식 체험 (위에서 본 작업장)</h2>
+  <p>같은 목적지까지 두 방식으로 가 보세요. 연속 이동은 화살표 버튼을 누르고 있는 동안 움직여요. 텔레포트는 바닥(회색)을 누르면 그곳으로, 기계(진한 칸)는 못 가요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="lo-m">방식</label><select id="lo-m"><option value="tp">텔레포트</option><option value="cm">연속 이동 1.5 m/s</option></select><button type="button" id="lo-reset">처음 위치로</button></div>
+    <div class="lab-row" id="lo-pad"><button type="button" data-d="0,-1">▲ 앞</button><button type="button" data-d="-1,0">◀ 왼쪽</button><button type="button" data-d="1,0">▶ 오른쪽</button><button type="button" data-d="0,1">▼ 뒤</button></div>
+    <svg id="lo-svg" viewBox="0 0 20 12" style="width:100%;max-width:520px;display:block;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:crosshair" role="img" aria-label="작업장 평면도"></svg>
+    <div class="ucon" id="lo-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">원인 찾기</span></div><p>포물선은 나오는데 바닥에 놓으면 이동이 안 돼요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>바닥에 Teleportation Area가 없거나 Collider가 없어요. 또는 Area의 Interaction Layer와 Teleport Interactor의 Layer Mask가 안 맞아요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">설계</span></div><p>"밸브 앞 정확한 위치에서 작업"이 중요한 단계. 어떤 텔레포트를?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>Teleportation Anchor + Match Orientation. 도착 위치와 방향이 정해져 매번 같은 자세로 작업을 시작해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">연속 이동하면 계단에서 떠 있거나 떨어지지 않아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Gravity Provider가 켜져 있는지, Character Controller의 Step Offset(0.3 정도)·Slope Limit 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">텔레포트 후 바닥 아래로 떨어져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Teleportation Area가 바닥보다 높은 Collider(테이블 위 등)에 붙어 있을 수 있어요. 앵커 위치 y를 바닥에 맞추기.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w16-turn-vignette.html"><span class="when">16주차 3일차</span><span class="what">회전과 터널링 비네트</span><span class="why">스냅·스무스 턴, 시야 좁히기로 멀미 줄이기</span></a></div>
+</section>
+<div class="nextprev"><a href="w16-input-actions.html">← 이전: VR 입력 액션</a><a href="w16-turn-vignette.html">다음: 회전과 터널링 비네트 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 16주차 · 텔레포트와 연속 이동</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+  function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e;}
+  const blocks=[[6,0,1,7],[12,5,1,7],[3,8,3,2],[15,2,3,2]],goal=[18,9.5];let p=[1.5,1.5],dist=0,tps=0,t0=null,dir=null,last=0,done=false;
+  const hit=(x,y)=>x<0.3||y<0.3||x>19.7||y>11.7||blocks.some(([bx,by,w,h])=>x>bx-0.3&&x<bx+w+0.3&&y>by-0.3&&y<by+h+0.3);
+  function draw(){const s=$('lo-svg');s.innerHTML='';blocks.forEach(([x,y,w,h])=>s.appendChild(el('rect',{x,y,width:w,height:h,fill:'#5c6779'})));
+    s.appendChild(el('rect',{x:goal[0]-0.6,y:goal[1]-0.6,width:1.2,height:1.2,fill:'none',stroke:'#2bb673','stroke-width':0.12}));s.appendChild(el('text',{x:goal[0]-1.4,y:goal[1]-0.9,'font-size':0.6,fill:'#2bb673'},'밸브 앞'));
+    s.appendChild(el('circle',{cx:p[0],cy:p[1],r:0.35,fill:'#2d63a6'}));
+    const t=t0?((performance.now()-t0)/1000):0;if(!done&&Math.hypot(p[0]-goal[0],p[1]-goal[1])<0.8){done=true;}
+    $('lo-out').textContent='ⓘ 이동 거리 '+dist.toFixed(1)+' m · 텔레포트 '+tps+'번 · '+(done?'도착! ':'')+(t0?'걸린 시간 '+(done?finalT:t).toFixed(1)+'초':'');}
+  let finalT=0;
+  $('lo-svg').addEventListener('click',e=>{if($('lo-m').value!=='tp'||done)return;const r=$('lo-svg').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*20,y=(e.clientY-r.top)/r.height*12;
+    if(hit(x,y)){$('lo-out').textContent='ⓘ 그곳엔 Teleportation Area가 없어요 (기계 위)';return;}if(!t0)t0=performance.now();dist+=Math.hypot(x-p[0],y-p[1]);p=[x,y];tps++;draw();if(done)finalT=(performance.now()-t0)/1000;});
+  document.querySelectorAll('#lo-pad button').forEach(b=>{const d=b.dataset.d.split(',').map(Number);const start=()=>{if($('lo-m').value==='cm'&&!done){dir=d;if(!t0)t0=performance.now();}};
+    b.addEventListener('pointerdown',start);['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{dir=null;}));});
+  function tick(t){const dt=Math.min(0.05,(t-last)/1000);last=t;if(dir&&!done){const nx=p[0]+dir[0]*1.5*dt,ny=p[1]+dir[1]*1.5*dt;if(!hit(nx,ny)){dist+=1.5*dt;p=[nx,ny];}draw();if(done)finalT=(performance.now()-t0)/1000;}requestAnimationFrame(tick);}
+  $('lo-reset').addEventListener('click',()=>{p=[1.5,1.5];dist=0;tps=0;t0=null;done=false;draw();});
+  $('lo-m').addEventListener('change',()=>{$('lo-pad').style.opacity=$('lo-m').value==='cm'?1:0.4;});$('lo-pad').style.opacity=0.4;draw();requestAnimationFrame(tick);
+});
+</script><!--/post-->

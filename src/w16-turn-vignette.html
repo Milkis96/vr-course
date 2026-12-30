@@ -1,0 +1,124 @@
+<!--title:회전과 터널링 비네트 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M6 VR 기초 · 16주차 · 3~4일차</div>
+  <h1>회전과 터널링 비네트<span class="sub">스냅 턴, 스무스 턴, 시야 좁히기, 편안함 옵션 메뉴</span></h1>
+  <p class="lead">앉아서 훈련하거나 케이블이 꼬일 때는 몸 대신 스틱으로 돌아야 해요. <b>스냅 턴</b>은 한 번에 45도씩 끊어서, <b>스무스 턴</b>은 부드럽게 돌아요. 이동·회전 중에 화면 가장자리를 어둡게 하는 <b>터널링 비네트</b>는 멀미를 크게 줄여요. 오늘은 이걸 훈련생이 <b>직접 고르는 옵션</b>으로 만들어요.</p>
+</header>
+<div class="hero" aria-label="움직이는 동안만 시야 가장자리를 어둡게 해서 주변 시야의 움직임을 줄여요">
+  <div class="vs">
+    <div><b>비네트 없음</b><span class="m">주변 시야 전체가 흘러감 → 균형 감각과 어긋남</span></div>
+    <div><b>비네트 있음</b><span class="m">가운데만 보이고 가장자리는 어둡게 → 멀미 감소</span><div class="ucon"><div>ⓘ 멈추면 다시 넓어짐</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>회전 방식</a><a href="#s2"><b>2</b>왜 비네트?</a><a href="#s3"><b>3</b>회전 설정</a><a href="#s4"><b>4</b>비네트 설정</a><a href="#s5"><b>5</b>비네트 해 보기</a><a href="#s6"><b>6</b>옵션 메뉴 코드</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>회전 방식</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>방식</th><th>Provider</th><th>설정</th><th>특징</th></tr></thead>
+    <tbody>
+      <tr><td>스냅 턴</td><td>Snap Turn Provider</td><td>Turn Amount 45, Debounce 0.5초</td><td>멀미 적음, 기본값으로 추천</td></tr>
+      <tr><td>스무스 턴</td><td>Continuous Turn Provider</td><td>Turn Speed 60~90 도/초</td><td>자연스럽지만 멀미 많음</td></tr>
+      <tr><td>몸으로 돌기</td><td>(없음)</td><td>—</td><td>가장 편함. 서서 하는 훈련은 이걸 기본으로</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">스냅 턴의 Enable Turn Around(뒤로 180도)는 스틱 아래로 당기기에 연결돼요. 훈련 중 뒤에서 경보가 울릴 때 유용해요.</p>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 비네트를 써요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">주변 시야가 민감해요</span><span class="e">움직임을 감지하는 건 주로 시야 가장자리예요. 그쪽을 가리면 "움직인다"는 느낌이 줄어요.</span></div>
+    <div class="card"><span class="w">켜고 끌 수 있어야 해요</span><span class="e">답답하다는 사람도 있어요. 세기(크기)를 옵션으로 줘요.</span></div>
+    <div class="card"><span class="w">비용이 작아요</span><span class="e">카메라 앞 작은 메시 하나라 성능 부담이 거의 없어요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>회전 설정</h2>
+  <ol class="do">
+    <li>XR Origin → Locomotion → Turn 아래 <b>Snap Turn Provider</b>와 <b>Continuous Turn Provider</b> 확인</li>
+    <li>둘 다 켜 두면 충돌해요. 하나만 켜기 (Starter Assets는 Controller Input Action Manager의 <b>Smooth Turn Enabled</b> 같은 옵션으로 고르게 되어 있어요)</li>
+    <li>Snap: Turn Amount 45 · Continuous: Turn Speed 60으로 시작 → 헤드셋에서 직접 비교</li>
+  </ol>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>비네트 설정</h2>
+  <ol class="do">
+    <li>Starter Assets Prefabs의 <b>TunnelingVignette</b>를 <b>Main Camera의 자식</b>으로 넣기 (위치 0, 0, 0)</li>
+    <li>TunnelingVignette의 <b>Tunneling Vignette Controller</b> → <b>Locomotion Vignette Providers</b> 목록에 Dynamic Move Provider, Continuous Turn Provider, (원하면) Snap Turn, Teleportation Provider 추가</li>
+    <li>Default Parameters: <b>Aperture Size</b> (보이는 구멍 크기, 작을수록 많이 가림) 0.7 정도, Feathering Effect(경계 흐림) 0.2, Ease In/Out Time 0.25초</li>
+    <li>헤드셋에서 걸으며 비교 → 훈련생이 고를 수 있는 세기 3단계(끔, 약하게 0.85, 강하게 0.6)로 정하기</li>
+  </ol>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>비네트 해 보기</h2>
+  <p>"이동 중" 체크를 켜면 비네트가 Ease In 시간 동안 닫혀요. 크기와 흐림을 바꿔 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label><input type="checkbox" id="vg-move"> 이동 중</label><label for="vg-a">Aperture Size</label><input id="vg-a" type="range" min="0.3" max="1" step="0.05" value="0.7"><span class="val" id="vg-av"></span><label for="vg-f">Feathering</label><input id="vg-f" type="range" min="0" max="0.5" step="0.05" value="0.2"><span class="val" id="vg-fv"></span></div>
+    <canvas id="vg-c" width="640" height="320" style="width:100%;border-radius:12px" aria-label="비네트 미리 보기"></canvas>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>편안함 옵션 메뉴 코드</h2>
+<pre class="code cs">using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Comfort;
+
+public class ComfortSettings : MonoBehaviour
+{
+    public SnapTurnProvider snapTurn;
+    public ContinuousTurnProvider smoothTurn;
+    public TunnelingVignetteController vignette;
+
+    const string KeyTurn = "comfort.smoothTurn", KeyVignette = "comfort.vignette";
+
+    void Start()   // 저장해 둔 선택 불러오기 (21주차엔 JSON으로)
+    {
+        SetSmoothTurn(PlayerPrefs.GetInt(KeyTurn, 0) == 1);
+        SetVignette(PlayerPrefs.GetFloat(KeyVignette, 0.7f));
+    }
+
+    public void SetSmoothTurn(bool on)     // 18주차 손 메뉴 토글에 연결
+    {
+        snapTurn.enabled = !on;
+        smoothTurn.enabled = on;
+        PlayerPrefs.SetInt(KeyTurn, on ? 1 : 0);
+    }
+
+    public void SetVignette(float aperture) // 1 = 끔, 0.85 약하게, 0.6 강하게
+    {
+        vignette.defaultParameters.apertureSize = aperture;
+        vignette.gameObject.SetActive(aperture &lt; 0.99f);
+        PlayerPrefs.SetFloat(KeyVignette, aperture);
+    }
+}</pre>
+  <p class="lab-note">Starter Assets에는 이런 선택을 담당하는 스크립트가 이미 있을 수 있어요(버전마다 이름이 달라요). DemoScene의 설정 메뉴를 먼저 열어 보고, 없으면 위 코드를 써요.</p>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">스틱을 옆으로 밀면 두 번 돌아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Snap과 Continuous가 둘 다 켜져 있어요. 하나만.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">비네트가 안 보여요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Main Camera의 자식인지, Providers 목록이 비어 있지 않은지, Aperture Size가 1이 아닌지 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">CS0246: SnapTurnProvider를 못 찾아요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>XRI 3에서 네임스페이스가 나뉘었어요. 위 코드의 using 3줄을 확인해요. IDE의 빠른 수정(Ctrl+.)이 맞는 using을 알려 줘요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w16-task.html"><span class="when">16주차 과제</span><span class="what">이동 방식 3종 비교 씬</span><span class="why">친구에게 시켜 보고 편안함 점수 받기</span></a></div>
+</section>
+<div class="nextprev"><a href="w16-locomotion.html">← 이전: 텔레포트와 연속 이동</a><a href="w16-task.html">다음: 16주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M6 VR 기초 16주차 · 회전과 터널링 비네트</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),c=$('vg-c'),g=c.getContext('2d');let cur=1,last=performance.now(),off=0;
+  function scene(){const grd=g.createLinearGradient(0,0,0,320);grd.addColorStop(0,'#cfd8e3');grd.addColorStop(0.55,'#9aa6b5');grd.addColorStop(0.56,'#6d7787');grd.addColorStop(1,'#4b5361');g.fillStyle=grd;g.fillRect(0,0,640,320);
+    for(let i=-1;i<8;i++){const x=((i*110+off)%880)-120;g.fillStyle='#5c6779';g.fillRect(x,120,40,70);g.fillStyle='#d64545';g.fillRect(x+12,105,16,15);}
+    g.strokeStyle='rgba(255,255,255,.25)';for(let i=0;i<12;i++){g.beginPath();g.moveTo(320,180);g.lineTo(i*60-20,320);g.stroke();}}
+  function tick(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const mv=$('vg-move').checked,a=+$('vg-a').value,f=+$('vg-f').value;$('vg-av').textContent=a.toFixed(2);$('vg-fv').textContent=f.toFixed(2);
+    const target=mv?a:1;const k=dt/0.25;cur+=Math.max(-k,Math.min(k,target-cur));if(mv)off+=80*dt;scene();
+    if(cur<0.999){const R=Math.hypot(320,160),r=R*cur,inner=Math.max(0,r*(1-f));const rg=g.createRadialGradient(320,160,inner,320,160,Math.max(inner+1,r));rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=rg;g.fillRect(0,0,640,320);
+      g.fillStyle='#000';g.beginPath();g.rect(0,0,640,320);g.arc(320,160,Math.max(inner+1,r),0,Math.PI*2,true);g.fill();}
+    g.fillStyle='#fff';g.font='14px sans-serif';g.fillText(mv?'이동 중 · 비네트 '+Math.round((1-cur)*100)+'% 닫힘':'멈춤 · 비네트 열림',12,22);requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+});
+</script><!--/post-->
