@@ -1,0 +1,138 @@
+<!--title:Profiler와 Frame Debugger · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M8 최적화 + 결과 저장 · 20주차 · 2일차</div>
+  <h1>Profiler와 Frame Debugger<span class="sub">Quest에 Profiler 연결, CPU Usage 읽기, GC Alloc, 드로우콜 하나씩 보기</span></h1>
+  <p class="lead">어제 "CPU냐 GPU냐"를 숫자로 나눴어요. 오늘은 <b>그 안에서 정확히 무엇이</b> 시간을 쓰는지 찾아요. Unity <b>Profiler</b>는 스크립트·물리·렌더링 준비 시간을, <b>Frame Debugger</b>는 한 프레임이 어떤 순서로 몇 번 그려지는지를 보여 줘요.</p>
+</header>
+<div class="hero" aria-label="Profiler가 보여 주는 것">
+  <div class="vs">
+    <div><b>Profiler</b><span class="m">PlayerLoop 14.2 ms → Update.ScriptRunBehaviourUpdate 6.1 ms → ValveSensor.Update 5.8 ms</span></div>
+    <div><b>Frame Debugger</b><span class="m">Draw 1,240회 · "SRP Batcher: 머티리얼이 다름"</span><div class="ucon"><div>ⓘ 추측하지 말고, 가장 큰 숫자부터</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Profiler란?</a><a href="#s2"><b>2</b>왜 기기에서?</a><a href="#s3"><b>3</b>Quest에 연결</a><a href="#s4"><b>4</b>읽는 법·코드</a><a href="#s5"><b>5</b>진단해 보기</a><a href="#s6"><b>6</b>Frame Debugger</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Profiler란?</h2>
+  <div class="key">프레임마다 각 작업이 몇 ms 걸렸는지, 메모리를 얼마나 새로 잡았는지(GC Alloc) 기록하는 도구예요.<small>Window → Analysis → Profiler (Ctrl+7)</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 기기에서 재요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">에디터는 PC</span><span class="e">에디터 수치는 PC 성능 + 에디터 자체 비용이 섞여 있어요. 참고용일 뿐이에요.</span></div>
+    <div class="card"><span class="w">Quest 전용 문제</span><span class="e">열 스로틀, 모바일 GPU의 타일 렌더링, ASTC 텍스처는 기기에서만 보여요.</span></div>
+    <div class="card"><span class="w">평가 기준</span><span class="e">3차 평가는 헤드셋에서 잰 72fps예요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>Quest에 Profiler 연결</h2>
+  <ol class="do">
+    <li>File → Build Profiles → Meta Quest 프로필 → <b>Development Build</b> 체크, <b>Autoconnect Profiler</b> 체크 (Deep Profiling Support는 끄기: 매우 느려져요)</li>
+    <li>Quest를 USB로 연결(15주차 개발자 모드) → <b>Build And Run</b></li>
+    <li>Profiler 창 위쪽 대상 선택(Play Mode 옆 드롭다운)에서 <b>AndroidPlayer</b> 항목 선택 → 기록 시작</li>
+    <li>헤드셋을 쓰고 측정할 구간(가장 무거운 장면)을 30초 이상 진행 → 기록 멈춤</li>
+    <li>위쪽 그래프에서 튀는 프레임(스파이크)을 클릭 → 아래 Hierarchy 보기에서 Time ms 순으로 정렬</li>
+  </ol>
+  <p class="lab-note">Development Build는 조금 느려요. 최종 fps 판정은 Release 빌드 + OVR Metrics(3일차)로 하고, Profiler는 "어디가 느린지" 찾는 데 써요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>읽는 법과 코드</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모듈 / 항목</th><th>보는 것</th></tr></thead>
+    <tbody>
+      <tr><td>CPU Usage → Hierarchy</td><td>Total ms 큰 순서. 내 스크립트 이름이 보이면 그 Update부터</td></tr>
+      <tr><td>CPU Usage → Timeline</td><td>메인 스레드와 렌더 스레드가 각각 얼마나 바쁜지, 서로 기다리는지</td></tr>
+      <tr><td>Gfx.WaitForPresent… / 이름에 Wait가 붙은 큰 항목</td><td>CPU가 GPU를 기다리는 시간 → GPU 병목 신호</td></tr>
+      <tr><td>GC Alloc 열</td><td>매 프레임 0 B가 정상. 계속 KB가 나오면 GC 스파이크의 원인</td></tr>
+      <tr><td>Rendering 모듈</td><td>Batches, SetPass Calls, Triangles, Vertices (어제 예산과 비교)</td></tr>
+      <tr><td>Memory 모듈</td><td>Texture·Mesh 메모리. 텍스처가 대부분이면 ASTC·크기 줄이기 (4일차)</td></tr>
+    </tbody></table></div>
+<pre class="code cs">using Unity.Profiling;
+using UnityEngine;
+
+public class ValveSensor : MonoBehaviour
+{
+    // 내 코드 구간에 이름을 붙이면 Profiler에 그대로 보여요
+    static readonly ProfilerMarker checkMarker = new ProfilerMarker("ValveSensor.Check");
+
+    // ✖ 나쁜 예: 매 프레임 찾기 + 문자열 만들기 (GC Alloc 발생)
+    // void Update()
+    // {
+    //     var lever = GameObject.Find("LeverHandle").GetComponent&lt;LeverReader&gt;();
+    //     label.text = "유량: " + flow + " L/분";
+    // }
+
+    public LeverReader lever;          // ✔ Inspector에서 한 번 연결
+    public TMPro.TMP_Text label;
+    int lastShown = -1;
+
+    void Update()
+    {
+        using (checkMarker.Auto())
+        {
+            int flow = Mathf.RoundToInt(lever.Value01 * 100f);
+            if (flow != lastShown)     // ✔ 값이 바뀔 때만 글자 갱신
+            {
+                lastShown = flow;
+                label.SetText("유량: {0} L/분", flow);   // ✔ TMP SetText는 숫자 포맷에 GC를 만들지 않아요
+            }
+        }
+    }
+}</pre>
+  <p class="lab-note">LeverReader에 <code class="i">public float Value01 { get; private set; }</code>를 추가해 17주차 코드의 value를 저장해 두세요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>진단해 보기</h2>
+  <p>Quest에서 잡은 Profiler 화면을 요약한 것이에요. 원인을 골라 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="pf-case">상황</label><select id="pf-case"></select></div>
+    <pre class="code" id="pf-data"></pre>
+    <div class="lab-row" id="pf-opts"></div>
+    <div class="verdict" id="pf-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>Frame Debugger</h2>
+  <ol class="do">
+    <li>Window → Analysis → <b>Frame Debugger</b> → Enable (에디터 Play 중, 또는 대상에서 Development Build 플레이어 선택)</li>
+    <li>왼쪽 목록이 한 프레임에서 일어난 그리기 순서예요. 맨 아래까지 넘기면 화면이 한 단계씩 완성돼요</li>
+    <li>항목을 누르면 오른쪽에 셰이더, 머티리얼, 그리고 <b>앞 항목과 합쳐지지 못한 이유</b>(SRP Batcher / 배칭 실패 이유)가 나와요</li>
+    <li>"RenderOpaques" 안의 항목 수 = 대략 불투명 드로우콜. 이게 수천이면 4일차 배칭으로</li>
+    <li>투명(RenderTransparents)이 화면 큰 면적을 여러 겹 그리면 GPU 병목(오버드로우)</li>
+  </ol>
+  <div class="secret">
+    <h3>VR은 왜 두 번 안 그려져요?</h3>
+    <p>Single Pass Instanced에서는 한 번의 드로우콜이 두 눈에 같이 그려져요. Frame Debugger에서 눈마다 따로 나오면 Render Mode가 Multi Pass로 바뀌어 있지 않은지 확인하세요(OpenXR 설정).</p>
+  </div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Profiler 대상 목록에 AndroidPlayer가 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Development Build인지, USB 디버깅 허용을 눌렀는지, adb devices에 기기가 보이는지 확인. 같은 PC에서 MQDH가 adb를 잡고 있어도 보통은 문제없어요. 안 되면 앱을 다시 실행.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">몇 초마다 한 번씩 큰 스파이크가 튀어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>그 프레임을 클릭해 GC.Collect가 보이면 GC 문제. GC Alloc 열로 매 프레임 메모리를 잡는 스크립트를 찾아요 (21주차 풀링).</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w20-quest-tools.html"><span class="when">20주차 3일차</span><span class="what">MQDH와 OVR Metrics</span><span class="why">헤드셋 안에서 fps를 재고 기록하기</span></a></div>
+</section>
+<div class="nextprev"><a href="w20-budget.html">← 이전: 성능 목표와 예산</a><a href="w20-quest-tools.html">다음: MQDH와 OVR Metrics →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M8 최적화 20주차 · Profiler와 Frame Debugger</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  const C=[{n:'A. 경보가 울리는 장면에서 끊김',d:'CPU 메인 스레드 18.4 ms (목표 13.9)\n  PlayerLoop 17.9\n    Update.ScriptRunBehaviourUpdate 11.2\n      AlarmLight.Update ×40  10.6   GC Alloc 0 B\n        Object.FindObjectsByType 9.8\n  Gfx.WaitForPresentOnGfxThread 0.3\nRendering: Batches 140 · SetPass 35 · Tris 310k',
+    o:['스크립트가 매 프레임 씬 전체를 검색','드로우콜이 너무 많음','GPU가 느림'],a:0,e:'AlarmLight 40개가 매 프레임 FindObjectsByType을 불러요. Start에서 한 번 찾아 저장하거나, 관리자 하나가 목록을 가지고 있게 해요. Wait 항목이 작으니 GPU는 여유가 있어요.'},
+   {n:'B. 연기 파티클 앞에서만 끊김',d:'CPU 메인 스레드 15.8 ms\n  PlayerLoop 4.1\n  Gfx.WaitForPresentOnGfxThread 11.2\nRendering: Batches 95 · SetPass 28 · Tris 180k\n(연기 파티클: 화면 절반을 덮는 반투명 쿼드 300장)',
+    o:['스크립트가 느림','GPU 병목: 반투명 오버드로우','GC 스파이크'],a:1,e:'CPU 일은 4 ms뿐이고 GPU를 11 ms 기다려요. 화면을 여러 겹 덮는 반투명 파티클이 GPU를 잡아먹어요. 파티클 수·크기를 줄이고, 텍스처 시트를 작게, 가능하면 불투명 메시로.'},
+   {n:'C. 2~3초마다 한 번 툭 끊김',d:'평소 CPU 9.5 ms, 스파이크 프레임 31.0 ms\n  스파이크 프레임: GC.Collect 19.7\n  평소 프레임 GC Alloc: 2.4 KB\n    ResultPanel.Update  2.3 KB (string.Concat)',
+    o:['GC: 매 프레임 문자열을 새로 만듦','드로우콜','열 스로틀'],a:0,e:'ResultPanel이 매 프레임 문자열을 합쳐 메모리를 잡고, 쌓이면 GC가 한 번에 치워요. 값이 바뀔 때만 갱신 + TMP SetText 사용.'},
+   {n:'D. 공구 창고 장면 전체가 느림',d:'CPU 메인 스레드 16.9 ms\n  PlayerLoop 6.0\n  RenderPipelineManager.DoRenderLoop 9.8\n  Gfx.WaitForPresentOnGfxThread 0.6\nRendering: Batches 2,860 · SetPass 1,120 · Tris 450k\n(선반 위 공구 2,000개, 공구마다 다른 머티리얼 인스턴스)',
+    o:['GPU 병목','드로우콜·SetPass가 너무 많아 CPU 렌더 준비가 느림','물리가 느림'],a:1,e:'Batches 2,860은 Quest 3 예산(200~300)의 10배예요. 렌더 준비가 CPU를 잡아먹어요. 머티리얼을 공유하고(팔레트 텍스처, 14주차), 움직이지 않는 공구는 Static, 같은 공구는 GPU 인스턴싱 (4일차).'}];
+  C.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.n;$('pf-case').appendChild(o);});
+  function show(){const c=C[+$('pf-case').value];$('pf-data').textContent=c.d;const w=$('pf-opts');w.innerHTML='';$('pf-out').className='verdict';$('pf-out').textContent='원인을 골라 보세요';
+    c.o.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',()=>{const ok=i===c.a,o=$('pf-out');o.className='verdict '+(ok?'ok':'no');o.textContent=(ok?'✔ 맞아요. ':'✖ 다시 보세요. ')+(ok?c.e:'가장 큰 숫자가 어디에 있는지, Wait 항목이 큰지 작은지 보세요.');});w.appendChild(b);});}
+  $('pf-case').addEventListener('change',show);show();
+});
+</script><!--/post-->

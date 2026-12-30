@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20주차 과제 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M8 최적화 + 결과 저장 · 20주차 · 과제</div>
+  <h1>20주차 과제<span class="sub">무거운 씬 + 조작 실습실 성능 측정표</span></h1>
+  <p class="lead">강사가 일부러 무겁게 만든 <b>HeavyPlant 씬</b>(실시간 라이트 20개, 드로우콜 수천 개)과 여러분의 <b>조작 실습실</b>을 같은 측정 규칙으로 재서 표로 만들어요. 이번 주는 <b>고치지 않고 재기만</b> 해요. 이 표가 21주차 "최적화 전후 비교 리포트"의 "전" 칸이 돼요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>무거운 씬 준비</a><a href="#s3"><b>3</b>측정 순서</a><a href="#s4"><b>4</b>측정표</a><a href="#s5"><b>5</b>원인 가설</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>docs/perf-before.md</td><td>측정표 (아래 4번에서 만들기) + 원인 가설 3개</td></tr>
+      <tr><td>측정 원본</td><td>OVR Metrics CSV 또는 logcat 파일 (docs/perf/)</td></tr>
+      <tr><td>캡처</td><td>Profiler 스파이크 프레임 1장, Frame Debugger 1장, OVR Metrics 오버레이 사진 1장</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>무거운 씬 준비 (강사용 스크립트)</h2>
+  <p>강사가 수업 전에 만들어 배포하는 씬이에요. 아래 에디터 스크립트를 <code class="i">Assets/Editor/</code>에 넣고 메뉴 <b>Tools → Build Heavy Plant</b>를 누르면 빈 씬에 무거운 공장을 만들어요. 일부러 나쁜 습관(물체마다 머티리얼 복사본, 실시간 그림자 라이트 20개, 움직이지 않는데 Static 아님)을 넣었어요.</p>
+<pre class="code cs">#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public static class HeavyPlantBuilder
+{
+    [MenuItem("Tools/Build Heavy Plant")]
+    static void Build()
+    {
+        var root = new GameObject("HeavyPlant");
+        var baseMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        var rnd = new System.Random(20);
+
+        // 바닥
+        var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        floor.transform.SetParent(root.transform);
+        floor.transform.localScale = new Vector3(6, 1, 6);
+
+        // 공구·부품 3,000개: 물체마다 머티리얼 복사본 (배칭 불가)
+        PrimitiveType[] shapes = { PrimitiveType.Cube, PrimitiveType.Cylinder, PrimitiveType.Sphere, PrimitiveType.Capsule };
+        for (int i = 0; i &lt; 3000; i++)
+        {
+            var go = GameObject.CreatePrimitive(shapes[i % shapes.Length]);
+            go.name = $"Part_{i:0000}";
+            go.transform.SetParent(root.transform);
+            int row = i / 60, col = i % 60;
+            go.transform.position = new Vector3(-25 + col * 0.85f, 0.2f + (i % 5) * 0.45f, -20 + row * 0.8f);
+            go.transform.localScale = Vector3.one * 0.3f;
+            var m = new Material(baseMat) { color = Random.ColorHSV() };
+            go.GetComponent&lt;Renderer&gt;().sharedMaterial = m;      // 씬에 저장되도록 sharedMaterial
+            Object.DestroyImmediate(go.GetComponent&lt;Collider&gt;()); // 물리는 이번 측정 대상이 아님
+        }
+
+        // 실시간 포인트 라이트 20개, 그림자 켬
+        for (int i = 0; i &lt; 20; i++)
+        {
+            var l = new GameObject($"PointLight_{i:00}").AddComponent&lt;Light&gt;();
+            l.transform.SetParent(root.transform);
+            l.type = LightType.Point;
+            l.range = 12f; l.intensity = 3f;
+            l.shadows = LightShadows.Soft;
+            l.color = Color.HSVToRGB((float)rnd.NextDouble(), 0.3f, 1f);
+            l.transform.position = new Vector3(-24 + (i % 5) * 12, 4f, -18 + (i / 5) * 12);
+        }
+        Undo.RegisterCreatedObjectUndo(root, "Build Heavy Plant");
+        Debug.Log("HeavyPlant: 물체 3,000 · 머티리얼 3,000 · 실시간 라이트 20");
+    }
+}
+#endif</pre>
+  <p class="lab-note">머티리얼 3,000개가 씬 안에 저장돼서 씬 파일이 커져요(수십 MB). 저장소에는 씬 대신 이 스크립트만 넣고, 수강생이 각자 메뉴를 눌러 만들게 하면 가벼워요. URP Asset의 Additional Lights가 Per Pixel이고 Shadows가 켜져 있어야 의도대로 무거워져요.</p>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>측정 순서</h2>
+  <ol class="do">
+    <li>HeavyPlant 씬에 XR Origin을 넣고, 공장 가운데에서 한 바퀴 둘러보는 동선을 정해요 (텔레포트 앵커 3개)</li>
+    <li>Release 빌드 → OVR Metrics CSV 켜고 2분 × 3회 (<a href="w20-quest-tools.html#s3">3일차 측정 규칙</a>)</li>
+    <li>Development Build + Profiler로 같은 동선 30초 → 스파이크 프레임과 평균 프레임 캡처, Rendering 모듈 숫자 기록</li>
+    <li>Frame Debugger로 드로우콜 수와 "합쳐지지 못한 이유" 기록</li>
+    <li>조작 실습실(18주차 결과)도 같은 순서로</li>
+  </ol>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>측정표</h2>
+  <p>숫자를 채우면 판정과 마크다운 표를 만들어요. 이 브라우저에 저장돼요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="ms-hz">목표</label><select id="ms-hz"><option>72</option><option>90</option></select><label for="ms-dev">기기</label><select id="ms-dev"><option>Quest 3</option><option>Quest 3S</option><option>Quest 2</option></select></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>항목</th><th>HeavyPlant</th><th>조작 실습실</th><th>예산·기준</th></tr></thead>
+      <tbody id="ms-body"></tbody></table></div>
+    <div class="lab-row"><button type="button" id="ms-md">마크다운 만들기</button><button type="button" id="ms-copy">복사</button></div>
+    <div class="verdict" id="ms-out" aria-live="polite"></div>
+    <pre class="code" id="ms-pre"></pre>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>원인 가설 3개</h2>
+  <p>숫자를 보고 "왜 느린가"를 가설로 써요. 21주차에 하나씩 고치면서 맞았는지 확인해요.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>가설 예</th><th>근거가 될 숫자</th><th>21주차에 해 볼 것</th></tr></thead>
+    <tbody>
+      <tr><td>실시간 라이트 20개와 그림자가 GPU를 잡아먹는다</td><td>GPU% 0.95+, App GPU Time 20 ms+</td><td>라이트 베이킹, 라이트 프로브</td></tr>
+      <tr><td>머티리얼 3,000개로 드로우콜이 폭발해 CPU 렌더 준비가 느리다</td><td>Batches 3,000+, SetPass 수천, CPU ms 초과</td><td>머티리얼 공유·팔레트, Static, 인스턴싱</td></tr>
+      <tr><td>보이지 않는 뒤쪽 선반까지 그린다</td><td>Frame Debugger에 화면 밖 물체</td><td>오클루전 컬링</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 같은 동선, 같은 조건으로 3번 쟀어요</label></li>
+    <li><label><input type="checkbox"> fps는 Release 빌드 + OVR Metrics로 쟀어요 (에디터 숫자 아님)</label></li>
+    <li><label><input type="checkbox"> CPU 병목인지 GPU 병목인지 숫자로 말할 수 있어요</label></li>
+    <li><label><input type="checkbox"> 측정 원본 파일을 저장소에 넣었어요</label></li>
+    <li><label><input type="checkbox"> 가설마다 근거 숫자가 있어요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>측정 방법</td><td class="m">30</td><td>규칙 준수, 3회 평균, Release 빌드</td></tr>
+      <tr><td>측정표</td><td class="m">25</td><td>항목 빠짐없음, 예산과 비교</td></tr>
+      <tr><td>도구 사용</td><td class="m">20</td><td>Profiler, Frame Debugger, OVR Metrics 캡처</td></tr>
+      <tr><td>원인 가설</td><td class="m">25</td><td>근거 숫자, 21주차 계획과 연결</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>CSV를 파이썬(또는 엑셀)으로 읽어 시간에 따른 fps·온도 그래프 만들기</li>
+    <li>10분 연속 측정으로 발열 스로틀이 언제 시작되는지 찾기</li>
+    <li>오늘 배운 것 중 하나(Static 체크)만 먼저 적용해 보고 숫자 변화 기록 (21주차 예습)</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w20-batching.html">← 이전: 드로우콜과 텍스처</a><a href="index.html">목차로 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M8 최적화 20주차 · 과제</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),K='vr-course-w20-measure';
+  const R=[['fps','평균 fps (3회 평균)','hi'],['minfps','최저 fps','hi'],['stale','Stale 프레임 / 2분','lo0'],['cpu','CPU ms','lo'],['gpu','GPU ms (App GPU Time)','lo'],['gpuu','GPU 사용률 %','lo90'],['batch','Batches','loB'],['setpass','SetPass Calls','none'],['tris','Triangles (만)','loT'],['tex','텍스처 메모리 MB','none']];
+  let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+  function budget(k){const hz=+$('ms-hz').value,b=1000/hz,dev=$('ms-dev').value,q2=dev==='Quest 2';
+    return {fps:['≥ '+hz,v=>v>=hz-0.5],minfps:['≥ '+(hz-2),v=>v>=hz-2],stale:['0',v=>v===0],cpu:['< '+b.toFixed(1),v=>v<b],gpu:['< '+b.toFixed(1),v=>v<b],gpuu:['< 90',v=>v<90],
+      batch:[q2?'80~200':'200~300',v=>v<=(q2?200:300)],setpass:['참고',null],tris:[q2?'75~100만':'130~180만',v=>v<=(q2?100:180)],tex:['참고',null]}[k];}
+  function draw(){const tb=$('ms-body');tb.innerHTML='';R.forEach(([k,l])=>{const tr=document.createElement('tr'),a=document.createElement('td');a.textContent=l;tr.appendChild(a);
+    ['h','l'].forEach(s=>{const td=document.createElement('td'),inp=document.createElement('input');inp.type='number';inp.step='any';inp.style.width='90px';inp.value=st[k+s]??'';inp.setAttribute('aria-label',l+(s==='h'?' HeavyPlant':' 조작 실습실'));
+      inp.addEventListener('input',()=>{st[k+s]=inp.value;save();judge();});td.appendChild(inp);tr.appendChild(td);});
+    const c=document.createElement('td');c.textContent=budget(k)[0];tr.appendChild(c);tb.appendChild(tr);});judge();}
+  function judge(){let fail=[];['h','l'].forEach(s=>{R.forEach(([k,l])=>{const v=st[k+s],f=budget(k)[1];if(v!==undefined&&v!==''&&f&&!f(+v))fail.push((s==='h'?'HeavyPlant ':'실습실 ')+l);});});
+    const o=$('ms-out');const filled=Object.values(st).filter(v=>v!=='').length;if(!filled){o.className='verdict';o.textContent='숫자를 채우세요';return;}
+    o.className='verdict '+(fail.length?'no':'ok');o.textContent=fail.length?'예산 초과: '+fail.join(', '):'입력한 항목이 모두 예산 안이에요';}
+  function md(){const hz=$('ms-hz').value;let t='## 성능 측정표 (최적화 전) · '+$('ms-dev').value+' · 목표 '+hz+'fps\n\n| 항목 | HeavyPlant | 조작 실습실 | 예산·기준 |\n|---|---|---|---|\n';
+    R.forEach(([k,l])=>{t+='| '+l+' | '+(st[k+'h']||'-')+' | '+(st[k+'l']||'-')+' | '+budget(k)[0]+' |\n';});t+='\n측정 규칙: Release 빌드, 측정 전 1분 대기, 같은 동선 2분 × 3회 평균\n';$('ms-pre').textContent=t;}
+  $('ms-hz').addEventListener('change',draw);$('ms-dev').addEventListener('change',draw);$('ms-md').addEventListener('click',md);
+  $('ms-copy').addEventListener('click',()=>{if(!$('ms-pre').textContent)md();navigator.clipboard&&navigator.clipboard.writeText($('ms-pre').textContent);});draw();
+  const boxes=[...document.querySelectorAll('#chk input')],K2='vr-course-w20-check';let s2=[];try{s2=JSON.parse(localStorage.getItem(K2)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!s2[i];b.addEventListener('change',()=>{try{localStorage.setItem(K2,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script></body>
+</html>

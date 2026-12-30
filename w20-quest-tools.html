@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MQDH와 OVR Metrics · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M8 최적화 + 결과 저장 · 20주차 · 3일차</div>
+  <h1>MQDH와 OVR Metrics<span class="sub">헤드셋 안 성능 오버레이, CSV 기록, logcat 성능 로그 읽기</span></h1>
+  <p class="lead">Profiler는 "어디가 느린지" 찾는 도구이고, 최종 판정은 <b>Release 빌드를 헤드셋에서 실제로 쓰면서</b> 해요. Meta가 주는 <b>OVR Metrics Tool</b>은 헤드셋 화면 위에 fps·GPU 사용률을 띄우고 CSV로 기록해 줘요. 3차 평가의 "OVR Metrics 72fps"가 바로 이 도구예요.</p>
+</header>
+<div class="hero" aria-label="헤드셋에서 보는 성능 오버레이">
+  <div class="vs">
+    <div><b>OVR Metrics 오버레이</b><span class="m">Average FPS 72 · Stale 0 · GPU Util 78% · App GPU Time 10.4 ms</span></div>
+    <div><b>logcat VrApi</b><span class="m">FPS=72/72, Stale=0, CPU4/GPU=2/3, GPU%=0.78</span><div class="ucon"><div>ⓘ 1초에 한 줄씩 기록돼요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>도구 세 가지</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>OVR Metrics 설정</a><a href="#s4"><b>4</b>지표 읽기</a><a href="#s5"><b>5</b>로그 분석해 보기</a><a href="#s6"><b>6</b>MQDH</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>도구 세 가지</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>도구</th><th>어디서</th><th>무엇을</th></tr></thead>
+    <tbody>
+      <tr><td>OVR Metrics Tool</td><td>헤드셋 앱 (Meta Horizon Store)</td><td>헤드셋 화면 위 성능 오버레이, CSV 기록</td></tr>
+      <tr><td>logcat (VrApi)</td><td>PC 명령줄 / MQDH</td><td>1초마다 FPS, Stale, CPU·GPU 레벨, GPU 사용률</td></tr>
+      <tr><td>Meta Quest Developer Hub (MQDH)</td><td>PC 앱</td><td>APK 설치, 로그, 파일 관리, 화면 캐스트, 성능 분석</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">Release 빌드 그대로</span><span class="e">Development Build 없이 실제 배포 상태로 잴 수 있어요.</span></div>
+    <div class="card"><span class="w">오래 쓸 때</span><span class="e">10분 넘게 쓰면 발열로 떨어지는지 CSV 그래프로 보여요.</span></div>
+    <div class="card"><span class="w">남에게 보여 줄 증거</span><span class="e">평가·포트폴리오에 "평균 72fps, Stale 0"이라는 숫자와 그래프를 붙여요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>OVR Metrics 설정</h2>
+  <ol class="do">
+    <li>헤드셋 스토어에서 "OVR Metrics Tool" 검색해 설치 (<b>측정할 앱을 켜기 전에</b> 설치: 앱 실행 중에 설치하면 앱이 꺼질 수 있어요)</li>
+    <li>OVR Metrics Tool 실행 → <b>Enable Persistent Overlay</b> 켜기</li>
+    <li><b>Basic</b> 단추 → 기본 지표(배터리, CPU·GPU 레벨, Average FPS, Stale Frame Count, CPU·GPU Utilization, App GPU Time)가 선택돼요</li>
+    <li>기록하려면 <b>Record all captured metrics to csv files</b> 켜기</li>
+    <li>내 앱 실행 → 측정 구간을 정해진 순서로 진행 (아래 측정 규칙)</li>
+    <li>OVR Metrics Tool 오른쪽 위 메뉴 → <b>View Recorded Sessions</b>에서 그래프 보기</li>
+    <li>CSV 파일 위치: <code class="i">/sdcard/Android/data/com.oculus.ovrmonitormetricsservice/files/CapturedMetrics/</code> → MQDH 파일 관리자 또는 USB로 PC에 복사</li>
+  </ol>
+  <div class="secret">
+    <h3>측정 규칙 (수업 공통)</h3>
+    <p>① Release 빌드 ② 헤드셋을 완전히 충전하거나 같은 배터리 상태 ③ 측정 전 1분 대기(앱 시작 직후 로딩 제외) ④ 같은 동선 2분(가장 무거운 곳을 반드시 지나기) ⑤ 3번 재서 평균. 같은 조건이어야 21주차 "전후 비교"가 의미 있어요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>지표 읽기</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>지표</th><th>좋은 값</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>FPS=72/72</td><td>앞 숫자 = 뒤 숫자</td><td>그린 프레임 / 디스플레이 주사율</td></tr>
+      <tr><td>Stale</td><td>0</td><td>제때 못 그려 이전 프레임을 다시 보여 준 횟수. 0보다 크면 끊김이 보여요</td></tr>
+      <tr><td>CPU/GPU 레벨</td><td>낮을수록 여유</td><td>앱이 요청한 클럭 단계. CPU만 높고 GPU가 낮으면 CPU 병목 쪽</td></tr>
+      <tr><td>GPU% (GPU Utilization)</td><td>0.9 미만</td><td>1.0 근처면 GPU 병목</td></tr>
+      <tr><td>App GPU Time</td><td>13.9 ms 미만 (72 Hz)</td><td>이 앱이 GPU를 쓴 시간</td></tr>
+      <tr><td>Prd</td><td>참고만</td><td>예측 시간 (머리 위치를 읽고 화면에 나올 때까지)</td></tr>
+    </tbody></table></div>
+<pre class="code">adb logcat -s VrApi
+# 예) FPS=72/72,Prd=38ms,Tear=0,Early=0,Stale=0,...,CPU4/GPU=2/2,...,GPU%=0.43,...
+# 파일로 저장해 두기 (2분 동선 동안)
+adb logcat -s VrApi &gt; lab_before.txt</pre>
+  <p class="lab-note">출처: Meta 개발자 문서 <a href="https://developers.meta.com/horizon/documentation/unity/ts-ovrmetricstool/">OVR Metrics Tool</a>, <a href="https://developers.meta.com/horizon/documentation/unity/ts-logcat-stats/">Logcat Stats</a>. 로그 줄의 필드는 OS 버전에 따라 조금 달라질 수 있어요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>로그 분석해 보기</h2>
+  <p><code class="i">adb logcat -s VrApi</code>로 저장한 내용을 붙여 넣으면 평균·최저 fps, Stale 합계, GPU 사용률을 요약해요. 예제 로그가 들어 있어요.</p>
+  <div class="lab">
+    <textarea id="lg-in" rows="8" style="width:100%;font-family:monospace;font-size:12px" aria-label="VrApi 로그"></textarea>
+    <div class="lab-row"><button type="button" id="lg-run">분석</button><button type="button" id="lg-sample">예제 다시 넣기</button><label for="lg-hz">목표</label><select id="lg-hz"><option>72</option><option>90</option><option>120</option></select></div>
+    <canvas id="lg-cv" width="600" height="120" style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="초당 fps 그래프"></canvas>
+    <div class="verdict" id="lg-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>MQDH (Meta Quest Developer Hub)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>기능</th><th>수업에서 쓰는 곳</th></tr></thead>
+    <tbody>
+      <tr><td>Device Manager: APK 끌어다 놓아 설치, 앱 실행·삭제</td><td>15주차부터 계속</td></tr>
+      <tr><td>Logs: logcat 보기·필터 (VrApi, Unity)</td><td>오늘, 오류 찾기</td></tr>
+      <tr><td>File Manager</td><td>OVR Metrics CSV, 21주차 결과 JSON 꺼내기</td></tr>
+      <tr><td>Cast / 녹화</td><td>과제 녹화, 발표 화면</td></tr>
+      <tr><td>성능 분석 (Performance Analyzer, 트레이스)</td><td>심화: 프레임 단위 CPU·GPU 타임라인</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">오버레이를 켰는데 그래프만 있고 숫자가 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>기본은 지표가 선택되지 않은 상태예요. Basic 단추나 Stats 탭에서 지표를 골라요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">FPS가 36이나 45 근처로 딱 고정돼요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>Application SpaceWarp 같은 프레임 합성 기능이 켜져 있으면 의도적으로 절반 fps로 그려요. 이 과정에서는 끄고 재요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">처음엔 72인데 10분 뒤 60대로 떨어져요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>발열 스로틀이에요. 예산에 10% 여유를 두고(1일차 계산기), CSV 그래프로 시간에 따른 변화를 기록해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w20-batching.html"><span class="when">20주차 4일차</span><span class="what">드로우콜과 텍스처 줄이기</span><span class="why">SRP Batcher, 인스턴싱, Sprite Atlas, ASTC</span></a></div>
+</section>
+<div class="nextprev"><a href="w20-profiler.html">← 이전: Profiler와 Frame Debugger</a><a href="w20-batching.html">다음: 드로우콜과 텍스처 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M8 최적화 20주차 · MQDH와 OVR Metrics</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),cv=$('lg-cv'),g=cv.getContext('2d');
+  function sample(){const L=[];const f=[72,72,72,72,71,72,72,66,58,61,69,72,72,72,72,72,70,72,72,72];
+    f.forEach((x,i)=>{const st=72-x,gp=(x<70?0.97:0.74+((i*7)%10)/100).toFixed(2);L.push('12-30 14:02:'+String(10+i).padStart(2,'0')+'.512  2231  2290 I VrApi   : FPS='+x+'/72,Prd=38ms,Tear=0,Early=0,Stale='+st+',Stale2/5/10/max=0/0/0/0,VSnc=1,Lat=-1,Fov=0,CPU4/GPU=2/'+(x<70?4:3)+',1478/525MHz,OC=FF,TA=0/0/0,SP=N/N/N,Mem=2092MHz,Free=3011MB,PLS=0,Temp=34.0C/0.0C,TW=1.85ms,App=10.40ms,GD=0.00ms,CPU&GPU=12.10ms,LCnt=1,GPU%='+gp+',CPU%=0.42(W0.58)');});
+    $('lg-in').value=L.join('\n');}
+  function run(){const hz=+$('lg-hz').value,rows=[];$('lg-in').value.split('\n').forEach(l=>{const m=l.match(/FPS=(\d+)\/(\d+)/);if(!m)return;const s=l.match(/Stale=(\d+)/),gp=l.match(/GPU%=([\d.]+)/),lv=l.match(/CPU\d*\/GPU=(\d+)\/(\d+)/);
+      rows.push({f:+m[1],st:s?+s[1]:0,gp:gp?+gp[1]:NaN,cl:lv?+lv[1]:NaN,gl:lv?+lv[2]:NaN});});
+    const o=$('lg-out');g.clearRect(0,0,600,120);if(!rows.length){o.className='verdict no';o.textContent='FPS= 가 들어 있는 줄을 찾지 못했어요';return;}
+    const avg=rows.reduce((a,r)=>a+r.f,0)/rows.length,min=Math.min(...rows.map(r=>r.f)),stale=rows.reduce((a,r)=>a+r.st,0),gps=rows.filter(r=>!isNaN(r.gp)),gavg=gps.length?gps.reduce((a,r)=>a+r.gp,0)/gps.length:NaN,below=rows.filter(r=>r.f<hz-1).length;
+    const y=v=>110-v/(hz*1.2)*100,w=600/Math.max(rows.length,1);g.strokeStyle='#f5a623';g.setLineDash([5,4]);g.beginPath();g.moveTo(0,y(hz));g.lineTo(600,y(hz));g.stroke();g.setLineDash([]);
+    rows.forEach((r,i)=>{g.fillStyle=r.f<hz-1?'#d64545':'#2d63a6';const h=110-y(r.f);g.fillRect(i*w+1,y(r.f),Math.max(1,w-2),h);});
+    const ok=avg>=hz-0.5&&below===0;o.className='verdict '+(ok?'ok':'no');
+    o.textContent=rows.length+'초 · 평균 '+avg.toFixed(1)+'fps · 최저 '+min+' · 목표 미달 '+below+'초 · Stale 합계 '+stale+(isNaN(gavg)?'':' · 평균 GPU% '+(gavg*100).toFixed(0)+'%')+(ok?' · ✔ 통과':(gps.some(r=>r.gp>=0.9)?' · ✖ 떨어진 구간에서 GPU% 90% 이상 → GPU 병목 의심':' · ✖ GPU 여유가 있는데 떨어지면 CPU 쪽을 Profiler로'));}
+  $('lg-run').addEventListener('click',run);$('lg-sample').addEventListener('click',()=>{sample();run();});$('lg-hz').addEventListener('change',run);sample();run();
+});
+</script></body>
+</html>

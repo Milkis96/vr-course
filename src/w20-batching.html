@@ -1,0 +1,131 @@
+<!--title:드로우콜과 텍스처 줄이기 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M8 최적화 + 결과 저장 · 20주차 · 4일차</div>
+  <h1>드로우콜과 텍스처 줄이기<span class="sub">SRP Batcher, Static Batching, GPU 인스턴싱, Sprite Atlas, ASTC, 폴리곤 예산</span></h1>
+  <p class="lead">드로우콜은 CPU가 GPU에게 "이걸 그려"라고 부탁하는 횟수예요. 부탁 한 번마다 준비 비용이 들어서, 작은 물건 2,000개를 하나씩 부탁하면 CPU가 먼저 지쳐요. 오늘은 <b>부탁을 묶는 방법</b>(배칭)과 <b>짐을 가볍게 하는 방법</b>(텍스처 압축, 폴리곤 예산)을 배워요. 고치는 실습은 21주차, 오늘은 무엇이 숫자를 바꾸는지 이해하고 재요.</p>
+</header>
+<div class="hero" aria-label="같은 장면의 배칭 전후">
+  <div class="vs">
+    <div><b>전</b><span class="m">공구 2,000개 · 공구마다 다른 머티리얼 · Batches 2,860 · SetPass 1,120</span></div>
+    <div><b>후 (예)</b><span class="m">팔레트 머티리얼 1개 공유 · 선반 Static · Batches 수십 · SetPass 한 자릿수</span><div class="ucon"><div>ⓘ 머티리얼을 공유하는 것이 모든 배칭의 출발점</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>드로우콜·SetPass</a><a href="#s2"><b>2</b>왜 줄여?</a><a href="#s3"><b>3</b>묶는 방법 4가지</a><a href="#s4"><b>4</b>UI와 텍스처</a><a href="#s5"><b>5</b>배칭 어림 계산</a><a href="#s6"><b>6</b>폴리곤 예산</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>드로우콜과 SetPass</h2>
+  <div class="key"><b>Batches</b> = 그리기 부탁 횟수 · <b>SetPass Calls</b> = 셰이더·렌더 상태를 바꾼 횟수. 상태 바꾸기가 특히 비싸요.<small>Profiler Rendering 모듈, Game 창 Stats, Frame Debugger에서 확인</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 줄여요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">CPU 렌더 준비</span><span class="e">어제 진단 D처럼 드로우콜이 수천이면 렌더 준비만으로 예산을 다 써요.</span></div>
+    <div class="card"><span class="w">Quest 3 예산</span><span class="e">바쁜 장면 200~300 드로우콜이 출발점이에요 (1일차).</span></div>
+    <div class="card"><span class="w">메모리·대역폭</span><span class="e">압축 안 된 큰 텍스처는 메모리를 먹고 GPU가 읽는 시간을 늘려요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>묶는 방법 4가지</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>방법</th><th>켜는 곳</th><th>조건</th><th>무엇을 줄이나</th><th>주의</th></tr></thead>
+    <tbody>
+      <tr><td>SRP Batcher</td><td>URP Asset (기본 켜짐)</td><td>SRP Batcher 호환 셰이더 (URP Lit, Simple Lit 등). 머티리얼이 달라도 <b>셰이더 변형이 같으면</b></td><td>SetPass (상태 변경 비용)</td><td>드로우콜 수 자체는 그대로일 수 있어요</td></tr>
+      <tr><td>Static Batching</td><td>오브젝트 Static 체크 (Batching Static) + Player 설정 Static Batching</td><td>움직이지 않음 + 같은 머티리얼</td><td>Batches</td><td>합친 메시를 따로 저장해 메모리 증가</td></tr>
+      <tr><td>GPU 인스턴싱</td><td>머티리얼 Enable GPU Instancing</td><td>같은 메시 + 같은 머티리얼이 여러 개 (공구 선반, 볼트)</td><td>Batches</td><td>URP에서는 SRP Batcher가 우선 적용돼요. 인스턴싱을 쓰려면 SRP Batcher와 호환되지 않게 그리거나 Graphics.RenderMeshInstanced로 직접 그려요</td></tr>
+      <tr><td>머티리얼·텍스처 합치기</td><td>모델링 단계 (14주차 팔레트 텍스처)</td><td>여러 물체가 하나의 텍스처를 나눠 씀</td><td>모두의 전제</td><td>가장 효과가 커요</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>머티리얼 인스턴스의 함정</h3>
+    <p>스크립트에서 <code class="i">renderer.material.color = Color.red</code>라고 쓰면 그 물체만의 머티리얼 복사본이 생겨요. 100개에 하면 머티리얼 100개 → 배칭이 깨져요. 색만 바꿀 때는 <b>미리 만든 머티리얼 2~3개를 sharedMaterial로 바꿔 끼우기</b>가 가장 안전해요.</p>
+  </div>
+<pre class="code cs">// ✖ 복사본이 생김
+// GetComponent&lt;Renderer&gt;().material.color = Color.red;
+
+// ✔ 미리 만든 머티리얼을 바꿔 끼우기 (복사본 없음, 배칭 유지)
+public Material normalMat, warningMat;
+public void SetWarning(bool on)
+{
+    GetComponent&lt;Renderer&gt;().sharedMaterial = on ? warningMat : normalMat;
+}</pre>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>UI와 텍스처</h2>
+  <h3>Sprite Atlas (UI)</h3>
+  <ol class="do">
+    <li>Project 창 Create → 2D → <b>Sprite Atlas</b> → Objects for Packing에 UI 아이콘 폴더 넣기</li>
+    <li>Project Settings → Editor → Sprite Packer Mode가 Sprite Atlas V2 활성인지 확인</li>
+    <li>같은 Canvas의 Image들이 한 아틀라스를 쓰면 함께 그려져요 (8주차에 미뤄 둔 내용)</li>
+    <li>Frame Debugger에서 UI 드로우콜 수를 전후 비교</li>
+  </ol>
+  <h3>텍스처 압축 (ASTC)</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>텍스처</th><th>Max Size</th><th>Android 형식</th><th>Mip Maps</th></tr></thead>
+    <tbody>
+      <tr><td>팔레트 텍스처 (14주차)</td><td>256 이하</td><td>ASTC 4×4 (작아서 품질 우선)</td><td>끄기 (색 번짐 방지)</td></tr>
+      <tr><td>일반 소품 Albedo</td><td>1024</td><td>ASTC 6×6</td><td>켜기</td></tr>
+      <tr><td>Normal Map</td><td>1024</td><td>ASTC 6×6 (Texture Type Normal map)</td><td>켜기</td></tr>
+      <tr><td>UI 아이콘·글자 이미지</td><td>원본 크기</td><td>ASTC 4×4</td><td>끄기</td></tr>
+      <tr><td>먼 배경·하늘</td><td>2048</td><td>ASTC 8×8</td><td>켜기</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">Meta Quest 빌드 프로필의 기본 Texture Compression은 ASTC예요. 텍스처 Inspector의 Android 탭에서 Override를 켜면 텍스처별로 정할 수 있어요. 블록이 클수록(8×8) 용량은 작고 품질은 낮아요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>배칭 어림 계산</h2>
+  <p>공구 창고 장면을 단순화한 계산이에요. 실제 숫자는 Frame Debugger와 Profiler로 확인해야 하지만, <b>무엇을 바꾸면 어느 숫자가 움직이는지</b> 감을 잡는 데 써요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="bt-n">물체 수</label><input id="bt-n" type="range" min="100" max="3000" step="100" value="2000"><span class="val" id="bt-nv"></span><label for="bt-st">움직이지 않는 비율</label><input id="bt-st" type="range" min="0" max="100" step="10" value="80"><span class="val" id="bt-stv"></span></div>
+    <div class="lab-row"><label for="bt-m">머티리얼 종류</label><select id="bt-m"><option value="inst">물체마다 복사본 (material.color 사용)</option><option value="20">20종</option><option value="3">팔레트 3종</option></select><label for="bt-mesh">메시 종류</label><select id="bt-mesh"><option value="5">5종</option><option value="20" selected>20종</option><option value="100">100종</option></select></div>
+    <div class="lab-row"><label><input type="checkbox" id="bt-srp" checked> SRP Batcher</label><label><input type="checkbox" id="bt-static"> Static Batching</label><label><input type="checkbox" id="bt-gi"> GPU 인스턴싱 (움직이는 물체, SRP Batcher 우회)</label></div>
+    <div class="tablewrap"><table><thead><tr><th></th><th>Batches (어림)</th><th>SetPass (어림)</th><th>판정</th></tr></thead><tbody><tr><td>결과</td><td class="m" id="bt-b"></td><td class="m" id="bt-s"></td><td id="bt-v"></td></tr></tbody></table></div>
+    <div class="verdict" id="bt-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>폴리곤 예산</h2>
+  <p>Quest 3 권장 출발점은 프레임당 삼각형 130만~180만이에요. 두 눈에 그려도 삼각형 수는 장면 기준이에요. 수업 실습실 기준 배분 예시:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>분류</th><th>개당</th><th>보이는 개수</th><th>합계</th></tr></thead>
+    <tbody>
+      <tr><td>손·컨트롤러</td><td>1~1.5만</td><td>2</td><td>3만</td></tr>
+      <tr><td>주 조작 장비 (펌프, 제어반)</td><td>2~5만</td><td>3</td><td>15만</td></tr>
+      <tr><td>잡는 소품 (공구, 부품)</td><td>1천~5천</td><td>30</td><td>15만</td></tr>
+      <tr><td>배경 구조물 (벽, 배관, 선반)</td><td>LOD로 0.5천~1만</td><td>100</td><td>50만</td></tr>
+      <tr><td>여유 (파티클, UI, 추가)</td><td></td><td></td><td>나머지</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">손에 들고 가까이 보는 물건에 폴리곤을 쓰고, 멀리 있는 배경은 LOD(14주차)와 단순한 모양으로. 삼각형보다 <b>드로우콜과 픽셀(라이트, 투명)</b>이 먼저 문제가 되는 경우가 많아요.</p>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Static을 켰는데 Batches가 그대로예요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>머티리얼이 물체마다 다르면 묶이지 않아요. Frame Debugger에서 합쳐지지 못한 이유를 확인. Player 설정의 Static Batching도 켜져 있는지 확인.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Enable GPU Instancing을 켰는데 변화가 없어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>URP에서는 SRP Batcher가 먼저 적용돼서 인스턴싱이 쓰이지 않을 수 있어요. Frame Debugger에서 "SRP Batch"로 나오면 정상이에요. 이미 SetPass가 낮다면 그대로 둬도 돼요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">텍스처가 뭉개져 글자를 못 읽어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>글자·아이콘 텍스처는 ASTC 4×4, Mip Maps 끄기. 가능하면 글자는 텍스처가 아니라 TextMeshPro로.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w20-task.html"><span class="when">20주차 과제</span><span class="what">성능 측정표</span><span class="why">무거운 씬과 조작 실습실을 같은 규칙으로 재기</span></a></div>
+</section>
+<div class="nextprev"><a href="w20-quest-tools.html">← 이전: MQDH와 OVR Metrics</a><a href="w20-task.html">다음: 20주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M8 최적화 20주차 · 드로우콜과 텍스처</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const N=+$('bt-n').value,sf=+$('bt-st').value/100,mm=$('bt-m').value,K=+$('bt-mesh').value,srp=$('bt-srp').checked,stb=$('bt-static').checked,gi=$('bt-gi').checked;
+    $('bt-nv').textContent=N+'개';$('bt-stv').textContent=Math.round(sf*100)+'%';
+    const inst=mm==='inst',M=inst?N:+mm,ns=Math.round(N*sf),nd=N-ns;
+    let bs=ns,bd=nd,notes=[];
+    if(stb&&ns){bs=inst?ns:Math.min(ns,M);if(inst)notes.push('복사본 머티리얼이라 Static Batching이 묶지 못해요');}
+    if(gi&&nd){if(inst)notes.push('복사본 머티리얼이라 인스턴싱도 안 돼요');else{bd=Math.min(nd,K*M);if(srp)notes.push('인스턴싱을 쓰려면 이 물체들은 SRP Batcher 대신 인스턴싱 경로로 그려야 해요');}}
+    const B=bs+bd+12;let S=srp?(inst?6+Math.round(N/400):4+(+(mm==='20')*2))+3:Math.min(B,M)+3;
+    if(!srp&&inst)S=N+3;
+    $('bt-b').textContent=B.toLocaleString();$('bt-s').textContent=S.toLocaleString();
+    const ok=B<=300,v=$('bt-v');v.textContent=ok?'Quest 3 바쁜 장면 예산 안':'예산(200~300) 초과';
+    const o=$('bt-out');o.className='verdict '+(ok?'ok':'no');
+    if(!notes.length)notes.push(inst?'먼저 머티리얼 복사본을 없애세요 (sharedMaterial, 팔레트)':ok?'좋아요. Frame Debugger로 실제 숫자를 확인하세요':'움직이지 않는 물체를 Static으로, 같은 공구는 인스턴싱으로');
+    o.textContent='어림 계산 · '+notes.join(' · ');}
+  ['bt-n','bt-st','bt-m','bt-mesh','bt-srp','bt-static','bt-gi'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script><!--/post-->

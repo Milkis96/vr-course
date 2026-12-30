@@ -1,0 +1,105 @@
+<!--title:성능 목표와 예산 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M8 최적화 + 결과 저장 · 20주차 · 1일차</div>
+  <h1>성능 목표와 예산<span class="sub">72/90fps의 ms 예산, CPU vs GPU, 드로우콜·폴리곤 예산, URP 설정</span></h1>
+  <p class="lead">"좀 느린 것 같아요"는 고칠 수 없어요. <b>"GPU가 프레임당 16 ms를 써서 72fps 예산(13.9 ms)을 넘는다"</b>는 고칠 수 있어요. 이번 주는 Quest에서 성능을 <b>숫자로 재는 법</b>을 배우고, 다음 주(21주차)에 그 숫자를 끌어올려요. 3차 평가(24주차) 기준이 "OVR Metrics 72fps"예요.</p>
+</header>
+<div class="hero" aria-label="프레임 예산">
+  <div class="vs">
+    <div><b>72 Hz</b><span class="m">1000 ÷ 72 = 13.9 ms 안에 한 프레임</span></div>
+    <div><b>90 Hz</b><span class="m">11.1 ms · 120 Hz는 8.3 ms</span><div class="ucon"><div>ⓘ CPU와 GPU 각각 이 예산 안에 들어와야 해요</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>프레임 예산</a><a href="#s2"><b>2</b>왜 VR은 더 엄격해?</a><a href="#s3"><b>3</b>CPU 병목 vs GPU 병목</a><a href="#s4"><b>4</b>Quest 3 예산</a><a href="#s5"><b>5</b>예산 계산기</a><a href="#s6"><b>6</b>URP 기본 설정</a><a href="#s7"><b>7</b>문제 풀기</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>프레임 예산</h2>
+  <div class="key">한 프레임을 만드는 데 쓸 수 있는 시간 = 1000 ms ÷ 주사율. 넘으면 그 프레임은 늦게 나오고, 사용자는 끊김(멀미)을 느껴요.<small>Quest 대화형 앱은 최소 72fps가 Meta의 기준이에요</small></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 VR은 더 엄격해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">두 눈</span><span class="e">한 프레임에 눈 두 개를 그려요(Single Pass Instanced로 비용을 줄이지만 픽셀은 두 배).</span></div>
+    <div class="card"><span class="w">높은 해상도</span><span class="e">Quest 3는 눈마다 2064×2208. 모니터 FHD보다 픽셀이 훨씬 많아요.</span></div>
+    <div class="card"><span class="w">모바일 칩·열</span><span class="e">배터리로 도는 모바일 칩이에요. 오래 무리하면 뜨거워져 클럭이 내려가요(스로틀).</span></div>
+    <div class="card"><span class="w">떨어지면 멀미</span><span class="e">모니터 앱의 끊김은 불편이지만, VR의 끊김은 멀미예요 (19주차).</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>CPU 병목 vs GPU 병목</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>CPU 병목</th><th>GPU 병목</th></tr></thead>
+    <tbody>
+      <tr><td>무엇이 느린가</td><td>스크립트, 물리, 애니메이션, 드로우콜 준비</td><td>픽셀 칠하기, 셰이더, 라이트, 투명, 후처리</td></tr>
+      <tr><td>확인</td><td>Profiler CPU ms가 예산을 넘음</td><td>OVR Metrics GPU 사용률 90%+ · GPU ms가 예산을 넘음</td></tr>
+      <tr><td>흔한 원인</td><td>Update에서 Find·GetComponent, GC, 드로우콜 수천</td><td>실시간 라이트 여러 개, 큰 투명 파티클, HDR·후처리, 고해상도 텍스처</td></tr>
+      <tr><td>해결 (21주차)</td><td>배칭, 풀링, 캐싱, 컬링</td><td>라이트 베이킹, 셰이더 단순화, 포비에이티드 렌더링, 해상도 조절</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">둘 중 <b>더 느린 쪽</b>이 fps를 정해요. CPU를 아무리 줄여도 GPU가 병목이면 fps는 그대로예요. 그래서 고치기 전에 먼저 재요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>Quest 3 예산 (출발점)</h2>
+  <p>Meta 개발자 문서의 Unity 성능 권장값이에요. 장면이 얼마나 복잡하냐(바쁜 장면 / 보통 / 가벼운 장면)에 따라 범위가 달라요. "넘으면 안 되는 선"이 아니라 <b>"이 정도면 대체로 안전한 출발점"</b>이에요.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>기기</th><th>드로우콜 / 프레임 (바쁜 / 보통 / 가벼운 장면)</th><th>삼각형 / 프레임</th></tr></thead>
+    <tbody>
+      <tr><td>Quest 2, Pro</td><td>80~200 / 200~300 / 400~600</td><td>75만~100만</td></tr>
+      <tr><td>Quest 3, 3S</td><td>200~300 / 400~600 / 700~1000</td><td>130만~180만</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">출처: <a href="https://developers.meta.com/horizon/documentation/unity/unity-perf/">Meta Horizon 개발자 문서 · Unity Performance</a>. 수업 실습실은 "바쁜 장면" 기준(드로우콜 200 이하)으로 잡아요. 학원 기기가 Quest 2라면 그 줄을 기준으로.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>예산 계산기</h2>
+  <p>Profiler나 OVR Metrics에서 읽은 CPU·GPU 시간을 넣으면 어느 쪽이 병목인지, 얼마나 줄여야 하는지 알려 줘요.</p>
+  <div class="lab">
+    <div class="lab-row"><label for="bd-hz">목표 주사율</label><select id="bd-hz"><option value="72" selected>72 Hz</option><option value="90">90 Hz</option><option value="120">120 Hz</option></select></div>
+    <div class="lab-row"><label for="bd-cpu">CPU ms</label><input id="bd-cpu" type="range" min="2" max="30" step="0.5" value="9"><span class="val" id="bd-cpuv"></span><label for="bd-gpu">GPU ms</label><input id="bd-gpu" type="range" min="2" max="30" step="0.5" value="16"><span class="val" id="bd-gpuv"></span></div>
+    <canvas id="bd-cv" width="600" height="110" style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px" role="img" aria-label="CPU와 GPU 시간 막대"></canvas>
+    <div class="verdict" id="bd-out" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>URP 기본 설정 (Quest)</h2>
+  <p>Unity 매뉴얼의 "Optimize for untethered XR devices" 권장 사항을 실습실 프로젝트에 맞게 정리했어요. URP Asset과 Renderer에서 확인해요.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>설정</th><th>권장</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>Graphics API</td><td>Vulkan (Meta Quest 빌드 프로필 기본)</td><td>XR에서 더 안정적이고 빠름, 새 OpenXR 기능</td></tr>
+      <tr><td>Rendering Path</td><td>Forward 또는 Forward+</td><td>모바일 타일 GPU에 효율적</td></tr>
+      <tr><td>HDR</td><td>끄기</td><td>메모리 대역폭 절약</td></tr>
+      <tr><td>MSAA</td><td>2x (품질이 부족하면 4x로 측정 비교)</td><td>VR은 계단 현상이 잘 보임</td></tr>
+      <tr><td>Depth Texture / Opaque Texture</td><td>끄기 (필요한 효과가 없으면)</td><td>추가 복사 비용</td></tr>
+      <tr><td>SSAO, 무거운 후처리</td><td>끄기</td><td>GPU 비용 큼. 6.3의 on-tile 후처리도 측정 후 결정</td></tr>
+      <tr><td>GPU Resident Drawer</td><td>끄기</td><td>Quest에서는 GPU 부담이 늘어나 권장되지 않음</td></tr>
+      <tr><td>Depth Priming</td><td>끄기</td><td>Quest 권장</td></tr>
+      <tr><td>SRP Batcher</td><td>켜기 (기본)</td><td>4일차</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">계산</span></div><p>CPU 8 ms, GPU 15 ms. 72fps가 나오나요? 무엇부터 줄여요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>안 나와요. GPU가 13.9 ms를 넘어요(약 66fps 이하). GPU 쪽(라이트, 픽셀, 투명)을 1.1 ms 이상 줄여야 해요. CPU를 줄여도 소용없어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">판단</span></div><p>에디터 Game 창에서 200fps가 나오면 Quest에서도 괜찮을까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>알 수 없어요. PC CPU·GPU는 Quest보다 몇 배 빨라요. 성능은 <b>반드시 기기에서</b> 재요 (Development Build + Profiler, OVR Metrics).</p></div></details></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links"><a class="lk" href="w20-profiler.html"><span class="when">20주차 2일차</span><span class="what">Profiler와 Frame Debugger</span><span class="why">어디서 시간이 새는지 찾기</span></a></div>
+</section>
+<div class="nextprev"><a href="w19-task.html">← 이전: 19주차 과제</a><a href="w20-profiler.html">다음: Profiler와 Frame Debugger →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M8 최적화 20주차 · 성능 목표와 예산</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id),cv=$('bd-cv'),g=cv.getContext('2d');
+  function run(){const hz=+$('bd-hz').value,b=1000/hz,c=+$('bd-cpu').value,gp=+$('bd-gpu').value;$('bd-cpuv').textContent=c+' ms';$('bd-gpuv').textContent=gp+' ms';
+    g.clearRect(0,0,600,110);const sx=v=>60+v*17;
+    [['CPU',c,20],['GPU',gp,62]].forEach(([n,v,y])=>{g.fillStyle=v>b?'#d64545':'#2d63a6';g.fillRect(60,y,v*17,28);g.fillStyle='#888';g.font='13px sans-serif';g.fillText(n,14,y+19);});
+    g.strokeStyle='#f5a623';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(sx(b),8);g.lineTo(sx(b),102);g.stroke();g.setLineDash([]);g.fillStyle='#b87400';g.fillText(b.toFixed(1)+' ms',sx(b)+4,14);
+    const worst=Math.max(c,gp),fps=Math.min(hz,1000/worst),who=gp>=c?'GPU':'CPU',o=$('bd-out');
+    if(worst<=b*0.9){o.className='verdict ok';o.textContent='✔ '+hz+'fps 유지 · 여유 '+(b-worst).toFixed(1)+' ms (열 스로틀 대비 10% 여유 있음)';}
+    else if(worst<=b){o.className='verdict ok';o.textContent='△ 겨우 '+hz+'fps · 여유 '+(b-worst).toFixed(1)+' ms. 오래 쓰면 발열로 떨어질 수 있어요';}
+    else{o.className='verdict no';o.textContent='✖ 약 '+Math.floor(fps)+'fps · '+who+' 병목 · '+who+'를 '+(worst-b).toFixed(1)+' ms 이상 줄여야 해요';}}
+  ['bd-hz','bd-cpu','bd-gpu'].forEach(i=>$(i).addEventListener('input',run));run();
+});
+</script><!--/post-->
