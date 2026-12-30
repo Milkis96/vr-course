@@ -1,0 +1,131 @@
+<!--title:Git 커밋·푸시 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 02주차 · 5일차</div>
+  <h1>Git 커밋·푸시<span class="sub">매일 저장 지점 남기기</span></h1>
+  <p class="lead">Git은 프로젝트의 <b>저장 지점(커밋)</b>을 차곡차곡 남겨 주는 도구예요. GitHub는 그 기록을 올려 두는 인터넷 창고예요. 이 과정에서는 매주 금요일 과제를 GitHub에 올려 제출하고, 30주 뒤에는 이 기록이 그대로 포트폴리오가 돼요.</p>
+</header>
+<div class="hero" aria-label="작업 폴더에서 고친 것을 커밋하고, 푸시하면 GitHub에 올라가요">
+  <div class="vs">
+    <div><b>내 PC</b><span class="m">고치기 → 커밋 (저장 지점)</span><div class="term">"2주차 배열 통계 완성"</div></div>
+    <div><b>GitHub</b><span class="m">푸시 (올리기)</span><div class="ucon"><div>ⓘ github.com/내아이디/csharp-lab</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>Git이란?</a><a href="#s2"><b>2</b>왜 매일?</a><a href="#s3"><b>3</b>처음 한 번 설정</a><a href="#s4"><b>4</b>매일 하는 3단계</a><a href="#s5"><b>5</b>흐름 연습</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>Git이란?</h2>
+  <div class="key">파일이 바뀐 기록을 저장 지점(커밋)으로 남기는 버전 관리 도구예요.<small>커밋 = 사진 찍기, 푸시 = 사진을 GitHub 앨범에 올리기, 풀 = 앨범에서 내려받기</small></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>말</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>저장소 (repository)</td><td>Git이 기록을 관리하는 폴더 하나 (Unity 프로젝트 폴더)</td></tr>
+      <tr><td>커밋 (commit)</td><td>지금 상태를 메시지와 함께 저장 지점으로 남기기</td></tr>
+      <tr><td>푸시 (push)</td><td>내 커밋들을 GitHub로 올리기</td></tr>
+      <tr><td>풀 (pull)</td><td>GitHub의 새 커밋을 내 PC로 받기 (다른 PC에서 작업했을 때)</td></tr>
+      <tr><td>.gitignore</td><td>올리지 않을 파일 목록 (Unity의 Library 등)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 매일 커밋해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">되돌리기</span><span class="e">코드를 망쳐도 어제 커밋으로 돌아갈 수 있어요. 파일 이름에 _최종_진짜최종을 붙일 필요가 없어요.</span></div>
+    <div class="card"><span class="w">PC가 바뀌어도</span><span class="e">학원 PC와 집 PC를 오가도 GitHub에서 받으면 돼요.</span></div>
+    <div class="card"><span class="w">채용 담당자가 봐요</span><span class="e">30주 동안 꾸준히 쌓인 커밋 기록은 "매일 코드를 쓴 사람"이라는 증거예요. 25주차 팀 작업은 Git 없이는 못 해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>처음 한 번 설정</h2>
+  <p>수업에서는 버튼으로 쓰는 <b>GitHub Desktop</b>으로 시작해요. 명령어는 25주차 팀 작업 전에 다시 배워요.</p>
+  <ol class="do">
+    <li>github.com 가입 <small>아이디는 이력서에 들어가요. 영어 이름 기반으로 진지하게!</small></li>
+    <li>GitHub Desktop 설치 → File → Options → Accounts → Sign in</li>
+    <li>File → <b>Add local repository</b> → Unity 프로젝트 폴더 선택 → "create a repository" 안내가 나오면 누르기</li>
+    <li>Git ignore에서 <b>Unity</b> 선택 <small>Library, Temp, Logs 같은 큰 폴더를 빼 주는 목록이에요. 이걸 빼먹으면 저장소가 수 GB가 돼요</small></li>
+    <li>Create repository → 오른쪽 위 <b>Publish repository</b> → 이름 <code class="i">csharp-lab</code>, Keep this code private 체크 해제(제출용으로 공개) → Publish</li>
+  </ol>
+  <div class="secret">
+    <h3>자기소개 README</h3>
+    <p>GitHub에서 <b>내 아이디와 똑같은 이름</b>의 저장소를 만들고 README.md를 쓰면 프로필 첫 화면에 보여요. 2주차 과제로 3줄만 써요: 누구인지, 이 과정에서 무엇을 만드는지, 연락처(학원 안내에 따라).</p>
+<pre class="code"># 안녕하세요, 김훈련입니다
+- Quest용 VR 훈련 시뮬레이터 개발자 과정 수강 중 (2027)
+- 지금 배우는 것: C#, Unity
+- 목표: 설비 점검 VR 훈련 앱 만들기</pre>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>매일 하는 3단계</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>단계</th><th>GitHub Desktop</th><th>명령어 (참고)</th></tr></thead>
+    <tbody>
+      <tr><td>① 바뀐 것 확인</td><td>왼쪽 Changes 목록에 체크</td><td class="m">git status · git add .</td></tr>
+      <tr><td>② 커밋</td><td>왼쪽 아래 Summary 쓰고 <b>Commit to main</b></td><td class="m">git commit -m "메시지"</td></tr>
+      <tr><td>③ 푸시</td><td>위쪽 <b>Push origin</b></td><td class="m">git push</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>좋은 커밋 메시지</th><th>나쁜 커밋 메시지</th></tr></thead>
+    <tbody>
+      <tr><td>구구단 출력 추가</td><td>수정</td></tr>
+      <tr><td>성적 통계 평균 정수 나누기 버그 수정</td><td>ㅁㄴㅇㄹ</td></tr>
+      <tr><td>2진수 변환기에 0 입력 처리</td><td>최종최종</td></tr>
+    </tbody></table></div>
+  <p class="lab-note">커밋은 "작업 하나 끝날 때마다", 푸시는 "하루 끝에 최소 한 번". 수업 끝 10분 학습 일지 쓰기 전에 푸시까지 하는 습관을 들여요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>흐름 연습</h2>
+  <p>버튼을 순서대로 눌러 보세요. 순서를 틀리면 어떤 안내가 나오는지도 보세요.</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" data-g="edit">스크립트 고치고 저장</button><button type="button" data-g="commit">Commit to main</button><button type="button" data-g="push">Push origin</button><button type="button" data-g="reset">처음부터</button></div>
+    <div class="two">
+      <div><h4>내 PC</h4><div class="ucon" id="g-local"></div></div>
+      <div><h4>GitHub</h4><div class="ucon" id="g-remote"></div></div>
+    </div>
+    <div class="verdict ok" id="g-msg" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">O / X</span></div><p>커밋을 하면 GitHub에 바로 올라간다.</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>X</b>. 커밋은 내 PC에만 남아요. <b>푸시</b>를 해야 GitHub에 올라가요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">고르기</span></div><p>Unity 프로젝트에서 GitHub에 올려야 하는 폴더 세 개는?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>Assets, Packages, ProjectSettings</b>. Library, Temp, Logs는 .gitignore로 빼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">생각하기</span></div><p>하루 종일 작업하고 저녁에 커밋 한 번만 했어요. 오후 3시 상태로 돌아가고 싶으면?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>못 돌아가요. 커밋한 지점으로만 돌아갈 수 있어요. 그래서 작업 하나 끝날 때마다 커밋해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Changes에 파일이 수천 개 떠요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>.gitignore가 없어서 Library 폴더까지 잡혔어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>커밋하지 말고, Repository → Repository settings → Ignored files에 GitHub의 Unity.gitignore 내용을 넣거나 강사에게 받은 .gitignore를 프로젝트 폴더 맨 위에 넣어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">푸시가 거부돼요</span><span class="msg">rejected: Updates were rejected because the remote contains work that you do not have locally</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>다른 PC(또는 GitHub 웹)에서 올린 커밋이 내 PC에 없어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>먼저 <b>Fetch / Pull origin</b>으로 받은 다음 Push해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">파일이 너무 크대요</span><span class="msg">File ... is 120.00 MB; this exceeds GitHub's file size limit of 100.00 MB</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>빌드 파일(.apk, .exe)이나 동영상은 저장소에 넣지 않아요. 큰 에셋은 25주차에 배우는 Git LFS로 관리해요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w02-task.html"><span class="when">02주차 과제</span><span class="what">반복문·2진법·배열</span><span class="why">만든 코드를 커밋·푸시해서 제출</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w02-array.html">← 이전: 배열</a><a href="w02-task.html">다음: 2주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 02주차 · Git 커밋·푸시</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let dirty=false,local=[],remote=[],n=0;
+  function line(box,t,c){const d=document.createElement('div');if(c)d.className=c;d.textContent=t;box.appendChild(d);}
+  function draw(){const L=$('g-local'),R=$('g-remote');L.innerHTML='';R.innerHTML='';
+    if(dirty)line(L,'● 바뀐 파일: ScoreStats.cs','w');
+    if(!local.length&&!dirty)line(L,'커밋 없음');local.slice().reverse().forEach(c=>line(L,'◆ '+c+(remote.includes(c)?'':'  (아직 안 올림)')));
+    if(!remote.length)line(R,'비어 있음');remote.slice().reverse().forEach(c=>line(R,'◆ '+c));}
+  function msg(t,ok){const m=$('g-msg');m.textContent=t;m.className='verdict '+(ok?'ok':'no');}
+  document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g;
+    if(g==='edit'){dirty=true;msg('파일을 고쳤어요. 이제 커밋해서 저장 지점을 남겨요.',true);}
+    else if(g==='commit'){if(!dirty){msg('바뀐 파일이 없어서 커밋할 게 없어요. 먼저 고치세요.',false);}else{n++;local.push(n+'일차 작업: 성적 통계 '+(n===1?'추가':'개선'));dirty=false;msg('커밋했어요. 아직 내 PC에만 있어요. Push 하세요.',true);}}
+    else if(g==='push'){const left=local.filter(c=>!remote.includes(c));if(!left.length)msg(dirty?'고친 파일은 커밋을 해야 올라가요. 커밋 먼저!':'올릴 새 커밋이 없어요.',false);else{remote=local.slice();msg('GitHub에 올라갔어요. 이제 다른 PC에서도 받을 수 있어요.',true);}}
+    else{dirty=false;local=[];remote=[];n=0;$('g-msg').textContent='';$('g-msg').className='verdict ok';}
+    draw();}));
+  draw();
+});
+</script><!--/post-->

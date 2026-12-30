@@ -1,0 +1,25 @@
+# src/index.html 생성: 주차 데이터만 고치면 목차가 바뀝니다.
+import html, os
+E=html.escape
+MODS=[
+ ("M1 C# 기초","01~05주 · Unity 안에서 C# 배우기",[
+  ("01주차 · 변수 · 자료형 · 연산자 · 조건문",[("w01-unity","2일차","Unity와 에디터 창","엔진이 하는 일, 프로젝트 폴더, 창 5개"),("w01-script","2일차","첫 스크립트와 Console","빈 오브젝트에 붙이기, Debug.Log, 오류 메시지 읽기"),("w01-variable","3일차","변수와 자료형","int · float · bool · string, Inspector로 값 넣기"),("w01-operator","4일차","연산자","정수 나누기, 비교, && ||, 계산 순서"),("w01-if","5일차","조건문","if · else if · else, switch, 판정 순서"),("w01-task","과제","단위 변환 · 성적 판정","Inspector 입력, Console 출력, 학습 일지 첫 장")]),
+  ("02주차 · 반복문 · 2진법 · 메모리 · 배열 · Git",[("w02-loop","1일차","반복문","for · while · break · continue, 중첩 반복"),("w02-binary","2일차","2진법","비트·바이트, 자료형 크기, 실수 오차"),("w02-memory","3일차","메모리","값 형식과 참조 형식, 스택과 힙, null"),("w02-array","4일차","배열","인덱스, Length, 합계·평균·최댓값"),("w02-git","5일차","Git 커밋·푸시","GitHub Desktop, .gitignore, 자기소개 README"),("w02-task","과제","구구단 · 2진수 변환기 · 성적 통계","GitHub 저장소로 제출")]),
+  ("03주차 · 메서드 · 디버거 · 클래스 · 상속",[("w03-method","1일차","메서드","매개변수, 반환값, 오버로딩"),("w03-string","1일차","문자열 다루기","Split · Substring · TryParse · 서식"),("w03-debugger","2일차","디버거","Visual Studio 연결, 중단점, 조사식"),("w03-class","3일차","클래스","생성자, 접근 제한자, 프로퍼티"),("w03-inherit","4일차","상속·다형성·인터페이스","virtual · override · interface"),("w03-task","과제","장비 클래스 설계","밸브 · 계기판 · 경보기 설계도와 코드")]),
+ ]),
+]
+SOON=[]  # (굵은 글씨, 설명)
+def card(p):
+    f,d,t,e=p; cls=' task' if d in('과제','평가','프로젝트') else ''
+    return f'<a class="cardl{cls}" href="{f}.html"><span class="d">{E(d)}</span><span class="t">{E(t)}</span><span class="e">{E(e)}</span></a>'
+out=['<!--title:VR 훈련 시뮬레이터 개발자 과정 학습 자료-->','<header>','  <div class="crumb">Quest용 VR 훈련 시뮬레이터 개발자 과정 · 600시간 · 30주 · Unity 6.3 LTS</div>','  <h1>학습 자료<span class="sub">C#부터 VR 훈련 시뮬레이터까지</span></h1>','  <p class="lead">수업에서 쓰는 페이지를 주차 순서대로 모았어요. 각 페이지는 <b>개념 → 예제 → 직접 해 보기 → 문제 → 자주 나는 오류</b> 순서로 되어 있어요.</p>','</header>']
+out.append('<nav class="steps" aria-label="모듈 바로 가기">'+''.join(f'<a href="#m{i}"><b>{E(m[0].split()[0])}</b>{E(" ".join(m[0].split()[1:]))}</a>' for i,m in enumerate(MODS))+'</nav>')
+for i,(name,sub,weeks) in enumerate(MODS):
+    out.append(f'<h2 class="mod" id="m{i}">{E(name)} <small>{E(sub)}</small></h2>')
+    for wt,pages in weeks:
+        out.append(f'<h3 class="wk">{E(wt)}</h3>'); out.append('<div class="grid">'+''.join(card(p) for p in pages)+'</div>')
+if SOON:
+    out.append('<h2 class="mod">다음 주차 <small>준비 중</small></h2><div class="soon">'+''.join(f'<div><b>{E(a)}</b> {E(b)}</div>' for a,b in SOON)+'</div>')
+out.append('<footer>VR 훈련 시뮬레이터 개발자 과정 학습 자료 · M5 Blender 모델링(13~14주) 조작은 담당 강사가 따로 안내해요</footer>')
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'src','index.html'),'w',encoding='utf-8').write('\n'.join(out)+'\n')
+print('index ok')

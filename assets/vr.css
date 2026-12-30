@@ -70,3 +70,4 @@ h3.wk{font-size:16px;color:var(--accent);margin:14px 0 10px}
 .soon b{color:var(--fg);margin-right:6px}
 @media (prefers-reduced-motion:reduce){.cardl{transition:none}.cardl:hover{transform:none}}
 .lab-note:empty{display:none}
+.verdict:empty{display:none}

@@ -1,0 +1,161 @@
+<!--title:메서드 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 03주차 · 1일차</div>
+  <h1>메서드<span class="sub">코드에 이름 붙여 다시 쓰기</span></h1>
+  <p class="lead">Start 안에 코드가 길어지면 읽기 어려워요. 메서드는 코드 덩어리에 <b>이름</b>을 붙여 두고 필요할 때 <b>불러 쓰는</b> 방법이에요. 값을 받아서(매개변수) 결과를 돌려줄(반환값) 수도 있어요.</p>
+</header>
+<div class="hero" aria-label="ToPsi 메서드에 3.2를 넣으면 46.41이 돌아와요">
+  <div class="vs">
+    <div><b>정의</b><span class="m">float ToPsi(float bar) { return bar * 14.5038f; }</span></div>
+    <div><b>호출</b><span class="m">float p = ToPsi(3.2f);</span><div class="ucon"><div>ⓘ 46.41216</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>메서드란?</a><a href="#s2"><b>2</b>왜 나눠?</a><a href="#s3"><b>3</b>만드는 법</a><a href="#s4"><b>4</b>여러 모양</a><a href="#s5"><b>5</b>따라가기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>메서드란?</h2>
+  <div class="key">이름이 붙은 코드 묶음이에요. 이름( )으로 불러서 실행해요.<small>반환형 이름(매개변수) { … return 값; } — Start도 Unity가 불러 주는 메서드예요</small></div>
+<pre class="code cs">float ToPsi(float bar)          // float를 받아서 float를 돌려줘요
+{
+    return bar * 14.5038f;
+}
+
+void Start()
+{
+    Debug.Log(ToPsi(3.2f));      // 46.41216
+    Debug.Log(ToPsi(1f));        // 14.5038
+}</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 나눠요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">한 곳만 고쳐요</span><span class="e">변환 공식이 바뀌어도 메서드 하나만 고치면 부르는 곳 전부에 반영돼요.</span></div>
+    <div class="card"><span class="w">읽기 쉬워요</span><span class="e"><code class="i">if (IsOverPressure(p))</code>는 주석 없이도 뜻이 보여요.</span></div>
+    <div class="card"><span class="w">Unity 버튼과 이어져요</span><span class="e">4주차에 Button을 누르면 실행될 코드를 public 메서드로 만들어 연결해요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>만드는 법</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>부분</th><th>예</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>반환형</td><td class="m">float · bool · void</td><td>돌려줄 값의 자료형. 안 돌려주면 void</td></tr>
+      <tr><td>이름</td><td class="m">ToPsi · IsPassed</td><td>대문자로 시작, 동사로 (Get, Is, Check, Show…)</td></tr>
+      <tr><td>매개변수</td><td class="m">(float bar, int count)</td><td>받을 값. 없으면 ( )</td></tr>
+      <tr><td>return</td><td class="m">return bar * 14.5f;</td><td>값을 돌려주고 메서드를 바로 끝내요</td></tr>
+    </tbody></table></div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>1주차 성적 판정을 메서드로 나누기</h3></div>
+<pre class="code cs">public int written = 80, practical = 75;
+
+void Start()
+{
+    float avg = Average(written, practical);
+    Debug.Log($"평균 {avg:F1} · {Grade(avg)}등급 · {(IsPassed(written, practical, avg) ? "합격" : "불합격")}");
+}
+
+float Average(int a, int b)
+{
+    return (a + b) / 2f;
+}
+
+char Grade(float avg)
+{
+    if (avg &gt;= 90) return 'A';
+    if (avg &gt;= 80) return 'B';
+    if (avg &gt;= 70) return 'C';
+    if (avg &gt;= 60) return 'D';
+    return 'F';
+}
+
+bool IsPassed(int w, int p, float avg)
+{
+    return w &gt;= 40 &amp;&amp; p &gt;= 40 &amp;&amp; avg &gt;= 60;
+}</pre>
+  </div>
+  <p class="lab-note"><code class="i">조건 ? 참일 때 값 : 거짓일 때 값</code>은 짧은 if예요 (삼항 연산자). 길어지면 그냥 if를 써요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>여러 모양</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모양</th><th>예</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>값 없이 실행만</td><td class="m">void ShowHelp() { … }</td><td>안내 문구 찍기</td></tr>
+      <tr><td>기본값 매개변수</td><td class="m">void Alarm(string msg, int level = 1)</td><td><code class="i">Alarm("과열")</code>처럼 뒤를 생략 가능</td></tr>
+      <tr><td>오버로딩</td><td class="m">int Max(int a, int b) / float Max(float a, float b)</td><td>이름은 같고 매개변수가 다르면 따로 만들 수 있어요</td></tr>
+      <tr><td>배열 받기</td><td class="m">float Average(int[] scores)</td><td>배열은 참조라 원본을 같이 써요</td></tr>
+      <tr><td>out으로 여러 값</td><td class="m">void MinMax(int[] a, out int min, out int max)</td><td>돌려줄 값이 둘 이상일 때</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>매개변수는 복사본이에요</h3>
+<pre class="code cs">void AddTen(int x) { x += 10; }
+int score = 50;
+AddTen(score);
+Debug.Log(score);   // 50 (그대로)</pre>
+    <p>int 같은 값 형식은 <b>값이 복사</b>돼서 들어가요. 메서드 안에서 바꿔도 원래 변수는 그대로예요. 바꾼 값이 필요하면 <code class="i">return</code>으로 돌려받아요. (배열은 참조라서 안의 칸을 바꾸면 원본도 바뀌어요. 2주차 메모리와 같아요.)</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>따라가기</h2>
+  <p>호출하면 실행 위치가 메서드로 <b>점프</b>했다가, return에서 값을 들고 <b>돌아와요</b>.</p>
+  <div data-trace="call"></div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">int Twice(int n) { return n * 2; }
+...
+Debug.Log(Twice(Twice(3)) + 1);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p>안쪽부터: Twice(3) = 6, Twice(6) = 12, + 1 → <b>13</b></p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">코드 쓰기</span></div><p>섭씨를 받아 화씨를 돌려주는 메서드 <code class="i">ToFahrenheit</code>를 만드세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">float ToFahrenheit(float c)
+{
+    return c * 9f / 5f + 32f;
+}</pre></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">string Check(float p)
+{
+    if (p &gt; 10f) return "위험";
+    if (p &gt; 6f) return "주의";
+    return "정상";
+}
+...
+Debug.Log(Check(12f) + "," + Check(7f) + "," + Check(3f));</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>위험,주의,정상</b>. return을 만나면 메서드가 끝나니까 else 없이도 돼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>int 배열을 받아 평균(float)을 돌려주는 메서드를 만들고, 빈 배열이면 0을 돌려주세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">float Average(int[] a)
+{
+    if (a == null || a.Length == 0) return 0f;
+    int sum = 0;
+    foreach (int v in a) sum += v;
+    return (float)sum / a.Length;
+}</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">return을 빼먹었어요</span><span class="msg">error CS0161: 'Grade(float)': not all code paths return a value</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>반환형이 있는데 어떤 경우엔 return 없이 끝나요. 마지막 else나 맨 끝 return이 빠졌어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>모든 길의 끝에 return이 있는지 확인해요. 보통 맨 마지막 줄에 기본 return을 둬요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">메서드 안에 메서드를 만들었어요</span><span class="msg">error CS0106: The modifier 'public' is not valid for this item</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>public을 붙인 새 메서드를 Start의 중괄호 <b>안</b>에 썼어요. (public 없이 쓰면 에러는 안 나지만 Start 안에서만 쓰는 "로컬 함수"가 돼요)</span></div>
+      <div class="row"><b>어떻게?</b><span>메서드는 class 중괄호 안, 다른 메서드 <b>바깥</b>에 나란히 써요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">매개변수 개수가 안 맞아요</span><span class="msg">error CS7036: There is no argument given that corresponds to the required parameter 'b'</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>정의한 매개변수 개수와 순서대로 값을 넣어요. 편집기에서 괄호를 열면 필요한 매개변수 목록이 떠요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w03-string.html"><span class="when">03주차 1일차</span><span class="what">문자열 다루기</span><span class="why">string에 들어 있는 메서드들</span></a>
+    <a class="lk" href="w03-debugger.html"><span class="when">03주차 2일차</span><span class="what">디버거</span><span class="why">메서드 안으로 한 줄씩 들어가 보기</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w02-task.html">← 이전: 2주차 과제</a><a href="w03-string.html">다음: 문자열 다루기 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 03주차 · 메서드</footer>
+<!--pre--><script>
+window.TRACES={call:{cs:true,outLabel:'Console 창',memLabel:'지금 살아 있는 변수',code:['float ToPsi(float bar)','{','    float psi = bar * 14.5f;','    return psi;','}','void Start()','{','    float p = ToPsi(2f);','    Debug.Log(p);','}'],steps:[
+{ln:7,note:'Start에서 ToPsi(2f)를 불렀어요. p에 넣기 전에 먼저 ToPsi로 점프해요.'},
+{ln:0,mem:{bar:2},note:'매개변수 bar에 2가 복사돼 들어가요.'},
+{ln:2,mem:{psi:29},note:'psi = 2 × 14.5 = 29'},
+{ln:3,mem:{bar:null,psi:null},note:'return psi: 29를 들고 돌아가요. bar, psi는 메서드가 끝나며 사라져요.'},
+{ln:7,mem:{p:29},note:'돌아온 29가 p에 들어가요.'},
+{ln:8,out:'29\n',note:'찍어요.'}]}};
+</script><!--/pre-->

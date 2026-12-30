@@ -1,0 +1,140 @@
+<!--title:문자열 다루기 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 03주차 · 1일차</div>
+  <h1>문자열 다루기<span class="sub">string의 도구 상자</span></h1>
+  <p class="lead">훈련 안내 문구, 설비 코드("PMP-102"), 훈련생 이름은 모두 문자열이에요. string에는 자르고, 찾고, 바꾸고, 숫자로 바꾸는 메서드가 미리 들어 있어요.</p>
+</header>
+<div class="hero" aria-label="설비 코드 PMP-102를 Split으로 나누면 PMP와 102가 돼요">
+  <div class="vs">
+    <div><b>코드</b><span class="m">"PMP-102".Split('-')</span></div>
+    <div><b>결과</b><div class="arr"><div class="ac"><span class="cell">PMP</span><small>[0]</small></div><div class="ac"><span class="cell">102</span><small>[1]</small></div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>문자열이란?</a><a href="#s2"><b>2</b>왜 다뤄?</a><a href="#s3"><b>3</b>자주 쓰는 메서드</a><a href="#s4"><b>4</b>숫자 ↔ 글자</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>문자열이란?</h2>
+  <div class="key">글자(char)들이 순서대로 이어진 값이에요.<small>배열처럼 s[0]으로 글자 하나를 읽고 s.Length로 길이를 알 수 있어요. 하지만 s[0] = 'A'처럼 바꿀 수는 없어요</small></div>
+<pre class="code cs">string code = "PMP-102";
+Debug.Log(code.Length);   // 7
+Debug.Log(code[0]);       // P
+Debug.Log(code[4]);       // 1</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 다뤄야 해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">설비 코드 읽기</span><span class="e">"PMP-102"에서 종류(PMP)와 번호(102)를 꺼내 설비를 찾아요.</span></div>
+    <div class="card"><span class="w">입력 확인</span><span class="e">이름 앞뒤 공백 지우기, 비어 있는지 확인, 영문 대소문자 맞추기.</span></div>
+    <div class="card"><span class="w">보기 좋은 출력</span><span class="e">소수 자리, 자릿수 맞추기(001번), 시간 표시(02:15)로 화면 문구를 만들어요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>자주 쓰는 메서드</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>메서드</th><th>예 (s = " Pump-102 ")</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Trim()</td><td class="m">s.Trim()</td><td class="m">"Pump-102"</td></tr>
+      <tr><td class="m">ToUpper() / ToLower()</td><td class="m">"Pump".ToUpper()</td><td class="m">"PUMP"</td></tr>
+      <tr><td class="m">Contains(x)</td><td class="m">s.Contains("102")</td><td class="m">True</td></tr>
+      <tr><td class="m">StartsWith(x)</td><td class="m">"Pump-102".StartsWith("Pu")</td><td class="m">True</td></tr>
+      <tr><td class="m">IndexOf(x)</td><td class="m">"Pump-102".IndexOf('-')</td><td class="m">4 (없으면 -1)</td></tr>
+      <tr><td class="m">Substring(시작, 길이)</td><td class="m">"Pump-102".Substring(5, 3)</td><td class="m">"102"</td></tr>
+      <tr><td class="m">Replace(a, b)</td><td class="m">"Pump-102".Replace("-", "_")</td><td class="m">"Pump_102"</td></tr>
+      <tr><td class="m">Split(c)</td><td class="m">"a,b,c".Split(',')</td><td class="m">{"a","b","c"} 배열</td></tr>
+      <tr><td class="m">string.IsNullOrWhiteSpace(s)</td><td class="m">string.IsNullOrWhiteSpace("  ")</td><td class="m">True (비었거나 공백만)</td></tr>
+      <tr><td class="m">string.Join(sep, 배열)</td><td class="m">string.Join(" → ", steps)</td><td class="m">"전원 → 밸브 → 계기"</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>원본은 그대로예요</h3>
+<pre class="code cs">string name = "  김훈련 ";
+name.Trim();               // 결과를 버렸어요. name은 그대로!
+name = name.Trim();        // 이렇게 다시 담아야 해요</pre>
+    <p>string은 바뀌지 않는 값이라, 모든 메서드는 <b>새 문자열을 돌려줘요</b>. 꼭 다시 담아요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>숫자 ↔ 글자, 서식</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>하고 싶은 것</th><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>글자 → 숫자 (실패 가능)</td><td class="m">int.TryParse("102", out int n)</td><td>성공하면 true, n = 102</td></tr>
+      <tr><td>글자 → 숫자 (실패 시 에러)</td><td class="m">int.Parse("abc")</td><td>FormatException</td></tr>
+      <tr><td>소수 자리</td><td class="m">3.14159f.ToString("F2")</td><td class="m">"3.14"</td></tr>
+      <tr><td>자릿수 채우기</td><td class="m">7.ToString("D3")</td><td class="m">"007"</td></tr>
+      <tr><td>보간 서식</td><td class="m">$"{min:D2}:{sec:D2}"</td><td class="m">"02:05"</td></tr>
+      <tr><td>백분율</td><td class="m">0.875f.ToString("P0")</td><td class="m">"88%" (환경에 따라 "88 %")</td></tr>
+    </tbody></table></div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>설비 코드 해석하기</h3></div>
+<pre class="code cs">public string equipCode = "pmp-102";
+
+void Start()
+{
+    string code = equipCode.Trim().ToUpper();         // "PMP-102"
+    int dash = code.IndexOf('-');
+    if (dash &lt; 0) { Debug.LogWarning("형식: 종류-번호"); return; }
+
+    string type = code.Substring(0, dash);            // "PMP"
+    string numText = code.Substring(dash + 1);        // "102"
+    if (!int.TryParse(numText, out int number))
+    {
+        Debug.LogWarning($"번호가 숫자가 아니에요: {numText}");
+        return;
+    }
+    Debug.Log($"종류 {type}, 번호 {number:D4}");      // 종류 PMP, 번호 0102
+}</pre>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>위 예제를 그대로 돌려요. 설비 코드를 바꿔 보세요: <code class="i">  vlv-7 </code>, <code class="i">PMP102</code>, <code class="i">PMP-1O2</code>(영어 O)</p>
+  <div class="lab">
+    <div class="lab-row"><label for="st-in">Equip Code</label><input id="st-in" type="text" value="pmp-102" style="width:12em"></div>
+    <div class="ucon" id="st-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">string s = "Valve-A3";
+Debug.Log(s.Substring(6) + s.Length + s.IndexOf('x'));</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p>"A3" + 8 + (-1) → <b>A38-1</b>. 글자 뒤라서 숫자들이 이어 붙어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">코드 쓰기</span></div><p>초 <code class="i">int t = 125;</code>를 "02:05" 모양으로 찍으세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">Debug.Log($"{t / 60:D2}:{t % 60:D2}");</pre></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>"전원 차단,밸브 잠금,압력 확인"을 단계별로 "1. 전원 차단"처럼 찍으세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">string[] steps = "전원 차단,밸브 잠금,압력 확인".Split(',');
+for (int i = 0; i &lt; steps.Length; i++)
+    Debug.Log($"{i + 1}. {steps[i]}");</pre></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>Update에서 매 프레임 <code class="i">"시간: " + time</code>을 만들면 무엇이 문제일까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>문자열을 이어 붙일 때마다 힙에 새 string이 생겨요. 1초에 72개씩 쓰레기가 쌓여 GC가 돌면 VR 화면이 끊겨요. 값이 바뀔 때만 만들거나, 많이 이어 붙일 땐 <code class="i">System.Text.StringBuilder</code>를 써요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">숫자로 바꾸다 에러</span><span class="msg">FormatException: Input string was not in a correct format.</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>사람이 입력한 글자는 <code class="i">int.Parse</code> 대신 <code class="i">int.TryParse</code>로 바꾸고, 실패하면 안내를 찍어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">Substring에서 에러</span><span class="msg">ArgumentOutOfRangeException: Index and length must refer to a location within the string.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>시작 + 길이가 문자열 길이를 넘었어요. IndexOf가 -1(못 찾음)을 돌려준 걸 그대로 썼을 때 자주 나요.</span></div>
+      <div class="row"><b>어떻게?</b><span>IndexOf 결과가 0 이상인지 먼저 확인해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">글자 하나를 바꾸려니 에러</span><span class="msg">error CS0200: Property or indexer 'string.this[int]' cannot be assigned to -- it is read only</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">s[0] = 'X'</code>는 안 돼요. <code class="i">s = "X" + s.Substring(1);</code>처럼 새로 만들어요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w03-debugger.html"><span class="when">03주차 2일차</span><span class="what">디버거</span><span class="why">IndexOf가 몇을 돌려줬는지 멈춰서 보기</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w03-method.html">← 이전: 메서드</a><a href="w03-debugger.html">다음: 디버거 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 03주차 · 문자열 다루기</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);
+  function run(){const c=$('st-con');c.innerHTML='';const L=(t,k)=>{const d=document.createElement('div');if(k)d.className=k;d.textContent=t;c.appendChild(d);};
+    const code=$('st-in').value.trim().toUpperCase();const dash=code.indexOf('-');
+    if(dash<0){L('⚠ 형식: 종류-번호','w');return;}
+    const type=code.substring(0,dash),num=code.substring(dash+1);
+    if(!/^[+-]?\d+$/.test(num.trim())){L('⚠ 번호가 숫자가 아니에요: '+num,'w');return;}
+    const n=parseInt(num,10);L('ⓘ 종류 '+type+', 번호 '+(n<0?'-'+String(-n).padStart(4,'0'):String(n).padStart(4,'0')));}
+  $('st-in').addEventListener('input',run);run();
+});
+</script><!--/post-->

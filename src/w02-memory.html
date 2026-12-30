@@ -1,0 +1,114 @@
+<!--title:메모리 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 02주차 · 3일차</div>
+  <h1>메모리<span class="sub">값 형식과 참조 형식, 스택과 힙</span></h1>
+  <p class="lead">변수에는 값이 <b>직접</b> 들어 있기도 하고, 값이 있는 <b>곳(주소)</b>만 들어 있기도 해요. 이 차이를 모르면 "복사했는데 원본까지 바뀌는" 일을 이해할 수 없어요.</p>
+</header>
+<div class="hero" aria-label="int를 복사하면 값이 복사되고, 배열을 복사하면 같은 배열을 가리켜요">
+  <div class="vs">
+    <div><b>값 형식 (int)</b><span class="m">int b = a;  b = 99;</span><div class="ucon"><div>ⓘ a는 그대로</div></div></div>
+    <div><b>참조 형식 (배열)</b><span class="m">int[] y = x;  y[0] = 99;</span><div class="ucon"><div class="w">⚠ x[0]도 99</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>메모리란?</a><a href="#s2"><b>2</b>왜 알아야 해?</a><a href="#s3"><b>3</b>값 vs 참조</a><a href="#s4"><b>4</b>스택과 힙</a><a href="#s5"><b>5</b>따라가기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>메모리란?</h2>
+  <div class="key">프로그램이 실행되는 동안 값을 잠깐 놓아두는 곳이에요.<small>번호(주소)가 붙은 아주 긴 사물함 줄이라고 생각하면 돼요. 한 칸은 1바이트예요</small></div>
+  <p>int 변수 하나를 만들면 사물함 4칸(4바이트)을 빌려서 그 이름을 붙여요. Play를 끄면 사물함은 모두 비워져요. 그래서 훈련 결과를 남기려면 21주차에 배우는 <b>파일 저장(JSON)</b>이 필요해요.</p>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 알아야 해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">복사가 복사가 아닐 때</span><span class="e">배열, 클래스 객체는 대입해도 새로 생기지 않고 같은 것을 같이 가리켜요.</span></div>
+    <div class="card"><span class="w">null 에러</span><span class="e">Unity에서 가장 많이 보는 NullReferenceException은 "가리키는 곳이 없다"는 뜻이에요.</span></div>
+    <div class="card"><span class="w">끊김 없는 VR</span><span class="e">힙에 물건을 계속 만들면 정리(GC)할 때 화면이 툭 끊겨요. VR에서는 멀미로 이어져서 21주차에 줄이는 법을 배워요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>값 형식 vs 참조 형식</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>값 형식</th><th>참조 형식</th></tr></thead>
+    <tbody>
+      <tr><td>예</td><td class="m">int, float, bool, char, struct, enum</td><td class="m">배열, string, class 객체</td></tr>
+      <tr><td>변수 안에</td><td>값 자체</td><td>값이 있는 곳(주소)</td></tr>
+      <tr><td><code class="i">b = a</code> 하면</td><td>값을 복사. 따로 놀아요</td><td>주소를 복사. 같은 걸 가리켜요</td></tr>
+      <tr><td>아무것도 없음</td><td>불가능 (0, false 같은 기본값)</td><td class="m">null</td></tr>
+    </tbody></table></div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>두 가지 복사 비교</h3></div>
+<pre class="code cs">int a = 10;
+int b = a;          // 값 10을 복사
+b = 99;
+Debug.Log(a);       // 10  (a는 그대로)
+
+int[] x = { 10, 20 };   // 배열: 4일차에 자세히
+int[] y = x;            // 주소를 복사 → 같은 배열
+y[0] = 99;
+Debug.Log(x[0]);        // 99  (x도 바뀜!)</pre>
+  </div>
+  <div class="secret">
+    <h3>string은 참조 형식인데 왜 안 바뀌어요?</h3>
+    <p>string은 참조 형식이지만 <b>한 번 만들면 내용을 못 바꾸게</b> 만들어져 있어요. <code class="i">s2 = s1; s2 += "!";</code> 하면 s2는 새 문자열을 가리키게 될 뿐, s1은 그대로예요. 그래서 값 형식처럼 느껴져요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>스택과 힙</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>스택 (Stack)</th><th>힙 (Heap)</th></tr></thead>
+    <tbody>
+      <tr><td>무엇이</td><td>메서드 안의 지역 변수, 값 형식</td><td><code class="i">new</code>로 만든 배열·객체의 실제 내용</td></tr>
+      <tr><td>정리</td><td>메서드가 끝나면 자동으로 바로</td><td>아무도 안 가리키면 나중에 <b>GC</b>(쓰레기 수집기)가 한꺼번에</td></tr>
+      <tr><td>비유</td><td>책상 위 메모지. 일 끝나면 버림</td><td>창고. 물건 번호표를 책상 메모지에 적어 둠</td></tr>
+    </tbody></table></div>
+  <p>참조 형식 변수(번호표)는 스택에, 그 번호표가 가리키는 실제 물건은 힙에 있어요. 번호표를 지워도(null) 물건은 GC가 올 때까지 창고에 남아요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>따라가기</h2>
+  <p>변수 칸에 <b>값</b>이 들어 있는지, <b>→ 어딘가</b>가 들어 있는지 보세요.</p>
+  <div data-trace="mem"></div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">분류</span></div><p>값 형식과 참조 형식으로 나누세요: int, string, float[], bool, double</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>값: <b>int, bool, double</b> / 참조: <b>string, float[]</b> (배열은 안에 든 게 float여도 참조 형식)</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">int[] scores = { 70, 80 };
+int[] backup = scores;
+scores[1] = 0;
+Debug.Log(backup[1]);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>0</b>이에요. backup은 복사본이 아니라 같은 배열을 가리켜요. 진짜 복사본은 <code class="i">int[] backup = (int[])scores.Clone();</code></p><div class="trap">많이 틀리는 답: 80</div></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">string s1 = "밸브";
+string s2 = s1;
+s2 = s2 + " 잠금";
+Debug.Log(s1);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>밸브</b>예요. string은 내용을 바꾸지 않고 새 문자열을 만들어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">생각하기</span></div><p>Update(1초에 72번 실행)에서 매번 <code class="i">new int[1000]</code>을 만들면 VR에서 어떤 문제가 생길까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>힙에 쓰레기가 빠르게 쌓이고 GC가 자주 돌면서 프레임이 끊겨요. 헤드셋에서는 화면이 툭툭 끊겨 멀미가 나요. 한 번 만들어 두고 다시 쓰는 게 좋아요(21주차 풀링).</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Play하자 빨간 에러</span><span class="msg">NullReferenceException: Object reference not set to an instance of an object</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>참조 변수가 아무것도 가리키지 않는데(null) 안의 것을 쓰려 했어요. 예) <code class="i">int[] arr; ... arr[0]</code></span></div>
+      <div class="row"><b>어떻게?</b><span>에러 줄을 두 번 눌러 이동한 뒤, 그 줄의 점(.)이나 대괄호 앞 변수가 <code class="i">new</code>로 만들어졌는지 확인해요. Unity에서 가장 자주 보는 에러예요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">복사해 둔 원본이 같이 바뀌어요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>배열은 <code class="i">Clone()</code>이나 새 배열을 만들어 반복문으로 하나씩 옮겨요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w02-array.html"><span class="when">02주차 4일차</span><span class="what">배열</span><span class="why">참조 형식 대표 선수, 여러 값을 한 줄로</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w02-binary.html">← 이전: 2진법</a><a href="w02-array.html">다음: 배열 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 02주차 · 메모리</footer>
+<!--pre--><script>
+window.TRACES={mem:{cs:true,outLabel:'Console 창',memLabel:'스택의 변수 / 힙의 배열',code:['int a = 10;','int b = a;','b = 99;','int[] x = { 10, 20 };','int[] y = x;','y[0] = 99;','Debug.Log(a + " / " + x[0]);'],steps:[
+{ln:0,mem:{a:10},note:'스택에 a 칸, 값 10이 직접 들어가요.'},
+{ln:1,mem:{b:10},note:'b에 a의 값 10을 복사했어요. 이제 둘은 남남이에요.'},
+{ln:2,mem:{b:99},note:'b만 99. a는 그대로 10이에요.'},
+{ln:3,mem:{'힙: 배열 ①':[10,20],x:'→ 배열 ①'},note:'new로 힙에 배열 ①이 생기고, x에는 배열 ①의 위치가 들어가요.'},
+{ln:4,mem:{y:'→ 배열 ①'},note:'y = x: 위치만 복사. y도 배열 ①을 가리켜요. 배열은 하나뿐이에요.'},
+{ln:5,mem:{'힙: 배열 ①':[99,20]},note:'y[0]을 바꾸면 배열 ① 자체가 바뀌어요.'},
+{ln:6,out:'10 / 99\n',note:'a는 10, x[0]은 99. x로 봐도 같은 배열 ①이니까요.'}]}};
+</script><!--/pre-->

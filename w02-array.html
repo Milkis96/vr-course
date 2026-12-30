@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배열 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 02주차 · 4일차</div>
+  <h1>배열<span class="sub">같은 종류 값을 한 줄로</span></h1>
+  <p class="lead">훈련생 30명의 점수를 변수 30개로 만들 수는 없어요. 배열은 같은 자료형 값을 <b>번호(인덱스) 붙은 칸</b>에 나란히 담아요. 번호는 <b>0부터</b> 시작해요.</p>
+</header>
+<div class="hero" aria-label="scores 배열에 점수 다섯 개가 0번부터 4번 칸에 들어 있어요">
+  <div class="arr"><div class="ac"><span class="cell">78</span><small>[0]</small></div><div class="ac"><span class="cell">92</span><small>[1]</small></div><div class="ac"><span class="cell">65</span><small>[2]</small></div><div class="ac"><span class="cell">88</span><small>[3]</small></div><div class="ac"><span class="cell">71</span><small>[4]</small></div></div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>배열이란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>만들고 쓰기</a><a href="#s4"><b>4</b>자주 쓰는 모양</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>배열이란?</h2>
+  <div class="key">같은 자료형 값 여러 개를 번호로 꺼내 쓰는 칸 묶음이에요.<small>자료형[] 이름 = new 자료형[개수]; 칸 번호는 0 ~ 개수-1</small></div>
+<pre class="code cs">int[] scores = new int[5];   // 0이 든 칸 5개
+scores[0] = 78;
+scores[1] = 92;
+Debug.Log(scores[1]);        // 92
+Debug.Log(scores.Length);    // 5 (칸 개수)</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">반복문으로 한 번에</span><span class="e">합계, 평균, 최댓값을 사람 수와 상관없이 같은 코드로 구해요.</span></div>
+    <div class="card"><span class="w">Inspector에서 목록 입력</span><span class="e"><code class="i">public int[]</code>로 만들면 Inspector에 + 버튼이 달린 목록이 생겨요.</span></div>
+    <div class="card"><span class="w">절차 단계 목록</span><span class="e">점검 절차 단계 이름을 string 배열에 담으면 5주차 미니 시뮬레이터에서 순서대로 보여 줄 수 있어요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>만들고 쓰기</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모양</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td class="m">int[] a = new int[5];</td><td>0이 든 5칸</td></tr>
+      <tr><td class="m">int[] a = { 78, 92, 65 };</td><td>처음 값을 넣으며 만들기 (3칸)</td></tr>
+      <tr><td class="m">string[] steps = { "전원 차단", "밸브 잠금" };</td><td>글자 배열</td></tr>
+      <tr><td class="m">a[i]</td><td>i번 칸 읽기·쓰기</td></tr>
+      <tr><td class="m">a.Length</td><td>칸 개수</td></tr>
+      <tr><td class="m">foreach (int s in a) { … }</td><td>앞에서부터 하나씩 꺼내 읽기 (바꾸기는 안 돼요)</td></tr>
+    </tbody></table></div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>Inspector 점수로 통계 내기</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class ScoreStats : MonoBehaviour
+{
+    public int[] scores = { 78, 92, 65, 88, 71 };
+
+    void Start()
+    {
+        int sum = 0;
+        int max = scores[0];
+        for (int i = 0; i &lt; scores.Length; i++)
+        {
+            sum += scores[i];
+            if (scores[i] &gt; max) max = scores[i];
+        }
+        float avg = (float)sum / scores.Length;
+        Debug.Log($"인원 {scores.Length}명, 합계 {sum}, 평균 {avg:F1}, 최고 {max}");
+    }
+}</pre>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>자주 쓰는 모양</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>하고 싶은 것</th><th>코드</th></tr></thead>
+    <tbody>
+      <tr><td>전부 찍기</td><td class="m">foreach (var s in scores) Debug.Log(s);</td></tr>
+      <tr><td>개수 세기</td><td class="m">if (scores[i] &gt;= 60) passCount++;</td></tr>
+      <tr><td>찾기 (몇 번 칸?)</td><td class="m">if (names[i] == "김훈련") { found = i; break; }</td></tr>
+      <tr><td>최솟값</td><td class="m">int min = a[0]; … if (a[i] &lt; min) min = a[i];</td></tr>
+      <tr><td>거꾸로</td><td class="m">for (int i = a.Length - 1; i &gt;= 0; i--)</td></tr>
+    </tbody></table></div>
+  <div class="secret">
+    <h3>최댓값 시작을 0으로 하면 안 되는 이유</h3>
+    <p><code class="i">int max = 0;</code>으로 시작하면 값이 모두 음수일 때(예: 온도 −5, −12) 답이 0이 돼요. <b>첫 칸 값으로 시작</b>하는 게 안전해요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>Inspector 배열처럼 칸을 늘리고 줄이며 값을 바꿔 보세요. 통계가 바로 다시 계산돼요.</p>
+  <div class="lab">
+    <div class="insp" id="ar-insp"><div class="hd">▾ # Score Stats (Script)</div><div class="f"><span>Scores</span><span id="ar-size"></span></div><div id="ar-rows" style="display:grid;gap:6px"></div>
+      <div class="lab-row" style="justify-content:flex-end"><button type="button" id="ar-add" aria-label="칸 추가">+</button><button type="button" id="ar-del" aria-label="마지막 칸 삭제">−</button></div></div>
+    <div class="ucon" id="ar-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">int[] a = { 4, 8, 15, 16, 23 };
+Debug.Log(a[2] + a[a.Length - 1]);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p>a[2] = 15, a[4] = 23 → <b>38</b></p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">코드 쓰기</span></div><p><code class="i">float[] temps</code>에서 80 이상인 값의 개수를 세서 "과열 3건"처럼 찍으세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">int hot = 0;
+foreach (float t in temps)
+    if (t &gt;= 80f) hot++;
+Debug.Log($"과열 {hot}건");</pre></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">고쳐 보기</span></div><pre class="code cs">for (int i = 0; i &lt;= scores.Length; i++)
+    sum += scores[i];</pre><p>Play하면 빨간 에러가 나요. 왜일까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>마지막 바퀴에 <code class="i">scores[scores.Length]</code>를 읽어요. 5칸이면 4번이 끝이라 5번 칸은 없어요. <code class="i">&lt;=</code>를 <code class="i">&lt;</code>로 고쳐요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>string 배열 <code class="i">steps</code>에 점검 단계 이름이 들어 있어요. "1단계: 전원 차단 (1/4)"처럼 번호와 진행률을 붙여 찍으세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">for (int i = 0; i &lt; steps.Length; i++)
+    Debug.Log($"{i + 1}단계: {steps[i]} ({i + 1}/{steps.Length})");</pre><p>사람에게 보여 줄 땐 0번이 아니라 1번부터 세요. 그래서 <code class="i">i + 1</code>.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">없는 칸을 읽었어요</span><span class="msg">IndexOutOfRangeException: Index was outside the bounds of the array.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>칸 번호가 0보다 작거나 Length 이상이에요. 반복 조건 <code class="i">&lt;=</code>가 가장 흔한 원인이에요.</span></div>
+      <div class="row"><b>어떻게?</b><span>반복은 <code class="i">i &lt; a.Length</code>. Inspector에서 Size를 0으로 두지 않았는지도 확인해요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">코드에서 바꾼 배열 값이 반영 안 돼요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>public 배열도 Inspector 값이 이겨요 (1주차 변수와 같아요).</span></div>
+      <div class="row"><b>어떻게?</b><span>스크립트 ⋮ → Reset, 또는 Inspector에서 직접 고쳐요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">평균이 정수로 나와요</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span><code class="i">sum / scores.Length</code>는 int끼리 나누기예요. <code class="i">(float)sum / scores.Length</code></span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w02-git.html"><span class="when">02주차 5일차</span><span class="what">Git 커밋·푸시</span><span class="why">매일 만든 코드를 GitHub에 쌓기</span></a>
+    <div class="lk"><span class="when">04주차</span><span class="what">List</span><span class="why">개수가 바뀌는 목록은 배열 대신 List</span></div>
+  </div>
+</section>
+<div class="nextprev"><a href="w02-memory.html">← 이전: 메모리</a><a href="w02-git.html">다음: Git 커밋·푸시 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 02주차 · 배열</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let a=[78,92,65,88,71];
+  function rows(){const r=$('ar-rows');r.innerHTML='';$('ar-size').textContent=a.length+' (Size)';
+    a.forEach((v,i)=>{const f=document.createElement('div');f.className='f';const l=document.createElement('label');l.textContent='Element '+i;l.htmlFor='ar-'+i;const inp=document.createElement('input');inp.id='ar-'+i;inp.value=v;inp.inputMode='numeric';
+      inp.addEventListener('input',()=>{const n=parseInt(inp.value,10);a[i]=isNaN(n)?0:n;calc();});f.append(l,inp);r.appendChild(f);});calc();}
+  function calc(){const c=$('ar-con');c.innerHTML='';const d=document.createElement('div');
+    if(!a.length){d.className='e';d.textContent='⛔ IndexOutOfRangeException: Index was outside the bounds of the array.  (scores[0]을 읽는데 칸이 없어요)';c.appendChild(d);return;}
+    let s=0,m=a[0];a.forEach(v=>{s+=v;if(v>m)m=v;});d.textContent='ⓘ 인원 '+a.length+'명, 합계 '+s+', 평균 '+(s/a.length).toFixed(1)+', 최고 '+m;c.appendChild(d);}
+  $('ar-add').addEventListener('click',()=>{a.push(a.length?a[a.length-1]:0);rows();});
+  $('ar-del').addEventListener('click',()=>{a.pop();rows();});
+  rows();
+});
+</script></body>
+</html>

@@ -1,0 +1,155 @@
+<!--title:반복문 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 02주차 · 1일차</div>
+  <h1>반복문<span class="sub">같은 일을 여러 번</span></h1>
+  <p class="lead">점검 항목 10개를 하나씩 확인하는 코드를 10번 복사해서 쓰면 고치기도 힘들어요. 반복문은 "<b>조건이 참인 동안 계속</b>" 또는 "<b>정해진 횟수만큼</b>" 같은 코드를 돌려요.</p>
+</header>
+<div class="hero" aria-label="for 한 줄로 1번부터 5번 항목까지 점검 메시지를 찍어요">
+  <div class="vs">
+    <div><b>코드</b><span class="m">for (int i = 1; i &lt;= 5; i++) Debug.Log(i + "번 항목 점검");</span></div>
+    <div><b>Console</b><div class="ucon"><div>ⓘ 1번 항목 점검</div><div>ⓘ 2번 항목 점검</div><div>ⓘ … 5번 항목 점검</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>반복문이란?</a><a href="#s2"><b>2</b>왜 필요해?</a><a href="#s3"><b>3</b>for · while · do</a><a href="#s4"><b>4</b>break · continue</a><a href="#s5"><b>5</b>한 줄씩 따라가기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>반복문이란?</h2>
+  <div class="key">조건이 참인 동안 중괄호 안을 되풀이해서 실행해요.<small>for = 횟수가 정해졌을 때, while = 언제 끝날지 조건으로 정할 때</small></div>
+<pre class="code cs">for (int i = 1; i &lt;= 3; i++)
+{
+    Debug.Log(i + "번 밸브 잠금 확인");
+}
+// 1번 밸브 잠금 확인
+// 2번 밸브 잠금 확인
+// 3번 밸브 잠금 확인</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 필요해요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">개수가 바뀌어도 그대로</span><span class="e">점검 항목이 3개에서 30개가 돼도 숫자 하나만 바꾸면 돼요.</span></div>
+    <div class="card"><span class="w">배열과 짝꿍</span><span class="e">4일차 배열에 든 점수 30개의 합계·평균을 구할 때 반복문이 꼭 필요해요.</span></div>
+    <div class="card"><span class="w">Unity도 반복이에요</span><span class="e">6주차에 배우는 Update는 Unity가 1초에 수십 번 불러 주는 반복이에요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>for · while · do-while</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모양</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td class="m">for (시작; 조건; 증감) { … }</td><td>횟수가 정해졌을 때 (항목 10개, 1~9단)</td></tr>
+      <tr><td class="m">while (조건) { … }</td><td>조건이 바뀔 때까지 (압력이 기준 아래로 내려갈 때까지)</td></tr>
+      <tr><td class="m">do { … } while (조건);</td><td>일단 한 번은 하고 나서 검사할 때</td></tr>
+    </tbody></table></div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>압력 빼기 (while)</h3></div>
+<pre class="code cs">public float pressure = 8.0f;   // 현재 압력 (bar)
+public float safeLimit = 5.0f;  // 안전 기준
+
+void Start()
+{
+    int step = 0;
+    while (pressure &gt; safeLimit)
+    {
+        pressure -= 1.2f;        // 한 번 뺄 때마다 1.2 bar
+        step++;
+        Debug.Log($"{step}회 배출 → {pressure:F1} bar");
+    }
+    Debug.Log($"안전 압력 도달: {step}회 배출");
+}</pre>
+  </div>
+  <div class="secret">
+    <h3>for의 세 칸 읽는 법</h3>
+<pre class="code cs">for (int i = 0;   i &lt; 5;   i++)
+//   ① 처음 한 번  ② 매번 검사  ③ 한 바퀴 끝날 때마다</pre>
+    <p>① 실행 → ② 검사(참이면 중괄호 실행) → ③ → ② → … 거짓이 되면 끝. <b>0부터 시작해서 &lt; 개수</b>로 쓰는 모양을 손에 익혀 두면 배열에서 편해요.</p>
+  </div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>break · continue · 중첩</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>키워드</th><th>하는 일</th><th>예</th></tr></thead>
+    <tbody>
+      <tr><td class="m">break</td><td>반복을 <b>당장 끝내요</b></td><td>불량 하나 찾으면 점검 중단</td></tr>
+      <tr><td class="m">continue</td><td>이번 바퀴 남은 부분을 <b>건너뛰고</b> 다음 바퀴로</td><td>비어 있는 칸은 건너뛰기</td></tr>
+    </tbody></table></div>
+<pre class="code cs">for (int dan = 2; dan &lt;= 3; dan++)          // 바깥: 단
+{
+    for (int n = 1; n &lt;= 9; n++)            // 안쪽: 곱하는 수
+    {
+        Debug.Log($"{dan} x {n} = {dan * n}");
+    }
+}</pre>
+  <p>반복문 안에 반복문을 넣으면 <b>바깥 한 바퀴마다 안쪽이 처음부터 끝까지</b> 돌아요. 위 코드는 9 × 2 = 18줄을 찍어요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>한 줄씩 따라가기</h2>
+  <p>"다음 줄 실행"을 눌러 i와 sum이 어떻게 바뀌는지 보세요. 조건 검사도 한 줄로 쳐요.</p>
+  <div data-trace="loop"></div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">for (int i = 0; i &lt; 10; i += 3)
+    Debug.Log(i);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>0, 3, 6, 9</b> 네 줄이에요. 12는 10보다 크니까 멈춰요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">for (int i = 1; i &lt;= 6; i++)
+{
+    if (i == 3) continue;
+    if (i == 5) break;
+    Debug.Log(i);
+}</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>1, 2, 4</b>예요. 3은 건너뛰고, 5에서 반복이 끝나요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">코드 쓰기</span></div><p>1부터 100까지 중 3의 배수의 개수와 합을 찍어 보세요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">int count = 0, sum = 0;
+for (int i = 1; i &lt;= 100; i++)
+{
+    if (i % 3 == 0) { count++; sum += i; }
+}
+Debug.Log($"개수 {count}, 합 {sum}");   // 개수 33, 합 1683</pre></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>별을 이렇게 찍어 보세요. Console은 한 줄씩 찍히니까 한 줄 글자를 다 만든 뒤 Debug.Log 해요.</p><pre class="code">*
+**
+***
+****</pre>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">for (int row = 1; row &lt;= 4; row++)
+{
+    string line = "";
+    for (int s = 0; s &lt; row; s++) line += "*";
+    Debug.Log(line);
+}</pre><p>printf처럼 줄바꿈 없이 이어 찍는 방법이 없어서, 문자열을 만든 다음 한 번에 찍어요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">Play를 누르자 Unity가 멈췄어요 (응답 없음)</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span><b>무한 반복</b>이에요. while 조건이 영원히 참이에요. 예) <code class="i">while (pressure &gt; 5)</code> 안에서 pressure를 줄이지 않았어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>작업 관리자에서 Unity를 끄고 다시 열어요(저장 안 한 씬은 사라져요). while 안에서 조건에 쓰는 값이 <b>반드시 바뀌는지</b> 확인해요. 처음엔 안전장치로 <code class="i">if (step &gt; 1000) break;</code>를 넣어 두세요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">한 번 덜 돌아요 / 한 번 더 돌아요</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span><code class="i">&lt;</code>와 <code class="i">&lt;=</code>, 시작값 0과 1이 섞였어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>"0부터 시작하면 &lt; 개수", "1부터 시작하면 &lt;= 개수"로 짝을 맞춰요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">반복문 밖에서 i를 쓰니 에러</span><span class="msg">error CS0103: The name 'i' does not exist in the current context</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>for 괄호 안에서 만든 변수는 그 반복문 안에서만 살아 있어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>밖에서도 쓸 값은 반복문 <b>위에</b> 만들어요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w02-binary.html"><span class="when">02주차 2일차</span><span class="what">2진법</span><span class="why">반복문으로 10진수를 2진수로 바꾸기</span></a>
+    <a class="lk" href="w02-array.html"><span class="when">02주차 4일차</span><span class="what">배열</span><span class="why">반복문으로 여러 값을 한 번에 다루기</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w01-task.html">← 이전: 1주차 과제</a><a href="w02-binary.html">다음: 2진법 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 02주차 · 반복문</footer>
+<!--pre--><script>
+window.TRACES={loop:{cs:true,outLabel:'Console 창',code:['int sum = 0;','for (int i = 1; i <= 3; i++)','{','    sum += i;','    Debug.Log($"i={i}, sum={sum}");','}','Debug.Log("합계: " + sum);'],steps:[
+{ln:0,mem:{sum:0},note:'sum을 0으로 만들어요.'},
+{ln:1,mem:{i:1},note:'for ① i = 1. 그리고 ② i <= 3 검사: 참이라 안으로 들어가요.'},
+{ln:3,mem:{sum:1},note:'sum = 0 + 1'},
+{ln:4,out:'i=1, sum=1\n',note:'한 줄 찍어요.'},
+{ln:1,mem:{i:2},note:'③ i++ 로 2. ② 2 <= 3 참.'},
+{ln:3,mem:{sum:3},note:'sum = 1 + 2'},
+{ln:4,out:'i=2, sum=3\n',note:'두 번째 줄.'},
+{ln:1,mem:{i:3},note:'i = 3. 3 <= 3 참.'},
+{ln:3,mem:{sum:6},note:'sum = 3 + 3'},
+{ln:4,out:'i=3, sum=6\n',note:'세 번째 줄.'},
+{ln:1,mem:{i:null},note:'i = 4. 4 <= 3 거짓이라 반복이 끝나요. i는 for 밖에서 사라져요.'},
+{ln:6,out:'합계: 6\n',note:'반복이 끝난 뒤 한 번 찍어요.'}]}};
+</script><!--/pre-->

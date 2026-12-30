@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상속·다형성·인터페이스 · VR 훈련 시뮬레이터 개발자 과정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vr.css">
+</head>
+<body>
+<a class="back" href="./">← 전체 목차</a>
+<div class="wrap">
+<header>
+  <div class="crumb">M1 C# · 03주차 · 4일차</div>
+  <h1>상속·다형성·인터페이스<span class="sub">설비들을 하나로 묶어 다루기</span></h1>
+  <p class="lead">밸브, 계기판, 경보기는 다르지만 모두 <b>이름</b>이 있고 <b>상태를 보고</b>할 수 있어요. 공통 부분은 부모 클래스 <code class="i">Equipment</code>에 두고, 각자 다른 부분만 자식이 채우면 <b>설비 목록 하나</b>로 모두 점검할 수 있어요.</p>
+</header>
+<div class="hero" aria-label="Equipment 부모 아래 Valve, Gauge, Alarm 자식이 있어요">
+  <div class="vs">
+    <div><b>부모</b><span class="m">Equipment: Name, Report()</span></div>
+    <div><b>자식</b><span class="m">Valve · Gauge · Alarm</span><div class="ucon"><div>ⓘ [밸브] V-01 열림 30%</div><div>ⓘ [계기] P-01 4.2 bar</div><div class="w">⚠ [경보] A-01 울림</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>상속이란?</a><a href="#s2"><b>2</b>왜 묶어?</a><a href="#s3"><b>3</b>virtual · override</a><a href="#s4"><b>4</b>인터페이스</a><a href="#s5"><b>5</b>직접 해 보기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>상속이란?</h2>
+  <div class="key">부모 클래스의 필드와 메서드를 자식 클래스가 물려받는 거예요.<small>class 자식 : 부모 — "Valve는 Equipment의 한 종류다(is-a)"가 말이 되면 상속</small></div>
+<pre class="code cs">public class Equipment
+{
+    public string Name { get; protected set; }
+    public Equipment(string name) { Name = name; }
+}
+
+public class Valve : Equipment          // Equipment를 물려받음
+{
+    public int OpenRate;
+    public Valve(string name) : base(name) { }   // 부모 생성자에 name 전달
+}
+
+Valve v = new Valve("V-01");
+Debug.Log(v.Name);    // V-01 (부모에게 물려받은 프로퍼티)</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 묶어요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">중복 제거</span><span class="e">Name, 고장 여부 같은 공통 코드를 부모에 한 번만 써요.</span></div>
+    <div class="card"><span class="w">한 목록으로 점검</span><span class="e"><code class="i">Equipment[]</code> 배열 하나에 밸브, 계기, 경보기를 다 넣고 반복문 하나로 Report()를 불러요.</span></div>
+    <div class="card"><span class="w">새 설비 추가가 쉬워요</span><span class="e">펌프를 추가해도 점검 코드는 안 고쳐요. Pump 클래스만 새로 만들면 돼요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>virtual · override · 다형성</h2>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>같은 Report(), 다른 내용</h3></div>
+<pre class="code cs">public class Equipment
+{
+    public string Name { get; protected set; }
+    public Equipment(string name) { Name = name; }
+    public virtual string Report() { return $"{Name} 상태 알 수 없음"; }   // 자식이 바꿔도 됨
+}
+
+public class Valve : Equipment
+{
+    public int OpenRate;
+    public Valve(string n, int rate) : base(n) { OpenRate = rate; }
+    public override string Report() { return $"[밸브] {Name} 열림 {OpenRate}%"; }
+}
+
+public class Gauge : Equipment
+{
+    public float Value;
+    public Gauge(string n, float v) : base(n) { Value = v; }
+    public override string Report() { return $"[계기] {Name} {Value:F1} bar"; }
+}
+
+// Runner
+Equipment[] all = { new Valve("V-01", 30), new Gauge("P-01", 4.2f) };
+foreach (Equipment e in all)
+    Debug.Log(e.Report());     // 각자 자기 Report()가 실행돼요 = 다형성</pre>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>키워드</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td class="m">virtual</td><td>부모: "자식이 이 메서드를 바꿔도 돼"</td></tr>
+      <tr><td class="m">override</td><td>자식: "부모 메서드를 내 방식으로 바꿀게"</td></tr>
+      <tr><td class="m">abstract</td><td>부모: "몸통은 없어, 자식이 <b>꼭</b> 만들어" (abstract 클래스는 new 못 함)</td></tr>
+      <tr><td class="m">base.메서드()</td><td>자식 안에서 부모 버전 부르기</td></tr>
+      <tr><td class="m">protected</td><td>자식은 쓸 수 있고 바깥은 못 쓰는 접근 제한</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>인터페이스</h2>
+  <div class="key">"이 기능을 꼭 가진다"는 약속(메서드 목록)이에요.<small>interface 이름은 I로 시작. 클래스는 부모를 하나만 가질 수 있지만 인터페이스는 여러 개 붙일 수 있어요</small></div>
+<pre class="code cs">public interface IResettable          // "초기화할 수 있다"는 약속
+{
+    void ResetState();
+}
+
+public class Alarm : Equipment, IResettable
+{
+    public bool IsRinging;
+    public Alarm(string n) : base(n) { }
+    public override string Report() =&gt; $"[경보] {Name} {(IsRinging ? "울림" : "대기")}";
+    public void ResetState() { IsRinging = false; }   // 약속 지키기
+}
+
+// 설비 중 초기화할 수 있는 것만 골라 초기화
+foreach (Equipment e in all)
+    if (e is IResettable r) r.ResetState();</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>상속 (부모 클래스)</th><th>인터페이스</th></tr></thead>
+    <tbody>
+      <tr><td>관계</td><td>~의 한 종류다 (Valve는 Equipment다)</td><td>~을 할 수 있다 (Alarm은 초기화할 수 있다)</td></tr>
+      <tr><td>개수</td><td>하나만</td><td>여러 개</td></tr>
+      <tr><td>코드</td><td>필드·메서드 몸통 물려줌</td><td>약속만 (몸통은 각자)</td></tr>
+      <tr><td>VR에서 예</td><td>모든 설비의 공통 부모</td><td>IGrabbable, IDamageable처럼 "잡을 수 있는 것"</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>직접 해 보기</h2>
+  <p>설비 목록에 밸브, 계기, 경보기를 넣고 <b>전체 점검</b>을 눌러 보세요. 반복문 코드는 그대로인데 결과가 설비마다 달라요.</p>
+  <div class="lab">
+    <div class="lab-row"><button type="button" data-add="v">+ 밸브</button><button type="button" data-add="g">+ 계기</button><button type="button" data-add="a">+ 경보기</button><button type="button" id="ih-clear">비우기</button></div>
+    <pre class="code cs" id="ih-code"></pre>
+    <div class="lab-row"><button type="button" id="ih-run">전체 점검 (foreach Report)</button><button type="button" id="ih-reset">IResettable만 초기화</button></div>
+    <div class="ucon" id="ih-con" role="log" aria-label="Console 창"></div>
+  </div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">관계 고르기</span></div><p>상속(is-a)과 인터페이스(can-do) 중 무엇이 어울릴까요? ① 펌프와 설비 ② 소화기와 "잡을 수 있다" ③ 경보기와 "소리를 낼 수 있다"</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>① 상속(펌프는 설비다) ② 인터페이스 ③ 인터페이스</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">Equipment e = new Gauge("P-02", 7.26f);
+Debug.Log(e.Report());</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>[계기] P-02 7.3 bar</b>(F1은 소수 첫째 자리까지 반올림). 변수 자료형은 Equipment지만 실제 객체는 Gauge라서 Gauge의 override가 실행돼요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">생각하기</span></div><p>부모 Report()에 virtual을 빼고 자식에서 override를 쓰면?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p>에러 CS0506이 나요. 부모가 허락(virtual/abstract)한 메서드만 override할 수 있어요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>Pump 클래스를 추가하세요: 회전수(rpm)를 가지고, Report는 "[펌프] PU-01 1450 rpm". Runner 점검 코드는 하나도 고치지 않아야 해요.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">public class Pump : Equipment
+{
+    public int Rpm;
+    public Pump(string n, int rpm) : base(n) { Rpm = rpm; }
+    public override string Report() =&gt; $"[펌프] {Name} {Rpm} rpm";
+}</pre><p>배열에 <code class="i">new Pump("PU-01", 1450)</code>만 넣으면 foreach는 그대로 동작해요.</p></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">부모 생성자에 값을 안 넘겼어요</span><span class="msg">error CS7036: There is no argument given that corresponds to the required parameter 'name' of 'Equipment.Equipment(string)'</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>자식 생성자 뒤에 <code class="i">: base(name)</code>을 붙여요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">override할 수 없대요</span><span class="msg">error CS0506: cannot override inherited member because it is not marked virtual, abstract, or override</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>부모 메서드에 <code class="i">virtual</code>을 붙여요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">인터페이스 약속을 안 지켰어요</span><span class="msg">error CS0535: 'Alarm' does not implement interface member 'IResettable.ResetState()'</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>인터페이스의 메서드를 public으로 모두 만들어요. 편집기에서 빨간 줄 위 전구(Ctrl+.) → 인터페이스 구현을 누르면 틀을 만들어 줘요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">override를 안 썼더니 노란 경고</span><span class="msg">warning CS0114: 'Valve.Report()' hides inherited member 'Equipment.Report()'</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>override 없이 같은 이름을 쓰면 다형성이 안 돼요. 배열에서 부를 때 부모 버전이 실행돼요.</span></div>
+      <div class="row"><b>어떻게?</b><span><code class="i">public override string Report()</code></span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w03-task.html"><span class="when">03주차 과제</span><span class="what">장비 클래스 설계</span><span class="why">밸브, 계기판, 경보기를 직접 설계하기</span></a>
+    <div class="lk"><span class="when">04주차</span><span class="what">List와 이벤트</span><span class="why">경보 하나에 여러 설비가 반응하게</span></div>
+  </div>
+</section>
+<div class="nextprev"><a href="w03-class.html">← 이전: 클래스</a><a href="w03-task.html">다음: 3주차 과제 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 03주차 · 상속·다형성·인터페이스</footer>
+</div>
+<script src="assets/hl.js"></script>
+<script>
+addEventListener('DOMContentLoaded',function(){
+  const $=id=>document.getElementById(id);let list=[],cnt={v:0,g:0,a:0};
+  function code(){const parts=list.map(e=>e.t==='v'?'new Valve("'+e.n+'", '+e.r+')':e.t==='g'?'new Gauge("'+e.n+'", '+e.val+'f)':'new Alarm("'+e.n+'")');
+    $('ih-code').innerHTML=window.hlC('Equipment[] all = {\n    '+(parts.join(',\n    ')||'')+'\n};\nforeach (Equipment e in all)\n    Debug.Log(e.Report());',true);}
+  function L(t,k){const d=document.createElement('div');if(k)d.className=k;d.textContent=t;$('ih-con').appendChild(d);}
+  document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.add;cnt[t]++;const no=String(cnt[t]).padStart(2,'0');
+    if(t==='v')list.push({t,n:'V-'+no,r:[30,100,0,55][cnt[t]%4]});else if(t==='g')list.push({t,n:'P-'+no,val:[4.2,7.8,2.5][cnt[t]%3]});else list.push({t,n:'A-'+no,ring:true});code();}));
+  $('ih-clear').addEventListener('click',()=>{list=[];cnt={v:0,g:0,a:0};$('ih-con').innerHTML='';code();});
+  $('ih-run').addEventListener('click',()=>{$('ih-con').innerHTML='';if(!list.length){L('(배열이 비어 있어서 아무것도 안 찍혀요)');return;}
+    list.forEach(e=>{if(e.t==='v')L('ⓘ [밸브] '+e.n+' 열림 '+e.r+'%');else if(e.t==='g')L('ⓘ [계기] '+e.n+' '+e.val.toFixed(1)+' bar');else L((e.ring?'⚠ ':'ⓘ ')+'[경보] '+e.n+' '+(e.ring?'울림':'대기'),e.ring?'w':'');});});
+  $('ih-reset').addEventListener('click',()=>{$('ih-con').innerHTML='';let k=0;list.forEach(e=>{if(e.t==='a'){e.ring=false;k++;}});L('ⓘ IResettable인 설비 '+k+'개 초기화 (밸브·계기는 약속이 없어서 건너뜀)');});
+  code();
+});
+</script></body>
+</html>

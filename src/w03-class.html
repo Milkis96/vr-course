@@ -1,0 +1,188 @@
+<!--title:클래스 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 03주차 · 3일차</div>
+  <h1>클래스<span class="sub">설계도와 객체, 생성자, 접근 제한자, 프로퍼티</span></h1>
+  <p class="lead">밸브 10개를 다루려면 밸브마다 이름, 열림 정도, 최대 압력이 필요해요. <b>클래스</b>는 "밸브는 이런 값과 기능을 가진다"는 <b>설계도</b>이고, <code class="i">new</code>로 찍어 낸 하나하나가 <b>객체</b>예요.</p>
+</header>
+<div class="hero" aria-label="Valve 설계도 하나로 밸브 객체 두 개를 만들어요">
+  <div class="vs">
+    <div><b>설계도 (class Valve)</b><span class="m">name, openRate, Open(), Close()</span></div>
+    <div><b>객체 (new Valve)</b><div class="ucon"><div>ⓘ V-01 열림 0%</div><div>ⓘ V-02 열림 100%</div></div></div>
+  </div>
+</div>
+<nav class="steps" aria-label="학습 단계">
+  <a href="#s1"><b>1</b>클래스란?</a><a href="#s2"><b>2</b>왜 만들어?</a><a href="#s3"><b>3</b>만들고 쓰기</a><a href="#s4"><b>4</b>접근 제한자·프로퍼티</a><a href="#s5"><b>5</b>따라가기</a><a href="#s6"><b>6</b>문제 풀기</a><a href="#s7"><b>7</b>이럴 땐?</a><a href="#s8"><b>8</b>다음에 배울 것</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>클래스란?</h2>
+  <div class="key">값(필드)과 기능(메서드)을 한데 묶은 설계도예요.<small>class = 설계도, 객체(인스턴스) = 설계도로 new 해서 만든 실물. 객체마다 자기 값을 따로 가져요</small></div>
+<pre class="code cs">public class Valve              // 설계도
+{
+    public string name;
+    public int openRate;        // 0~100 %
+
+    public void Open()  { openRate = 100; }
+    public void Close() { openRate = 0; }
+}
+
+Valve a = new Valve();          // 객체 ①
+a.name = "V-01";
+a.Open();
+Debug.Log(a.name + " " + a.openRate);   // V-01 100</pre>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>왜 만들어요?</h2>
+  <div class="cards">
+    <div class="card"><span class="w">값이 흩어지지 않아요</span><span class="e">valve1Name, valve1Rate, valve2Name… 대신 Valve 객체 하나에 다 들어 있어요.</span></div>
+    <div class="card"><span class="w">규칙을 지켜요</span><span class="e">열림 정도에 150%가 들어가지 않게 클래스가 스스로 막아요 (4번 프로퍼티).</span></div>
+    <div class="card"><span class="w">Unity의 모든 것</span><span class="e">지금까지 쓴 MonoBehaviour 스크립트도 클래스예요. Transform, Rigidbody도 클래스예요.</span></div>
+  </div>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>만들고 쓰기</h2>
+  <p>이번 주 클래스는 <b>MonoBehaviour 없이</b> 일반 C# 클래스로 만들어요. 파일을 따로 만들고(Valve.cs), 실행은 빈 오브젝트에 붙인 Runner 스크립트에서 해요.</p>
+  <div class="way main">
+    <div class="way-head"><span class="badge">Valve.cs</span><h3>생성자로 처음 값 넣기</h3></div>
+<pre class="code cs">public class Valve                       // : MonoBehaviour 없음!
+{
+    public string name;
+    public int openRate;
+
+    public Valve(string name)            // 생성자: 클래스 이름과 같고 반환형 없음
+    {
+        this.name = name;                // this.name = 이 객체의 필드
+        openRate = 0;
+    }
+
+    public void SetOpen(int rate)
+    {
+        openRate = rate;
+        Debug.Log($"{name} 열림 {openRate}%");
+    }
+}</pre>
+  </div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">Runner.cs</span><h3>객체 만들어 쓰기</h3></div>
+<pre class="code cs">using UnityEngine;
+
+public class Runner : MonoBehaviour
+{
+    void Start()
+    {
+        Valve v1 = new Valve("V-01");
+        Valve v2 = new Valve("V-02");
+        v1.SetOpen(30);       // V-01 열림 30%
+        v2.SetOpen(100);      // V-02 열림 100%
+        Debug.Log(v1.openRate);   // 30 (v2와 따로)
+    }
+}</pre>
+  </div>
+  <p class="lab-note">일반 클래스 파일은 Project 창 우클릭 → Create → Scripting → <b>Empty C# Script</b>로 만들고, 안의 내용을 위처럼 바꿔요. Debug.Log를 쓰려면 맨 위에 <code class="i">using UnityEngine;</code>도 넣어요.</p>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>접근 제한자와 프로퍼티</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제한자</th><th>누가 쓸 수 있어?</th></tr></thead>
+    <tbody>
+      <tr><td class="m">public</td><td>어디서나</td></tr>
+      <tr><td class="m">private</td><td>이 클래스 안에서만 (아무것도 안 쓰면 private)</td></tr>
+      <tr><td class="m">protected</td><td>이 클래스와 자식 클래스 (4일차 상속)</td></tr>
+    </tbody></table></div>
+  <div class="way main">
+    <div class="way-head"><span class="badge">예제</span><h3>150%가 못 들어가게 막기</h3></div>
+<pre class="code cs">public class Valve
+{
+    private int openRate;                 // 밖에서 직접 못 건드려요
+
+    public int OpenRate                   // 프로퍼티: 필드를 지키는 문지기
+    {
+        get { return openRate; }          // 읽을 때
+        set                               // 쓸 때 (value = 넣으려는 값)
+        {
+            if (value &lt; 0) value = 0;
+            if (value &gt; 100) value = 100;
+            openRate = value;
+        }
+    }
+
+    public bool IsOpen =&gt; openRate &gt; 0;   // 읽기 전용 프로퍼티 짧게 쓰기
+    public string Name { get; private set; }   // 자동 프로퍼티: 밖에선 읽기만
+}
+
+// 쓰는 쪽
+v.OpenRate = 150;          // set이 100으로 고쳐서 넣어요
+Debug.Log(v.OpenRate);     // 100</pre>
+  </div>
+  <div class="secret">
+    <h3>필드는 private, 밖에는 프로퍼티나 메서드</h3>
+    <p>필드를 public으로 열어 두면 아무 데서나 잘못된 값을 넣을 수 있어요. 실무에서는 필드는 private으로 숨기고, 바꿀 수 있는 길(프로퍼티, 메서드)에서 규칙을 검사해요. 이걸 <b>캡슐화</b>라고 해요. 단, Unity Inspector에 보이게 하려면 <code class="i">[SerializeField] private</code>를 써요.</p>
+  </div>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>따라가기</h2>
+  <p>객체 두 개가 <b>따로</b> 생기는 것, 그리고 <code class="i">v3 = v1</code>이 무엇을 복사하는지 보세요.</p>
+  <div data-trace="cls"></div>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>문제 풀기</h2>
+  <div class="q"><div class="q-head"><b>1번</b><span class="q-type">개념</span></div><p>Valve 설계도로 new를 5번 하면 openRate 값은 몇 개 생길까요?</p>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>5개</b>. 객체마다 자기 필드를 따로 가져요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>2번</b><span class="q-type">결과 맞히기</span></div><pre class="code cs">Valve a = new Valve("A");
+Valve b = a;
+b.OpenRate = 70;
+Debug.Log(a.OpenRate);</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p><b>70</b>. 클래스는 참조 형식이라 b = a는 같은 밸브를 가리켜요 (2주차 메모리).</p></div></details></div>
+  <div class="q"><div class="q-head"><b>3번</b><span class="q-type">고쳐 보기</span></div><pre class="code cs">public class Gauge
+{
+    float value;
+}
+// Runner에서
+Gauge g = new Gauge();
+g.value = 3.2f;</pre>
+    <details><summary>정답 보기</summary><div class="ans"><p>value가 <b>private</b>(아무것도 안 씀)이라 밖에서 못 써요. 에러 CS0122. public 프로퍼티를 만들거나 <code class="i">public float value;</code>로 바꿔요.</p></div></details></div>
+  <div class="q"><div class="q-head"><b>4번</b><span class="q-type hard">도전</span></div><p>Gauge 클래스를 만드세요: 생성자에서 이름과 최댓값을 받고, Value 프로퍼티는 0~최댓값으로 제한, <code class="i">IsDanger</code>는 최댓값의 80% 이상이면 true.</p>
+    <details><summary>정답 보기</summary><div class="ans"><pre class="code cs">public class Gauge
+{
+    public string Name { get; private set; }
+    public float Max { get; private set; }
+    private float value;
+
+    public Gauge(string name, float max) { Name = name; Max = max; }
+
+    public float Value
+    {
+        get =&gt; value;
+        set =&gt; this.value = Mathf.Clamp(value, 0f, Max);
+    }
+    public bool IsDanger =&gt; value &gt;= Max * 0.8f;
+}</pre></div></details></div>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>이럴 땐?</h2>
+  <div class="err"><div class="err-sym"><span class="s1">private에 접근했어요</span><span class="msg">error CS0122: 'Gauge.value' is inaccessible due to its protection level</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>public 프로퍼티나 메서드를 통해 써요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">new 없이 썼어요</span><span class="msg">NullReferenceException: Object reference not set to an instance of an object</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span><code class="i">Valve v;</code>만 쓰고 <code class="i">new Valve(...)</code>를 안 했어요. 번호표만 있고 물건이 없어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">생성자 매개변수를 안 넣었어요</span><span class="msg">error CS7036: There is no argument given that corresponds to the required parameter 'name' of 'Valve.Valve(string)'</span></div>
+    <div class="err-body"><div class="row"><b>어떻게?</b><span>생성자를 만들면 기본 생성자 <code class="i">new Valve()</code>는 사라져요. <code class="i">new Valve("V-01")</code>처럼 넣어요.</span></div></div></div>
+  <div class="err"><div class="err-sym"><span class="s1">MonoBehaviour 스크립트를 new 했어요</span><span class="msg">You are trying to create a MonoBehaviour using the 'new' keyword. This is not allowed.</span></div>
+    <div class="err-body"><div class="row"><b>왜?</b><span>MonoBehaviour는 오브젝트에 붙여서 쓰는 특별한 클래스라 new로 못 만들어요.</span></div>
+      <div class="row"><b>어떻게?</b><span>이번 주 설비 클래스에서는 <code class="i">: MonoBehaviour</code>를 지워요. 붙이는 방법은 6주차에 배워요.</span></div></div></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>다음에 배울 것</h2>
+  <div class="links">
+    <a class="lk" href="w03-inherit.html"><span class="when">03주차 4일차</span><span class="what">상속·다형성·인터페이스</span><span class="why">밸브, 계기판, 경보기를 "설비" 하나로 묶기</span></a>
+  </div>
+</section>
+<div class="nextprev"><a href="w03-debugger.html">← 이전: 디버거</a><a href="w03-inherit.html">다음: 상속·다형성·인터페이스 →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 03주차 · 클래스</footer>
+<!--pre--><script>
+window.TRACES={cls:{cs:true,outLabel:'Console 창',memLabel:'변수와 객체',code:['Valve v1 = new Valve("V-01");','Valve v2 = new Valve("V-02");','v1.OpenRate = 30;','Valve v3 = v1;','v3.OpenRate = 150;','Debug.Log(v1.OpenRate + " / " + v2.OpenRate);'],steps:[
+{ln:0,mem:{'객체 ①':{f:{name:'V-01',openRate:0}},v1:'→ 객체 ①'},note:'new로 객체 ①이 생기고 생성자가 name을 넣어요.'},
+{ln:1,mem:{'객체 ②':{f:{name:'V-02',openRate:0}},v2:'→ 객체 ②'},note:'같은 설계도로 객체 ②. 값은 따로예요.'},
+{ln:2,mem:{'객체 ①':{f:{name:'V-01',openRate:30}}},note:'프로퍼티 set: 30은 0~100 안이라 그대로.'},
+{ln:3,mem:{v3:'→ 객체 ①'},note:'v3 = v1: 객체를 새로 만드는 게 아니라 같은 객체 ①을 가리켜요.'},
+{ln:4,mem:{'객체 ①':{f:{name:'V-01',openRate:100}}},note:'150을 넣으려 했지만 set이 100으로 고쳤어요. v3도 객체 ①이라 v1의 밸브가 바뀌어요.'},
+{ln:5,out:'100 / 0\n',note:'v1은 100, v2는 0. 객체 ②는 아무도 안 건드렸어요.'}]}};
+</script><!--/pre-->

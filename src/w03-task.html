@@ -1,0 +1,109 @@
+<!--title:3주차 과제 · VR 훈련 시뮬레이터 개발자 과정-->
+<header>
+  <div class="crumb">M1 C# · 03주차 · 과제</div>
+  <h1>3주차 과제<span class="sub">장비 클래스 설계도와 코드</span></h1>
+  <p class="lead">밸브, 계기판, 경보기를 클래스로 <b>설계</b>하고(그림), <b>코드</b>로 만들어 Console에 상태를 찍어요. 설계도를 먼저 그리고 코드를 쓰는 순서가 중요해요. 이 설계는 5주차 미니 시뮬레이터에서 다시 써요.</p>
+</header>
+<nav class="steps" aria-label="과제 순서">
+  <a href="#s1"><b>1</b>무엇을 내요?</a><a href="#s2"><b>2</b>설계도 그리기</a><a href="#s3"><b>3</b>클래스 요구사항</a><a href="#s4"><b>4</b>실행 시나리오</a><a href="#s5"><b>5</b>출력 예시</a><a href="#s6"><b>6</b>스스로 점검</a><a href="#s7"><b>7</b>채점 기준</a><a href="#s8"><b>8</b>★도전</a>
+</nav>
+<section id="s1">
+  <h2><span class="n">1</span>무엇을 내요?</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>제출물</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>설계도 (사진 또는 그림 파일)</td><td>클래스 상자 그림: 이름 / 필드·프로퍼티 / 메서드, 상속 화살표, 인터페이스 표시</td></tr>
+      <tr><td class="m">Equipment.cs, Valve.cs, Gauge.cs, Alarm.cs, IResettable.cs</td><td>MonoBehaviour 없는 일반 클래스</td></tr>
+      <tr><td class="m">PlantRunner.cs</td><td>빈 오브젝트에 붙여 시나리오를 실행하는 MonoBehaviour</td></tr>
+      <tr><td>GitHub 커밋</td><td>csharp-lab 저장소에 Week03 폴더로 정리</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s2">
+  <h2><span class="n">2</span>설계도 그리기</h2>
+  <p>종이나 그림판에 이렇게 그려요. 위 칸은 이름, 가운데는 값, 아래는 기능이에요. <code class="i">-</code>는 private, <code class="i">+</code>는 public.</p>
+<pre class="code">┌──────────────────────┐
+│ Equipment (부모)      │
+├──────────────────────┤
+│ + Name : string       │
+│ + IsBroken : bool     │
+├──────────────────────┤
+│ + Report() : string   │  ← virtual
+└──────────▲───────────┘
+     ┌─────┼──────────┐
+ ┌───┴───┐ ┌┴──────┐ ┌─┴──────────────┐
+ │ Valve │ │ Gauge │ │ Alarm          │
+ │-rate  │ │-value │ │ IResettable 약속│
+ └───────┘ └───────┘ └────────────────┘</pre>
+</section>
+<section id="s3">
+  <h2><span class="n">3</span>클래스 요구사항</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>클래스</th><th>꼭 있어야 하는 것</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Equipment</td><td>Name(밖에서 읽기만), IsBroken, 생성자(name), virtual Report()</td></tr>
+      <tr><td class="m">Valve</td><td>OpenRate 프로퍼티(0~100으로 제한), Open(), Close(), Report() → "[밸브] V-01 열림 30%" (고장이면 "고장" 표시)</td></tr>
+      <tr><td class="m">Gauge</td><td>Max(생성자로), Value 프로퍼티(0~Max), IsDanger(80% 이상), Report() → "[계기] P-01 4.2 / 10.0 bar"</td></tr>
+      <tr><td class="m">Alarm</td><td>IsRinging, Ring(string reason), IResettable 구현, Report() → "[경보] A-01 울림 (과압)"</td></tr>
+      <tr><td class="m">IResettable</td><td>void ResetState();  (Valve도 구현: 닫힘으로)</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s4">
+  <h2><span class="n">4</span>실행 시나리오 (PlantRunner)</h2>
+  <ol class="do">
+    <li>설비 배열 만들기: 밸브 2개, 계기 1개(Max 10), 경보기 1개</li>
+    <li>"== 초기 상태 ==" 찍고 전체 Report</li>
+    <li>V-01을 열고(100), 계기 값을 Inspector의 <code class="i">pressure</code>로 넣기</li>
+    <li>계기가 IsDanger면 경보기 Ring("과압") 하고 LogWarning</li>
+    <li>"== 조치 후 ==" : V-01 닫기, IResettable 전부 ResetState, 전체 Report</li>
+  </ol>
+  <p class="lab-note">PlantRunner에는 <code class="i">public float pressure = 8.5f;</code>만 두고, 나머지 값은 코드에서 정해요.</p>
+</section>
+<section id="s5">
+  <h2><span class="n">5</span>출력 예시 (pressure = 8.5)</h2>
+  <div class="ucon">
+    <div>ⓘ == 초기 상태 ==</div><div>ⓘ [밸브] V-01 열림 0%</div><div>ⓘ [밸브] V-02 열림 0%</div><div>ⓘ [계기] P-01 0.0 / 10.0 bar</div><div>ⓘ [경보] A-01 대기</div>
+    <div class="w">⚠ P-01 위험 압력 8.5 bar → 경보</div>
+    <div>ⓘ == 조치 후 ==</div><div>ⓘ [밸브] V-01 열림 0%</div><div>ⓘ [밸브] V-02 열림 0%</div><div>ⓘ [계기] P-01 8.5 / 10.0 bar</div><div>ⓘ [경보] A-01 대기</div>
+  </div>
+  <p class="lab-note">pressure가 8 미만이면 경고 줄이 없어요. 12를 넣으면 계기는 10.0으로 제한돼요.</p>
+</section>
+<section id="s6">
+  <h2><span class="n">6</span>스스로 점검</h2>
+  <ul class="checklist" id="chk">
+    <li><label><input type="checkbox"> 설비 클래스에 MonoBehaviour가 없어요</label></li>
+    <li><label><input type="checkbox"> 필드는 private이고, 밖에서는 프로퍼티·메서드로만 바꿔요</label></li>
+    <li><label><input type="checkbox"> OpenRate에 150, Value에 -3을 넣어도 범위 안으로 고쳐져요</label></li>
+    <li><label><input type="checkbox"> 전체 Report는 foreach 하나로 돌려요 (if로 종류 구분 안 함)</label></li>
+    <li><label><input type="checkbox"> 초기화는 <code class="i">is IResettable</code>로 골라서 해요</label></li>
+    <li><label><input type="checkbox"> 디버거로 경보 줄에 중단점을 걸어 Gauge.Value를 확인해 봤어요</label></li>
+  </ul>
+</section>
+<section id="s7">
+  <h2><span class="n">7</span>채점 기준 (100점)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>점수</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>설계도</td><td class="m">15</td><td>클래스·필드·메서드·상속·인터페이스가 코드와 일치</td></tr>
+      <tr><td>캡슐화</td><td class="m">20</td><td>private 필드, 프로퍼티로 범위 제한, 생성자로 필수값</td></tr>
+      <tr><td>상속·다형성</td><td class="m">25</td><td>base 생성자, virtual/override, 부모 배열 하나로 처리</td></tr>
+      <tr><td>인터페이스</td><td class="m">15</td><td>IResettable 구현과 is 검사</td></tr>
+      <tr><td>시나리오 출력</td><td class="m">15</td><td>예시와 같은 흐름, 경계값(8.0, 10 초과) 처리</td></tr>
+      <tr><td>Git 정리</td><td class="m">10</td><td>폴더 정리, 의미 있는 커밋 메시지</td></tr>
+    </tbody></table></div>
+</section>
+<section id="s8">
+  <h2><span class="n">8</span>★도전</h2>
+  <ul class="checklist">
+    <li>Equipment를 abstract 클래스로, Report()를 abstract로 바꿔 보세요. 무엇이 달라지나요?</li>
+    <li>Pump(rpm)를 추가하고, PlantRunner의 반복문은 고치지 않았다는 걸 커밋으로 보여 주세요.</li>
+    <li>설비별 점검 순서를 string 배열로 받아, 순서대로 점검하며 "1/4 V-01 완료"처럼 진행률을 찍어 보세요.</li>
+  </ul>
+</section>
+<div class="nextprev"><a href="w03-inherit.html">← 이전: 상속·다형성·인터페이스</a><a href="w04-collection.html">다음: 4주차 List·Dictionary →</a></div>
+<footer>VR 훈련 시뮬레이터 개발자 과정 · M1 C# 03주차 · 과제</footer>
+<!--post--><script>
+addEventListener('DOMContentLoaded',function(){
+  const boxes=[...document.querySelectorAll('#chk input')],K='vr-course-w03-check';let sv=[];try{sv=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
+  boxes.forEach((b,i)=>{b.checked=!!sv[i];b.addEventListener('change',()=>{try{localStorage.setItem(K,JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}});});
+});
+</script><!--/post-->
